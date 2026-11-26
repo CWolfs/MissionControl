@@ -1,0 +1,53 @@
+# Guerilla Warfare (contract type 10004)
+
+A fast lance raids three target sites in turn. At each site it destroys tagged buildings, a response lance
+is sent, and the lance falls back to a rally point before the next site opens. After the last site it
+returns to the guerilla base and extracts.
+
+Built by hand (generated, not in Designer), so the logic is complete but map positions need a Designer pass.
+
+## Files
+
+- `contractTypeBuilds/GuerillaWarfare/common.jsonc` plus `frostyslopes_tundrafrozen`, `story2_badlandsparched`, `story7_lowlandsspring`
+- `overrides/encounterLayers/guerillawarfare/` - one layer per map
+- `overrides/contracts/guerillawarfare/` - six contracts
+- `src/Core/EncounterRules/GuerillaWarfare/GuerillaWarfareEncounterRules.cs` - random spawns move each response lance 250-400m around its site; additional lances as Blackout
+- `overrides/enums/ContractType.json` (10004) and the `GuerillaWarfare` entry in `dialogue/AllyDrop.json`
+
+## Flow
+
+1. Round 1: `SetStatusAtRandom` picks the first site from `Chunk_Site_A/B/C`.
+2. Site goes active: buildings in `Region_Site_X` are tagged `gw_target_x` and moved to `Target` (`SetUnitsInRegionToBeTaggedObjectiveTargets`, up to 4). `Objective_Destroy_Site_X` is `DestroyXUnits` on that tag, 2 needed.
+3. Target destroyed: the site region finishes, `Chunk_Site_X_Rally` opens and `Chunk_Site_X_Response` lands (Leopard).
+4. Rally reached (`OccupyRegion`, 1 unit): tag `gw_site_x_done`. The next site is chosen from whichever of the other two are not done. A guard tag `gw_next_from_x` stops a second choice firing later.
+5. `Trigger_Activate_Extraction` uses `ObjectiveStatuses` on the three rally objectives with `NotInContractObjectivesAreSuccesses`, so a site the contract turns off counts as done.
+6. `Objective_Extract` - all units into the evac zone at the base, by dropship.
+
+Contract objectives: "Hit the targets" (primary: destroy and rally objectives), "Get back to the base" (primary), "Bonus objectives" (secondary: alarm generators, supply convoy, timer). Secondaries live in their own contract objective so they never block completion.
+
+## Optional chunks
+
+| Chunk (contract `chunkList`) | What it does |
+|---|---|
+| `Chunk_Site_X_Turrets` | Turret lance per site, tagged `gw_site_x_turret` |
+| `Chunk_Site_C` + `Chunk_Site_C_Rally` off | Two targets only. A site and its rally chunk must always be toggled together |
+| `Chunk_Hunter_Lance` | Lance on a `Circuit` route between the three sites |
+| `Chunk_Target_Of_Opportunity` | Vehicle convoy on a `PingPong` route, bonus `DestroyXUnits` (2) |
+| `Chunk_Raid_Timer` | Bonus 25 round `Timer`. Succeeds when extraction opens, otherwise fails and drops `Chunk_Lockdown` near the base |
+| `Chunk_Variant_Alarm_Generators` | Each site gets `Chunk_Site_X_Alarm`: a `PowerGenerator` on the placed generator prop (`gw_site_x_alarm`) that disables that site's turrets, and a bonus objective to destroy it. Destroyed before the target, the response lands 2 rounds late |
+| `Chunk_Variant_Heavy_Response` | After each target a heavy lance drop pods in a round later. Always if the player lance is 300t+ (`PlayerTonnage`), otherwise `TriggerResultAtRandom` 50/50 |
+| `Chunk_Variant_Decoy_Target` | `SetChunkStateAtRandom` marks one site as the decoy at the start. That site has no targets: an ambush lance drop pods in, the destroy objective is completed for the player and the rally opens |
+| `Chunk_Variant_Burned_Rally` | Each rally point has a 50/50 chance of an enemy lance already sitting on it |
+
+Tonnage cap is per contract (`lanceMaxTonnage`).
+
+## Decisions
+
+- **Targets are existing map buildings, not `DestroyXDestructibles`.** MC's `DestroyXDestructiblesObjective` only tracks `envPrfGrbl_`/`envPrfDeco_` clutter props in a region and never succeeds if it finds none, so it is a soft lock risk as a primary. Buildings are tagged on site activation instead, the same way Blackout tags buildings for 3b. Each site region must hold at least 2 destructible buildings.
+- **Target order is random.** Player's choice was considered (all three live at once) but it loses the hit, fall back, move on rhythm. Fixed order would play the same every time.
+- **Flags, not per-site toggles, for the variants.** Variants that act on every site are one empty `ControlledByContract` container each, checked with `EncounterObjectMatchesState`. Keeps the contract `chunkList` short.
+
+## Engine behaviour worth knowing
+
+- An enabled `ControlledByContract` chunk has its `StartingStatus` rewritten by `EncounterChunkGameLogicApplyContractOverridePatch` (to `Active`, or the first `controlledByContractChunkGroupList` entry). So `SetStatusAtRandom` and `IsAnInactiveContractControlledObjective` only treat contract-*disabled* chunks as skippable. Finishing an enabled chunk at runtime does not take it out of `SetStatusAtRandom`'s pool - hence the done tags.
+- Conflicting branches that never activate must not be primary objectives in a contract objective, or the contract can never complete. This type avoids them: every primary objective either succeeds or sits in a contract-disabled chunk.
