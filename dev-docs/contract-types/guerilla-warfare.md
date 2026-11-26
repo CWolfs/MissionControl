@@ -71,8 +71,9 @@ Tonnage cap is per contract (`lanceMaxTonnage`).
 - A plot name is a path under `PlotParent` resolved with `Transform.Find`. Panzyr's plots sit under `Panzyr Plots/`.
 - `ObjectiveStatus` reads the objective's stored status on any message of the trigger's type, so a trigger keyed on
   "target succeeded" can fire again on a later, unrelated success. The response and heavy triggers set a guard tag.
-- `DelayResult` fires when its round count passes `Rounds`, so `Rounds: 1` lands two rounds after the trigger, and its
-  state is not saved.
+- `DelayResult` counts `OnRoundBegin` and fires when the count passes `Rounds`. Started mid-round (all the delays here
+  start from objective triggers) `Rounds: 1` fires at the start of the round after next; started before round 1 begins
+  (e.g. `OnEncounterIntroComplete`) it is exact. Its state is not saved.
 
 - `CompleteObjective` (forced completion) publishes `ObjectiveSucceeded`/`ObjectiveFailed` but not `ObjectiveUpdated`.
   Every objective-driven trigger here uses `OnObjectiveSucceeded` or `OnObjectiveFailed`.
