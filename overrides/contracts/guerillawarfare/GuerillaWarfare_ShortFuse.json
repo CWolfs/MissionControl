@@ -252,32 +252,124 @@
   "buildingList": [],
   "chunkList": [
     {
-      "name": "Chunk_Variant_Decoy_Target",
+      "name": "Chunk_Decoy_Pick_A",
       "encounterChunk": {
-        "EncounterObjectGuid": "d186d9b1-3a5a-578c-8dc3-9be0d514cb83"
+        "EncounterObjectGuid": "af40181b-b8b0-5043-980d-926bd8ce2121"
       },
-      "enableChunkFromContract": false
+      "enableChunkFromContract": false,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
-      "name": "Chunk_Variant_Alarm_Generators",
+      "name": "Chunk_Decoy_Pick_B",
       "encounterChunk": {
-        "EncounterObjectGuid": "8801c5a2-ccc6-55d2-bf2e-db7c8b1e03ba"
+        "EncounterObjectGuid": "7e4ea4ca-2ba6-5d4e-8475-904306458303"
       },
-      "enableChunkFromContract": false
+      "enableChunkFromContract": false,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
-      "name": "Chunk_Variant_Heavy_Response",
+      "name": "Chunk_Decoy_Pick_C",
       "encounterChunk": {
-        "EncounterObjectGuid": "ed7a7457-811b-544d-843a-29be40572d80"
+        "EncounterObjectGuid": "16b4de93-4eae-5c6f-a110-6788fb05d0c8"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": false,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
-      "name": "Chunk_Variant_Burned_Rally",
+      "name": "Chunk_Site_A_Alarm",
       "encounterChunk": {
-        "EncounterObjectGuid": "6e46cf44-55b1-573e-8624-84baf4f55c62"
+        "EncounterObjectGuid": "0d03cbe4-ada5-5aca-97ae-5e75082ccd65"
       },
-      "enableChunkFromContract": false
+      "enableChunkFromContract": false,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
+    },
+    {
+      "name": "Chunk_Site_B_Alarm",
+      "encounterChunk": {
+        "EncounterObjectGuid": "94248d8a-fd3e-538d-8b90-c1ea62354d42"
+      },
+      "enableChunkFromContract": false,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
+    },
+    {
+      "name": "Chunk_Site_C_Alarm",
+      "encounterChunk": {
+        "EncounterObjectGuid": "38decd4d-1983-52df-8ed2-838852038b3b"
+      },
+      "enableChunkFromContract": false,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
+    },
+    {
+      "name": "Chunk_Site_A_Heavy_Response",
+      "encounterChunk": {
+        "EncounterObjectGuid": "85b38e21-cb28-5322-b391-09c1409d112b"
+      },
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
+    },
+    {
+      "name": "Chunk_Site_B_Heavy_Response",
+      "encounterChunk": {
+        "EncounterObjectGuid": "46f64f1e-ed34-5b08-ba6e-2cc8ec997487"
+      },
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
+    },
+    {
+      "name": "Chunk_Site_C_Heavy_Response",
+      "encounterChunk": {
+        "EncounterObjectGuid": "1c107f83-ccc0-520e-8282-3cc841314caf"
+      },
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
+    },
+    {
+      "name": "Chunk_Site_A_Burned_Rally",
+      "encounterChunk": {
+        "EncounterObjectGuid": "c1bf998e-2233-5797-aa0b-08ea3bd4a323"
+      },
+      "enableChunkFromContract": false,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
+    },
+    {
+      "name": "Chunk_Site_B_Burned_Rally",
+      "encounterChunk": {
+        "EncounterObjectGuid": "a91beaa1-ec25-508a-9950-39abd0f637aa"
+      },
+      "enableChunkFromContract": false,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
+    },
+    {
+      "name": "Chunk_Site_C_Burned_Rally",
+      "encounterChunk": {
+        "EncounterObjectGuid": "f48aad73-4d31-559a-8c6d-f2cce0e11366"
+      },
+      "enableChunkFromContract": false,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
       "name": "Chunk_Site_A",

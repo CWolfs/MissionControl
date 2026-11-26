@@ -38,10 +38,13 @@ Contract objectives: "Hit the targets" (primary: destroy and rally objectives), 
 | `Chunk_Hunter_Lance` | Lance on a `Circuit` route between the three sites |
 | `Chunk_Target_Of_Opportunity` | Vehicle convoy on a `PingPong` route, bonus `DestroyXUnits` (2) |
 | `Chunk_Raid_Timer` | Bonus 25 round `Timer`. Succeeds when extraction opens, otherwise fails and drops `Chunk_Lockdown` near the base |
-| `Chunk_Variant_Alarm_Generators` | Each site gets `Chunk_Site_X_Alarm`: a `PowerGenerator` on the placed generator prop (`gw_site_x_alarm`) that disables that site's turrets, and a bonus objective to destroy it. Destroyed before the target, the response lands 2 rounds late |
-| `Chunk_Variant_Heavy_Response` | After each target a heavy lance drop pods in a round later. Always if the player lance is 300t+ (`PlayerTonnage`), otherwise `TriggerResultAtRandom` 50/50 |
-| `Chunk_Variant_Decoy_Target` | `SetChunkStateAtRandom` marks one site as the decoy at the start. That site has no targets: an ambush lance drop pods in, the destroy objective is completed for the player and the rally opens |
-| `Chunk_Variant_Burned_Rally` | Each rally point has a 50/50 chance of an enemy lance already sitting on it |
+| `Chunk_Site_X_Alarm` (all three) | A `PowerGenerator` on the placed generator prop (`gw_site_x_alarm`) that disables that site's turrets, and a bonus objective to destroy it. Destroyed before the target, the response lands 2 rounds late |
+| `Chunk_Site_X_Heavy_Response` (all three) | After each target a heavy lance drop pods in a round later. Always if the player lance is 300t+ (`PlayerTonnage`), otherwise `TriggerResultAtRandom` 50/50 |
+| `Chunk_Decoy_Pick_X` (all three) | On round 1 `SetStatusAtRandom` picks one as the decoy. That site has no targets: an ambush lance drop pods in, the destroy objective is completed for the player and the rally opens |
+| `Chunk_Site_X_Burned_Rally` (all three) | Each rally point has a 50/50 chance of an enemy lance already sitting on it |
+
+Variant chunks are per site and start `Inactive`; they are only ever activated through `SetStatusAtRandom`, which skips
+chunks the contract turned off. That is the on/off check - there are no flag chunks.
 
 Tonnage cap is per contract (`lanceMaxTonnage`).
 
@@ -49,9 +52,16 @@ Tonnage cap is per contract (`lanceMaxTonnage`).
 
 - **Targets are existing map buildings, not `DestroyXDestructibles`.** MC's `DestroyXDestructiblesObjective` only tracks `envPrfGrbl_`/`envPrfDeco_` clutter props in a region and never succeeds if it finds none, so it is a soft lock risk as a primary. Buildings are tagged on site activation instead, the same way Blackout tags buildings for 3b. Each site region must hold at least 2 destructible buildings.
 - **Target order is random.** Player's choice was considered (all three live at once) but it loses the hit, fall back, move on rhythm. Fixed order would play the same every time.
-- **Flags, not per-site toggles, for the variants.** Variants that act on every site are one empty `ControlledByContract` container each, checked with `EncounterObjectMatchesState`. Keeps the contract `chunkList` short.
+- **Per-site variant chunks, not flag chunks.** `EncounterObjectMatchesState` only matches the object named in the
+  current state-change message, so it cannot test whether some other chunk is on. Variants are per-site
+  `ControlledByContract` chunks activated through `SetStatusAtRandom` instead.
 
 ## Engine behaviour worth knowing
+
+- `CompleteObjective` (forced completion) publishes `ObjectiveSucceeded`/`ObjectiveFailed` but not `ObjectiveUpdated`.
+  Every objective-driven trigger here uses `OnObjectiveSucceeded` or `OnObjectiveFailed`.
+- `EncounterObjectMatchesState` is message-matching: true only when the incoming `OnEncounterStateChanged` message is
+  for that GUID. Never use two in one trigger.
 
 - An enabled `ControlledByContract` chunk has its `StartingStatus` rewritten by `EncounterChunkGameLogicApplyContractOverridePatch` (to `Active`, or the first `controlledByContractChunkGroupList` entry). So `SetStatusAtRandom` and `IsAnInactiveContractControlledObjective` only treat contract-*disabled* chunks as skippable. Finishing an enabled chunk at runtime does not take it out of `SetStatusAtRandom`'s pool - hence the done tags.
 - Conflicting branches that never activate must not be primary objectives in a contract objective, or the contract can never complete. This type avoids them: every primary objective either succeeds or sits in a contract-disabled chunk.

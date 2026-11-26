@@ -36,76 +36,33 @@
       ]
     },
     {
-      "Name": "Chunk_Variant_Decoy_Target",
+      "Name": "Chunk_Decoy_Pick_A",
       "Type": "Chunk",
       "SubType": "Container",
-      "Description": "Flag. When on, one of the three sites is chosen at random to be a decoy: no targets, and a lance drops on the player instead",
-      "Guid": "d186d9b1-3a5a-578c-8dc3-9be0d514cb83",
-      "ControlledByContract": true,
-      "OnActiveExecute": [
-        {
-          "Type": "SetChunkStateAtRandom",
-          "ChunkGuids": [
-            "eab283a9-28d6-5d1b-9acf-973c0e7e6270",
-            "13c081d2-f31b-5ed6-880c-f22c2862036e",
-            "d0704d6c-ca62-5337-9939-8f239a0b08d3"
-          ]
-        }
-      ],
-      "Children": []
-    },
-    {
-      "Name": "Chunk_Variant_Alarm_Generators",
-      "Type": "Chunk",
-      "SubType": "Container",
-      "Description": "Flag. When on, each site has an alarm generator. Destroying it before the target delays that site's response lance and cuts power to the site turrets",
-      "Guid": "8801c5a2-ccc6-55d2-bf2e-db7c8b1e03ba",
-      "ControlledByContract": true,
-      "Children": []
-    },
-    {
-      "Name": "Chunk_Variant_Heavy_Response",
-      "Type": "Chunk",
-      "SubType": "Container",
-      "Description": "Flag. When on, a heavy lance can drop pod in after each target. Always if the player lance is 300t or more, otherwise 50/50",
-      "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
-      "ControlledByContract": true,
-      "Children": []
-    },
-    {
-      "Name": "Chunk_Variant_Burned_Rally",
-      "Type": "Chunk",
-      "SubType": "Container",
-      "Description": "Flag. When on, each rally point has a 50/50 chance of already being held by an enemy lance",
-      "Guid": "6e46cf44-55b1-573e-8624-84baf4f55c62",
-      "ControlledByContract": true,
-      "Children": []
-    },
-    {
-      "Name": "Chunk_Decoy_Marker_A",
-      "Type": "Chunk",
-      "SubType": "Container",
-      "Description": "Marker. Set active by Chunk_Variant_Decoy_Target when site A is the decoy",
-      "Guid": "eab283a9-28d6-5d1b-9acf-973c0e7e6270",
+      "Description": "Decoy variant. Activated at random on round 1 to make site A the decoy",
+      "Guid": "af40181b-b8b0-5043-980d-926bd8ce2121",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "Children": []
     },
     {
-      "Name": "Chunk_Decoy_Marker_B",
+      "Name": "Chunk_Decoy_Pick_B",
       "Type": "Chunk",
       "SubType": "Container",
-      "Description": "Marker. Set active by Chunk_Variant_Decoy_Target when site B is the decoy",
-      "Guid": "13c081d2-f31b-5ed6-880c-f22c2862036e",
+      "Description": "Decoy variant. Activated at random on round 1 to make site B the decoy",
+      "Guid": "7e4ea4ca-2ba6-5d4e-8475-904306458303",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "Children": []
     },
     {
-      "Name": "Chunk_Decoy_Marker_C",
+      "Name": "Chunk_Decoy_Pick_C",
       "Type": "Chunk",
       "SubType": "Container",
-      "Description": "Marker. Set active by Chunk_Variant_Decoy_Target when site C is the decoy",
-      "Guid": "d0704d6c-ca62-5337-9939-8f239a0b08d3",
+      "Description": "Decoy variant. Activated at random on round 1 to make site C the decoy",
+      "Guid": "16b4de93-4eae-5c6f-a110-6788fb05d0c8",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "Children": []
     },
     {
@@ -280,8 +237,10 @@
       "Name": "Chunk_Site_A_Heavy_Response",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Heavy response variant",
       "Guid": "85b38e21-cb28-5322-b391-09c1409d112b",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "OnActiveExecute": [
         {
           "Type": "Dialogue",
@@ -332,8 +291,10 @@
       "Name": "Chunk_Site_A_Alarm",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Alarm generator variant",
       "Guid": "0d03cbe4-ada5-5aca-97ae-5e75082ccd65",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "OnActiveExecute": [
         {
           "Type": "Dialogue",
@@ -439,8 +400,10 @@
       "Name": "Chunk_Site_A_Burned_Rally",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Burned rally variant",
       "Guid": "c1bf998e-2233-5797-aa0b-08ea3bd4a323",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "OnActiveExecute": [
         {
           "Type": "Dialogue",
@@ -650,8 +613,10 @@
       "Name": "Chunk_Site_B_Heavy_Response",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Heavy response variant",
       "Guid": "46f64f1e-ed34-5b08-ba6e-2cc8ec997487",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "OnActiveExecute": [
         {
           "Type": "Dialogue",
@@ -702,8 +667,10 @@
       "Name": "Chunk_Site_B_Alarm",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Alarm generator variant",
       "Guid": "94248d8a-fd3e-538d-8b90-c1ea62354d42",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "OnActiveExecute": [
         {
           "Type": "Dialogue",
@@ -809,8 +776,10 @@
       "Name": "Chunk_Site_B_Burned_Rally",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Burned rally variant",
       "Guid": "a91beaa1-ec25-508a-9950-39abd0f637aa",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "OnActiveExecute": [
         {
           "Type": "Dialogue",
@@ -1020,8 +989,10 @@
       "Name": "Chunk_Site_C_Heavy_Response",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Heavy response variant",
       "Guid": "1c107f83-ccc0-520e-8282-3cc841314caf",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "OnActiveExecute": [
         {
           "Type": "Dialogue",
@@ -1072,8 +1043,10 @@
       "Name": "Chunk_Site_C_Alarm",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Alarm generator variant",
       "Guid": "38decd4d-1983-52df-8ed2-838852038b3b",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "OnActiveExecute": [
         {
           "Type": "Dialogue",
@@ -1179,8 +1152,10 @@
       "Name": "Chunk_Site_C_Burned_Rally",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Burned rally variant",
       "Guid": "f48aad73-4d31-559a-8c6d-f2cce0e11366",
       "StartingStatus": "Inactive",
+      "ControlledByContract": true,
       "OnActiveExecute": [
         {
           "Type": "Dialogue",
@@ -1589,9 +1564,28 @@
           "Description": "",
           "Status": "Active",
           "EncounterGuids": [
-            "d173e17a-960f-5382-8605-d0dc263a0b29",
-            "00745eb7-5f92-55f4-a5af-99c1168a14f7",
-            "243a1243-9e3b-5613-b19f-fef7ea5e9354"
+            "af40181b-b8b0-5043-980d-926bd8ce2121",
+            "7e4ea4ca-2ba6-5d4e-8475-904306458303",
+            "16b4de93-4eae-5c6f-a110-6788fb05d0c8"
+          ]
+        },
+        {
+          "Name": "Open First Site",
+          "Type": "Delay",
+          "Description": "",
+          "Time": 1.0,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatusAtRandom",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuids": [
+                "d173e17a-960f-5382-8605-d0dc263a0b29",
+                "00745eb7-5f92-55f4-a5af-99c1168a14f7",
+                "243a1243-9e3b-5613-b19f-fef7ea5e9354"
+              ]
+            }
           ]
         }
       ]
@@ -1606,7 +1600,7 @@
           "Name": "",
           "Type": "EncounterObjectMatchesState",
           "Description": "",
-          "Guid": "eab283a9-28d6-5d1b-9acf-973c0e7e6270",
+          "Guid": "af40181b-b8b0-5043-980d-926bd8ce2121",
           "Status": "Active"
         }
       ],
@@ -1671,22 +1665,17 @@
           "Description": "",
           "Guid": "d173e17a-960f-5382-8605-d0dc263a0b29",
           "Status": "Active"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "8801c5a2-ccc6-55d2-bf2e-db7c8b1e03ba",
-          "Status": "Active"
         }
       ],
       "Results": [
         {
           "Name": "",
-          "Type": "SetStatus",
+          "Type": "SetStatusAtRandom",
           "Description": "",
           "Status": "Active",
-          "EncounterGuid": "0d03cbe4-ada5-5aca-97ae-5e75082ccd65"
+          "EncounterGuids": [
+            "0d03cbe4-ada5-5aca-97ae-5e75082ccd65"
+          ]
         },
         {
           "Name": "",
@@ -1702,7 +1691,7 @@
     {
       "Name": "Trigger_Site_A_Alarm_Down",
       "Description": "Remember the site A alarm was knocked out",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -1774,7 +1763,7 @@
     {
       "Name": "Trigger_Site_A_Response",
       "Description": "Site A hit - response lance lands now",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -1837,7 +1826,7 @@
     {
       "Name": "Trigger_Site_A_Response_Delayed",
       "Description": "Site A hit with its alarm down - response lance lands two rounds late",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -1908,7 +1897,7 @@
     {
       "Name": "Trigger_Site_A_Decoy_Rally",
       "Description": "Decoy site A - open the rally point",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -1949,7 +1938,7 @@
     {
       "Name": "Trigger_Site_A_Heavy_Response_Big_Lance",
       "Description": "Heavy lance always drops on site A against a 300t+ lance",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -1966,13 +1955,6 @@
           "Scope": "Encounter",
           "Operation": "NotSet",
           "Tag": "gw_decoy_a"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
-          "Status": "Active"
         },
         {
           "Name": "",
@@ -1991,10 +1973,12 @@
           "Results": [
             {
               "Name": "",
-              "Type": "SetStatus",
+              "Type": "SetStatusAtRandom",
               "Description": "",
               "Status": "Active",
-              "EncounterGuid": "85b38e21-cb28-5322-b391-09c1409d112b"
+              "EncounterGuids": [
+                "85b38e21-cb28-5322-b391-09c1409d112b"
+              ]
             }
           ]
         }
@@ -2003,7 +1987,7 @@
     {
       "Name": "Trigger_Site_A_Heavy_Response_Chance",
       "Description": "Heavy lance has a 50/50 chance to drop on site A against a lighter lance",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2020,13 +2004,6 @@
           "Scope": "Encounter",
           "Operation": "NotSet",
           "Tag": "gw_decoy_a"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
-          "Status": "Active"
         },
         {
           "Name": "",
@@ -2050,10 +2027,12 @@
               "Results": [
                 {
                   "Name": "",
-                  "Type": "SetStatus",
+                  "Type": "SetStatusAtRandom",
                   "Description": "",
                   "Status": "Active",
-                  "EncounterGuid": "85b38e21-cb28-5322-b391-09c1409d112b"
+                  "EncounterGuids": [
+                    "85b38e21-cb28-5322-b391-09c1409d112b"
+                  ]
                 }
               ]
             },
@@ -2081,13 +2060,6 @@
           "Description": "",
           "Guid": "7c6aae5d-e681-53da-a90b-18bcacfbceb1",
           "Status": "Active"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "6e46cf44-55b1-573e-8624-84baf4f55c62",
-          "Status": "Active"
         }
       ],
       "Results": [
@@ -2098,10 +2070,12 @@
           "Results": [
             {
               "Name": "",
-              "Type": "SetStatus",
+              "Type": "SetStatusAtRandom",
               "Description": "",
               "Status": "Active",
-              "EncounterGuid": "c1bf998e-2233-5797-aa0b-08ea3bd4a323"
+              "EncounterGuids": [
+                "c1bf998e-2233-5797-aa0b-08ea3bd4a323"
+              ]
             },
             {
               "Name": "",
@@ -2118,7 +2092,7 @@
     {
       "Name": "Trigger_Site_A_Rally_Reached",
       "Description": "Site A done once the rally point is reached",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2150,7 +2124,7 @@
     {
       "Name": "Trigger_Site_A_Next_Either",
       "Description": "From site A - B and C both left, pick one at random",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2209,7 +2183,7 @@
     {
       "Name": "Trigger_Site_A_Next_C",
       "Description": "From site A - only C left",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2267,7 +2241,7 @@
     {
       "Name": "Trigger_Site_A_Next_B",
       "Description": "From site A - only B left",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2332,7 +2306,7 @@
           "Name": "",
           "Type": "EncounterObjectMatchesState",
           "Description": "",
-          "Guid": "13c081d2-f31b-5ed6-880c-f22c2862036e",
+          "Guid": "7e4ea4ca-2ba6-5d4e-8475-904306458303",
           "Status": "Active"
         }
       ],
@@ -2397,22 +2371,17 @@
           "Description": "",
           "Guid": "00745eb7-5f92-55f4-a5af-99c1168a14f7",
           "Status": "Active"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "8801c5a2-ccc6-55d2-bf2e-db7c8b1e03ba",
-          "Status": "Active"
         }
       ],
       "Results": [
         {
           "Name": "",
-          "Type": "SetStatus",
+          "Type": "SetStatusAtRandom",
           "Description": "",
           "Status": "Active",
-          "EncounterGuid": "94248d8a-fd3e-538d-8b90-c1ea62354d42"
+          "EncounterGuids": [
+            "94248d8a-fd3e-538d-8b90-c1ea62354d42"
+          ]
         },
         {
           "Name": "",
@@ -2428,7 +2397,7 @@
     {
       "Name": "Trigger_Site_B_Alarm_Down",
       "Description": "Remember the site B alarm was knocked out",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2500,7 +2469,7 @@
     {
       "Name": "Trigger_Site_B_Response",
       "Description": "Site B hit - response lance lands now",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2563,7 +2532,7 @@
     {
       "Name": "Trigger_Site_B_Response_Delayed",
       "Description": "Site B hit with its alarm down - response lance lands two rounds late",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2634,7 +2603,7 @@
     {
       "Name": "Trigger_Site_B_Decoy_Rally",
       "Description": "Decoy site B - open the rally point",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2675,7 +2644,7 @@
     {
       "Name": "Trigger_Site_B_Heavy_Response_Big_Lance",
       "Description": "Heavy lance always drops on site B against a 300t+ lance",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2692,13 +2661,6 @@
           "Scope": "Encounter",
           "Operation": "NotSet",
           "Tag": "gw_decoy_b"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
-          "Status": "Active"
         },
         {
           "Name": "",
@@ -2717,10 +2679,12 @@
           "Results": [
             {
               "Name": "",
-              "Type": "SetStatus",
+              "Type": "SetStatusAtRandom",
               "Description": "",
               "Status": "Active",
-              "EncounterGuid": "46f64f1e-ed34-5b08-ba6e-2cc8ec997487"
+              "EncounterGuids": [
+                "46f64f1e-ed34-5b08-ba6e-2cc8ec997487"
+              ]
             }
           ]
         }
@@ -2729,7 +2693,7 @@
     {
       "Name": "Trigger_Site_B_Heavy_Response_Chance",
       "Description": "Heavy lance has a 50/50 chance to drop on site B against a lighter lance",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2746,13 +2710,6 @@
           "Scope": "Encounter",
           "Operation": "NotSet",
           "Tag": "gw_decoy_b"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
-          "Status": "Active"
         },
         {
           "Name": "",
@@ -2776,10 +2733,12 @@
               "Results": [
                 {
                   "Name": "",
-                  "Type": "SetStatus",
+                  "Type": "SetStatusAtRandom",
                   "Description": "",
                   "Status": "Active",
-                  "EncounterGuid": "46f64f1e-ed34-5b08-ba6e-2cc8ec997487"
+                  "EncounterGuids": [
+                    "46f64f1e-ed34-5b08-ba6e-2cc8ec997487"
+                  ]
                 }
               ]
             },
@@ -2807,13 +2766,6 @@
           "Description": "",
           "Guid": "5157a1bd-74c2-5a2f-af21-489764c81bff",
           "Status": "Active"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "6e46cf44-55b1-573e-8624-84baf4f55c62",
-          "Status": "Active"
         }
       ],
       "Results": [
@@ -2824,10 +2776,12 @@
           "Results": [
             {
               "Name": "",
-              "Type": "SetStatus",
+              "Type": "SetStatusAtRandom",
               "Description": "",
               "Status": "Active",
-              "EncounterGuid": "a91beaa1-ec25-508a-9950-39abd0f637aa"
+              "EncounterGuids": [
+                "a91beaa1-ec25-508a-9950-39abd0f637aa"
+              ]
             },
             {
               "Name": "",
@@ -2844,7 +2798,7 @@
     {
       "Name": "Trigger_Site_B_Rally_Reached",
       "Description": "Site B done once the rally point is reached",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2876,7 +2830,7 @@
     {
       "Name": "Trigger_Site_B_Next_Either",
       "Description": "From site B - A and C both left, pick one at random",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2935,7 +2889,7 @@
     {
       "Name": "Trigger_Site_B_Next_C",
       "Description": "From site B - only C left",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -2993,7 +2947,7 @@
     {
       "Name": "Trigger_Site_B_Next_A",
       "Description": "From site B - only A left",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3058,7 +3012,7 @@
           "Name": "",
           "Type": "EncounterObjectMatchesState",
           "Description": "",
-          "Guid": "d0704d6c-ca62-5337-9939-8f239a0b08d3",
+          "Guid": "16b4de93-4eae-5c6f-a110-6788fb05d0c8",
           "Status": "Active"
         }
       ],
@@ -3123,22 +3077,17 @@
           "Description": "",
           "Guid": "243a1243-9e3b-5613-b19f-fef7ea5e9354",
           "Status": "Active"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "8801c5a2-ccc6-55d2-bf2e-db7c8b1e03ba",
-          "Status": "Active"
         }
       ],
       "Results": [
         {
           "Name": "",
-          "Type": "SetStatus",
+          "Type": "SetStatusAtRandom",
           "Description": "",
           "Status": "Active",
-          "EncounterGuid": "38decd4d-1983-52df-8ed2-838852038b3b"
+          "EncounterGuids": [
+            "38decd4d-1983-52df-8ed2-838852038b3b"
+          ]
         },
         {
           "Name": "",
@@ -3154,7 +3103,7 @@
     {
       "Name": "Trigger_Site_C_Alarm_Down",
       "Description": "Remember the site C alarm was knocked out",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3226,7 +3175,7 @@
     {
       "Name": "Trigger_Site_C_Response",
       "Description": "Site C hit - response lance lands now",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3289,7 +3238,7 @@
     {
       "Name": "Trigger_Site_C_Response_Delayed",
       "Description": "Site C hit with its alarm down - response lance lands two rounds late",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3360,7 +3309,7 @@
     {
       "Name": "Trigger_Site_C_Decoy_Rally",
       "Description": "Decoy site C - open the rally point",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3401,7 +3350,7 @@
     {
       "Name": "Trigger_Site_C_Heavy_Response_Big_Lance",
       "Description": "Heavy lance always drops on site C against a 300t+ lance",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3418,13 +3367,6 @@
           "Scope": "Encounter",
           "Operation": "NotSet",
           "Tag": "gw_decoy_c"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
-          "Status": "Active"
         },
         {
           "Name": "",
@@ -3443,10 +3385,12 @@
           "Results": [
             {
               "Name": "",
-              "Type": "SetStatus",
+              "Type": "SetStatusAtRandom",
               "Description": "",
               "Status": "Active",
-              "EncounterGuid": "1c107f83-ccc0-520e-8282-3cc841314caf"
+              "EncounterGuids": [
+                "1c107f83-ccc0-520e-8282-3cc841314caf"
+              ]
             }
           ]
         }
@@ -3455,7 +3399,7 @@
     {
       "Name": "Trigger_Site_C_Heavy_Response_Chance",
       "Description": "Heavy lance has a 50/50 chance to drop on site C against a lighter lance",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3472,13 +3416,6 @@
           "Scope": "Encounter",
           "Operation": "NotSet",
           "Tag": "gw_decoy_c"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
-          "Status": "Active"
         },
         {
           "Name": "",
@@ -3502,10 +3439,12 @@
               "Results": [
                 {
                   "Name": "",
-                  "Type": "SetStatus",
+                  "Type": "SetStatusAtRandom",
                   "Description": "",
                   "Status": "Active",
-                  "EncounterGuid": "1c107f83-ccc0-520e-8282-3cc841314caf"
+                  "EncounterGuids": [
+                    "1c107f83-ccc0-520e-8282-3cc841314caf"
+                  ]
                 }
               ]
             },
@@ -3533,13 +3472,6 @@
           "Description": "",
           "Guid": "61582b73-7990-52ca-9fdd-090115dc9c58",
           "Status": "Active"
-        },
-        {
-          "Name": "",
-          "Type": "EncounterObjectMatchesState",
-          "Description": "",
-          "Guid": "6e46cf44-55b1-573e-8624-84baf4f55c62",
-          "Status": "Active"
         }
       ],
       "Results": [
@@ -3550,10 +3482,12 @@
           "Results": [
             {
               "Name": "",
-              "Type": "SetStatus",
+              "Type": "SetStatusAtRandom",
               "Description": "",
               "Status": "Active",
-              "EncounterGuid": "f48aad73-4d31-559a-8c6d-f2cce0e11366"
+              "EncounterGuids": [
+                "f48aad73-4d31-559a-8c6d-f2cce0e11366"
+              ]
             },
             {
               "Name": "",
@@ -3570,7 +3504,7 @@
     {
       "Name": "Trigger_Site_C_Rally_Reached",
       "Description": "Site C done once the rally point is reached",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3602,7 +3536,7 @@
     {
       "Name": "Trigger_Site_C_Next_Either",
       "Description": "From site C - A and B both left, pick one at random",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3661,7 +3595,7 @@
     {
       "Name": "Trigger_Site_C_Next_B",
       "Description": "From site C - only B left",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3719,7 +3653,7 @@
     {
       "Name": "Trigger_Site_C_Next_A",
       "Description": "From site C - only A left",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3777,7 +3711,7 @@
     {
       "Name": "Trigger_Activate_Extraction",
       "Description": "Every enabled site's rally point reached - head home. Sites the contract turned off count as done",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -3845,7 +3779,7 @@
     {
       "Name": "Trigger_Raid_Timer_Lockdown",
       "Description": "Timer ran out - a lockdown lance drops near the base",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveFailed",
       "SucceedOn": "All",
       "Conditionals": [
         {

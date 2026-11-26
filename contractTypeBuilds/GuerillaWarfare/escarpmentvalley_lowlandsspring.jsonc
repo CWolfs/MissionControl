@@ -95,7 +95,7 @@
           {
             "Name": "Site_A_Alarm_Generator",
             "Type": "PropGroup",
-            "Description": "Alarm generator for site A. Only matters when Chunk_Variant_Alarm_Generators is on",
+            "Description": "Alarm generator for site A. Only matters when Chunk_Site_A_Alarm is on",
             "Position": {
               "Type": "World",
               "Value": {
@@ -150,7 +150,7 @@
           {
             "Name": "Site_B_Alarm_Generator",
             "Type": "PropGroup",
-            "Description": "Alarm generator for site B. Only matters when Chunk_Variant_Alarm_Generators is on",
+            "Description": "Alarm generator for site B. Only matters when Chunk_Site_B_Alarm is on",
             "Position": {
               "Type": "World",
               "Value": {
@@ -205,7 +205,7 @@
           {
             "Name": "Site_C_Alarm_Generator",
             "Type": "PropGroup",
-            "Description": "Alarm generator for site C. Only matters when Chunk_Variant_Alarm_Generators is on",
+            "Description": "Alarm generator for site C. Only matters when Chunk_Site_C_Alarm is on",
             "Position": {
               "Type": "World",
               "Value": {
