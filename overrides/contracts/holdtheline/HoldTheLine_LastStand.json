@@ -87,6 +87,18 @@
         "931502da-45a3-5d55-9415-b1a29441d179",
         "d92937f2-661c-5ce3-b07b-820ac639c46f"
       ]
+    },
+    {
+      "contractObjective": {
+        "EncounterObjectGuid": "d57de06a-ccab-5f9c-b794-a4445fe3c97e"
+      },
+      "title": "Bonus",
+      "description": "Keep every part of the column off the staging ground.",
+      "isPrimary": false,
+      "forPlayer": "Player1",
+      "objectiveGuids": [
+        "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078"
+      ]
     }
   ],
   "objectiveList": [
@@ -134,6 +146,44 @@
       "description": "Get the lance aboard the OpFor Leopard.",
       "isPrimary": true,
       "OnSuccessResults": [],
+      "OnFailureResults": [],
+      "OnSuccessDialogueGUID": null,
+      "OnFailureDialogueGUID": null
+    },
+    {
+      "objective": {
+        "EncounterObjectGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078"
+      },
+      "title": "Keep the staging ground clear",
+      "description": "Bonus: no part of the column reaches the staging ground.",
+      "isPrimary": false,
+      "OnSuccessResults": [
+        {
+          "Scope": "Company",
+          "Requirements": null,
+          "AddedTags": {
+            "items": [],
+            "tagSetSourceFile": ""
+          },
+          "RemovedTags": {
+            "items": [],
+            "tagSetSourceFile": ""
+          },
+          "Stats": [
+            {
+              "typeString": "System.Single",
+              "name": "ContractBonusRewardPct",
+              "value": "0.25",
+              "set": false,
+              "valueConstant": null
+            }
+          ],
+          "Actions": [],
+          "ForceEvents": [],
+          "TemporaryResult": false,
+          "ResultDuration": 0
+        }
+      ],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
       "OnFailureDialogueGUID": null
@@ -482,6 +532,56 @@
           "audioName": "NONE",
           "cameraFocusGuid": "",
           "cameraDistance": "Far",
+          "cameraHeight": "Default",
+          "revealRadius": -1
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "72670334-13f0-5848-a491-b69742b7d6a2"
+      },
+      "name": "Dialogue_Staging_Breached",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "One of them made it to the staging ground. Don't let any more through!",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "70cae177-2df0-598e-9d21-2b8e3fef7d30"
+      },
+      "name": "Dialogue_Line_Breaking",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Another one's through! One more and the line's gone, Commander!",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "cameraDistance": "Medium",
           "cameraHeight": "Default",
           "revealRadius": -1
         }

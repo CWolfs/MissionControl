@@ -256,6 +256,34 @@
       }
     },
     {
+      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Dialogue_Staging_Breached')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": -560.0,
+            "y": 312.0,
+            "z": -240.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Dialogue_Line_Breaking')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": -560.0,
+            "y": 312.0,
+            "z": -240.0
+          }
+        }
+      }
+    },
+    {
       "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Route_A')]",
       "Action": "ObjectMerge",
       "Value": {

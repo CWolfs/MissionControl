@@ -54,6 +54,34 @@
           "AlwaysShowRegionWhenActive": false
         },
         {
+          "Name": "Objective_Keep_Staging_Clear",
+          "Type": "Objective",
+          "SubType": "Generic",
+          "Description": "Bonus. Fails as soon as any column unit reaches the staging ground, succeeds when the primary objective does.",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "ContractObjectiveGuid": "d57de06a-ccab-5f9c-b794-a4445fe3c97e",
+          "Title": "Keep the staging ground clear",
+          "Priority": 3,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false
+        },
+        {
+          "Name": "Dialogue_Staging_Breached",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "First column unit reached the staging ground.",
+          "Guid": "72670334-13f0-5848-a491-b69742b7d6a2",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_Line_Breaking",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "One more column unit on the staging ground fails a Delay objective.",
+          "Guid": "70cae177-2df0-598e-9d21-2b8e3fef7d30",
+          "ShowGizmoHint": false
+        },
+        {
           "Name": "Route_A",
           "Type": "Navigation",
           "SubType": "Route",
@@ -130,7 +158,7 @@
           "Name": "Objective_Delay",
           "Type": "Objective",
           "SubType": "Timer",
-          "Description": "Hold the column off the staging ground until the timer runs out. Fails if any column unit reaches the staging ground first.",
+          "Description": "Hold the column off the staging ground until the timer runs out. Fails if 3 column units reach the staging ground first.",
           "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
           "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
           "Title": "Hold the line for 6 rounds",
@@ -157,7 +185,7 @@
           "Name": "Objective_Delay_Long",
           "Type": "Objective",
           "SubType": "Timer",
-          "Description": "Hold the column off the staging ground until the timer runs out. Fails if any column unit reaches the staging ground first.",
+          "Description": "Hold the column off the staging ground until the timer runs out. Fails if 4 column units reach the staging ground first.",
           "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
           "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
           "Title": "Hold the line for 9 rounds",
@@ -1278,6 +1306,16 @@
           "Description": "",
           "Status": "Active",
           "EncounterGuid": "b9aa30c5-6e42-50bb-bc57-44eeba24e976"
+        },
+        {
+          "Name": "Reset Breach Count",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
         }
       ]
     },
@@ -1398,8 +1436,40 @@
       ]
     },
     {
-      "Name": "Trigger_Delay_Breach",
-      "Description": "A column unit reached the staging ground while the delay timer was running. The line is broken and the contract fails.",
+      "Name": "Trigger_Staging_Breach_Count",
+      "Description": "Counts every column unit that reaches the staging ground.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "TriggerOnlyOnce": false,
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Count Breach",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Staging_First_Breach",
+      "Description": "First column unit on the staging ground. Loses the bonus objective and warns the player.",
       "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
       "Conditionals": [
@@ -1413,6 +1483,103 @@
           "UnitTags": [
             "htl_column"
           ]
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Lost",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Failed"
+        },
+        {
+          "Name": "Warn",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "72670334-13f0-5848-a491-b69742b7d6a2",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Line_Breaking",
+      "Description": "One breach short of failing the delay objective.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Warn",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "70cae177-2df0-598e-9d21-2b8e3fef7d30",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Line_Broken",
+      "Description": "3 column units reached the staging ground while the delay timer was running. The line is broken.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
         },
         {
           "Name": "",
@@ -1433,8 +1600,8 @@
       ]
     },
     {
-      "Name": "Trigger_Delay_Long_Breach",
-      "Description": "A column unit reached the staging ground while the delay timer was running. The line is broken and the contract fails.",
+      "Name": "Trigger_Delay_Long_Line_Breaking",
+      "Description": "One breach short of failing the delay objective.",
       "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
       "Conditionals": [
@@ -1451,6 +1618,61 @@
         },
         {
           "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Warn",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "70cae177-2df0-598e-9d21-2b8e3fef7d30",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Long_Line_Broken",
+      "Description": "4 column units reached the staging ground while the delay timer was running. The line is broken.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "4"
+        },
+        {
+          "Name": "",
           "Type": "ObjectiveStatus",
           "Description": "",
           "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
@@ -1464,6 +1686,130 @@
           "Description": "",
           "ObjectiveGuid": "b414bdd2-841e-574c-a808-a3ba480b934e",
           "CompletionType": "Failed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Staging_Held",
+      "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Earned",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Long_Staging_Held",
+      "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Earned",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Destroy_Staging_Held",
+      "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "1394d10c-cd12-5b5a-94ea-900ae8b04627",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Earned",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Destroy_Column_Staging_Held",
+      "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "724e211c-3b01-571f-a698-54460a8bd08b",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Earned",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Succeed"
         }
       ]
     },
@@ -1536,6 +1882,17 @@
         "Description": "",
         "Guid": "036c44aa-f62e-5a6c-b539-ebab75681a75",
         "IsPrimary": true,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      },
+      {
+        "Name": "ContractObjective_Bonus",
+        "Title": "Bonus",
+        "Description": "",
+        "Guid": "d57de06a-ccab-5f9c-b794-a4445fe3c97e",
+        "IsPrimary": false,
         "DisplayToUser": true,
         "ForDisplayPurposesOnly": false,
         "StartingStatus": "Active",
