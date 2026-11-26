@@ -29,8 +29,8 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
 1. Intro complete: `SetStatusAtRandom` picks wave 1's start from `Chunk_Wave1_A/B/C`, the split column chunk is set
    active (ignored if the contract turned it off) and the breach counter stat is reset.
 2. Each column lance (tagged `htl_column`) follows a `OneWay` `Route` from its start to `Region_Staging`.
-3. Waves 2 and 3 and the ally drop run off hidden `Timer` objectives on the staging chunk (3, 6 and 4 rounds). When one
-   succeeds its chunk is set active. Each wave's trigger chunk picks one of its three start chunks.
+3. Waves 2 and 3 and the ally drop are `Delay`s from the intro (3, 6 and 4 rounds). Each wave's trigger chunk picks one
+   of its three start chunks.
 4. Primary objective is whichever variant chunk the contract enabled (Delay 6 rounds, Delay 9 rounds, Destroy 4, Destroy 8).
 5. Breaches: every column unit entering the staging ground adds 1 to the encounter stat `htl_staging_breaches`.
    The first breach fails the bonus objective and warns the player. One short of the limit warns again. At the limit
@@ -80,8 +80,8 @@ Contract objectives: "Hold the Line" (primary: the variant objective, plus the n
   `OnObjectiveUpdated`.
 - Encounter stats survive saving mid-combat (`CombatStatePersistence`).
 - `DelayResult` is not saved, and `OnEncounterIntroComplete` does not fire again on load, so a `Delay` pending at save
-  time is lost on load. The reinforcement schedule uses timer objectives instead, which vanilla saves. Losing wave 2
-  would also make the Destroy 8 objective impossible.
+  time is lost on load. MC doesn't officially support mid-combat saves, and any fix belongs in MC rather than in the
+  contract type. Until then, loading a save made before wave 2 lands can leave the Destroy 8 objective unwinnable.
 - MC's `ObjectiveFactory` adds 1 to every `Timer`/`Artillery` `DurationCount` on purpose, so the build's counts are
   the rounds the player sees.
 - `Region_Staging` has `AlwaysShowRegionWhenActive` on. No objective is attached to it, so without that it would not draw.

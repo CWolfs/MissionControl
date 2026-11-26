@@ -72,10 +72,7 @@
       "forPlayer": "Player1",
       "objectiveGuids": [
         "724e211c-3b01-571f-a698-54460a8bd08b",
-        "4b0cadcf-6f71-5c32-b2bc-46c153e11819",
-        "5800e72d-5db7-5a7f-a9e3-e6e1e0920f39",
-        "9cf75f53-d114-5d27-80b9-8276aa344c85",
-        "a73728ae-eb7b-5762-8dfb-cbffd2b66914"
+        "4b0cadcf-6f71-5c32-b2bc-46c153e11819"
       ]
     },
     {
@@ -187,42 +184,6 @@
           "ResultDuration": 0
         }
       ],
-      "OnFailureResults": [],
-      "OnSuccessDialogueGUID": null,
-      "OnFailureDialogueGUID": null
-    },
-    {
-      "objective": {
-        "EncounterObjectGuid": "5800e72d-5db7-5a7f-a9e3-e6e1e0920f39"
-      },
-      "title": "Schedule: enemy wave 2",
-      "description": "",
-      "isPrimary": false,
-      "OnSuccessResults": [],
-      "OnFailureResults": [],
-      "OnSuccessDialogueGUID": null,
-      "OnFailureDialogueGUID": null
-    },
-    {
-      "objective": {
-        "EncounterObjectGuid": "9cf75f53-d114-5d27-80b9-8276aa344c85"
-      },
-      "title": "Schedule: ally reinforcements",
-      "description": "",
-      "isPrimary": false,
-      "OnSuccessResults": [],
-      "OnFailureResults": [],
-      "OnSuccessDialogueGUID": null,
-      "OnFailureDialogueGUID": null
-    },
-    {
-      "objective": {
-        "EncounterObjectGuid": "a73728ae-eb7b-5762-8dfb-cbffd2b66914"
-      },
-      "title": "Schedule: enemy wave 3",
-      "description": "",
-      "isPrimary": false,
-      "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
       "OnFailureDialogueGUID": null
