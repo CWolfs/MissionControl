@@ -8,7 +8,11 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
 
 ## Files
 
-- `contractTypeBuilds/GuerillaWarfare/common.jsonc` plus `frostyslopes_tundrafrozen`, `story2_badlandsparched`, `story7_lowlandsspring`
+- `contractTypeBuilds/GuerillaWarfare/common.jsonc` plus seven maps: `frostyslopes_tundrafrozen`, `story2_badlandsparched`,
+  `story7_lowlandsspring`, `mountainhold_lunarvacuum`, `tyrlon_highlandsFall`, `escarpmentvalley_lowlandsspring`,
+  `alpinecathedral_tundrafrozen`. Maps were picked from the Designer map previews (`Designer/maps/`) for three spread
+  bases and known plot data. Sites A and B reuse Blackout's bases and turrets where Blackout has the map; the rest are
+  read off the previews (world x = (px - 960) / 0.586, world z = (600 - py) / 0.586).
 - `overrides/encounterLayers/guerillawarfare/` - one layer per map
 - `overrides/contracts/guerillawarfare/` - six contracts
 - `src/Core/EncounterRules/GuerillaWarfare/GuerillaWarfareEncounterRules.cs` - random spawns move each response lance 250-400m around its site; additional lances as Blackout
