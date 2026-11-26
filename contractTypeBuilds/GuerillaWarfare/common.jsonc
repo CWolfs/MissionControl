@@ -187,7 +187,7 @@
           ],
           "SpawnType": "Instant",
           "SpawnUnitTypeHint": "Turret",
-          "PreciseSpawnPoints": true,
+          "PreciseSpawnPoints": false,
           "AlertLanceOnSpawn": false,
           "DefaultDetectionRange": 400.0,
           "Tags": [
@@ -563,7 +563,7 @@
           ],
           "SpawnType": "Instant",
           "SpawnUnitTypeHint": "Turret",
-          "PreciseSpawnPoints": true,
+          "PreciseSpawnPoints": false,
           "AlertLanceOnSpawn": false,
           "DefaultDetectionRange": 400.0,
           "Tags": [
@@ -939,7 +939,7 @@
           ],
           "SpawnType": "Instant",
           "SpawnUnitTypeHint": "Turret",
-          "PreciseSpawnPoints": true,
+          "PreciseSpawnPoints": false,
           "AlertLanceOnSpawn": false,
           "DefaultDetectionRange": 400.0,
           "Tags": [
@@ -1676,7 +1676,24 @@
           "EncounterGuids": [
             "0d03cbe4-ada5-5aca-97ae-5e75082ccd65"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Alarm_Mark_Target",
+      "Description": "Mark the site A alarm generator as a target once its chunk is on",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "0d03cbe4-ada5-5aca-97ae-5e75082ccd65",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
         {
           "Name": "",
           "Type": "SetIsObjectiveTargetByTag",
@@ -1788,9 +1805,25 @@
           "Scope": "Encounter",
           "Operation": "NotSet",
           "Tag": "gw_alarm_a_down"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_a_responded"
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_a_responded"
+        },
         {
           "Name": "",
           "Type": "SetStatus",
@@ -1851,9 +1884,25 @@
           "Scope": "Encounter",
           "Operation": "IsSet",
           "Tag": "gw_alarm_a_down"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_a_responded"
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_a_responded"
+        },
         {
           "Name": "",
           "Type": "SetStatus",
@@ -1881,7 +1930,7 @@
           "Name": "Delay Site A Response",
           "Type": "Delay",
           "Description": "",
-          "Rounds": 2,
+          "Rounds": 1,
           "Results": [
             {
               "Name": "",
@@ -1958,6 +2007,14 @@
         },
         {
           "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_a_heavy_rolled"
+        },
+        {
+          "Name": "",
           "Type": "PlayerTonnage",
           "Description": "",
           "Operation": "GreaterThanOrEqualTo",
@@ -1965,6 +2022,14 @@
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_a_heavy_rolled"
+        },
         {
           "Name": "Delay Site A Heavy Response",
           "Type": "Delay",
@@ -2007,6 +2072,14 @@
         },
         {
           "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_a_heavy_rolled"
+        },
+        {
+          "Name": "",
           "Type": "PlayerTonnage",
           "Description": "",
           "Operation": "LessThanOrEqualTo",
@@ -2014,6 +2087,14 @@
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_a_heavy_rolled"
+        },
         {
           "Name": "",
           "Type": "TriggerResultAtRandom",
@@ -2382,7 +2463,24 @@
           "EncounterGuids": [
             "94248d8a-fd3e-538d-8b90-c1ea62354d42"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Alarm_Mark_Target",
+      "Description": "Mark the site B alarm generator as a target once its chunk is on",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "94248d8a-fd3e-538d-8b90-c1ea62354d42",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
         {
           "Name": "",
           "Type": "SetIsObjectiveTargetByTag",
@@ -2494,9 +2592,25 @@
           "Scope": "Encounter",
           "Operation": "NotSet",
           "Tag": "gw_alarm_b_down"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_b_responded"
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_b_responded"
+        },
         {
           "Name": "",
           "Type": "SetStatus",
@@ -2557,9 +2671,25 @@
           "Scope": "Encounter",
           "Operation": "IsSet",
           "Tag": "gw_alarm_b_down"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_b_responded"
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_b_responded"
+        },
         {
           "Name": "",
           "Type": "SetStatus",
@@ -2587,7 +2717,7 @@
           "Name": "Delay Site B Response",
           "Type": "Delay",
           "Description": "",
-          "Rounds": 2,
+          "Rounds": 1,
           "Results": [
             {
               "Name": "",
@@ -2664,6 +2794,14 @@
         },
         {
           "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_b_heavy_rolled"
+        },
+        {
+          "Name": "",
           "Type": "PlayerTonnage",
           "Description": "",
           "Operation": "GreaterThanOrEqualTo",
@@ -2671,6 +2809,14 @@
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_b_heavy_rolled"
+        },
         {
           "Name": "Delay Site B Heavy Response",
           "Type": "Delay",
@@ -2713,6 +2859,14 @@
         },
         {
           "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_b_heavy_rolled"
+        },
+        {
+          "Name": "",
           "Type": "PlayerTonnage",
           "Description": "",
           "Operation": "LessThanOrEqualTo",
@@ -2720,6 +2874,14 @@
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_b_heavy_rolled"
+        },
         {
           "Name": "",
           "Type": "TriggerResultAtRandom",
@@ -3088,7 +3250,24 @@
           "EncounterGuids": [
             "38decd4d-1983-52df-8ed2-838852038b3b"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Alarm_Mark_Target",
+      "Description": "Mark the site C alarm generator as a target once its chunk is on",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "38decd4d-1983-52df-8ed2-838852038b3b",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
         {
           "Name": "",
           "Type": "SetIsObjectiveTargetByTag",
@@ -3200,9 +3379,25 @@
           "Scope": "Encounter",
           "Operation": "NotSet",
           "Tag": "gw_alarm_c_down"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_c_responded"
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_c_responded"
+        },
         {
           "Name": "",
           "Type": "SetStatus",
@@ -3263,9 +3458,25 @@
           "Scope": "Encounter",
           "Operation": "IsSet",
           "Tag": "gw_alarm_c_down"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_c_responded"
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_c_responded"
+        },
         {
           "Name": "",
           "Type": "SetStatus",
@@ -3293,7 +3504,7 @@
           "Name": "Delay Site C Response",
           "Type": "Delay",
           "Description": "",
-          "Rounds": 2,
+          "Rounds": 1,
           "Results": [
             {
               "Name": "",
@@ -3370,6 +3581,14 @@
         },
         {
           "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_c_heavy_rolled"
+        },
+        {
+          "Name": "",
           "Type": "PlayerTonnage",
           "Description": "",
           "Operation": "GreaterThanOrEqualTo",
@@ -3377,6 +3596,14 @@
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_c_heavy_rolled"
+        },
         {
           "Name": "Delay Site C Heavy Response",
           "Type": "Delay",
@@ -3419,6 +3646,14 @@
         },
         {
           "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_c_heavy_rolled"
+        },
+        {
+          "Name": "",
           "Type": "PlayerTonnage",
           "Description": "",
           "Operation": "LessThanOrEqualTo",
@@ -3426,6 +3661,14 @@
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_c_heavy_rolled"
+        },
         {
           "Name": "",
           "Type": "TriggerResultAtRandom",

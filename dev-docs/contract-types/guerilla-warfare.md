@@ -64,6 +64,16 @@ Tonnage cap is per contract (`lanceMaxTonnage`).
 
 ## Engine behaviour worth knowing
 
+- Prop groups and `PreciseSpawnPoints` spawners are placed at their exact world position with no terrain snap, so they
+  need real heights. The alarm generator heights are read from each map's `_TerrainData.bin` (8 strings, X and Z cell
+  counts, then 15-byte cells whose first float is terrain height, on a 4m grid from -1024). Turret lances use
+  `PreciseSpawnPoints: false` so they snap to the ground; vanilla spawns turrets 2m below their spawn point.
+- A plot name is a path under `PlotParent` resolved with `Transform.Find`. Panzyr's plots sit under `Panzyr Plots/`.
+- `ObjectiveStatus` reads the objective's stored status on any message of the trigger's type, so a trigger keyed on
+  "target succeeded" can fire again on a later, unrelated success. The response and heavy triggers set a guard tag.
+- `DelayResult` fires when its round count passes `Rounds`, so `Rounds: 1` lands two rounds after the trigger, and its
+  state is not saved.
+
 - `CompleteObjective` (forced completion) publishes `ObjectiveSucceeded`/`ObjectiveFailed` but not `ObjectiveUpdated`.
   Every objective-driven trigger here uses `OnObjectiveSucceeded` or `OnObjectiveFailed`.
 - `EncounterObjectMatchesState` is message-matching: true only when the incoming `OnEncounterStateChanged` message is

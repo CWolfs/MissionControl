@@ -15,12 +15,12 @@
       "Value": {
         "Plots": [
           {
-            "Name": "Defense",
+            "Name": "Panzyr Plots/Defense",
             "Variant": "Default",
             "IsActive": true
           },
           {
-            "Name": "Attack",
+            "Name": "Panzyr Plots/Attack",
             "Variant": "Default",
             "IsActive": true
           }
@@ -40,7 +40,7 @@
               "Type": "World",
               "Value": {
                 "x": -490.919,
-                "y": 0.0,
+                "y": 312.082,
                 "z": 391.679
               }
             },
@@ -95,7 +95,7 @@
               "Type": "World",
               "Value": {
                 "x": -890.296,
-                "y": 0.0,
+                "y": 213.488,
                 "z": 28.788
               }
             },
@@ -150,7 +150,7 @@
               "Type": "World",
               "Value": {
                 "x": -96.529,
-                "y": 0.0,
+                "y": 201.702,
                 "z": -564.378
               }
             },
