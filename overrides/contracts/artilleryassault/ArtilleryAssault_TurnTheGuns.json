@@ -97,7 +97,7 @@
       "contractObjective": {
         "EncounterObjectGuid": "e759b096-ea68-59e3-b441-146cbced3f21"
       },
-      "title": "Take the Guns",
+      "title": "Kill the Battery Guards",
       "description": "Bonus objective.",
       "isPrimary": false,
       "forPlayer": "Player1",
@@ -235,7 +235,10 @@
       "encounterChunk": {
         "EncounterObjectGuid": "30ebe75f-f394-5eaf-a254-338743cd0475"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
       "name": "Chunk_Optional_Ranging_Shots",

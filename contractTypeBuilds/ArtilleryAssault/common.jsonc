@@ -479,7 +479,9 @@
       "Name": "Chunk_Optional_Spotters",
       "Type": "Chunk",
       "SubType": "Container",
+      "Description": "Contracts enable it with the Inactive group; Trigger_Start activates it so its bonus can be revealed",
       "Guid": "30ebe75f-f394-5eaf-a254-338743cd0475",
+      "StartingStatus": "Inactive",
       "ControlledByContract": true,
       "Children": [
         {
@@ -1295,6 +1297,41 @@
         },
         {
           "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Inactive",
+          "EncounterGuid": "8b13d393-c567-5bb7-a07b-21c4d44d77df"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Inactive",
+          "EncounterGuid": "e759b096-ea68-59e3-b441-146cbced3f21"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Inactive",
+          "EncounterGuid": "67757944-3ddc-5993-85c5-14e24aa05ff3"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Inactive",
+          "EncounterGuid": "bcedbf06-1eb3-5d9a-9e25-91ca952615b2"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Inactive",
+          "EncounterGuid": "0c8704c0-8ec2-5d67-987f-8e721a00b0ec"
+        },
+        {
+          "Name": "",
           "Type": "SetStatusAtRandom",
           "Description": "Switch on Chunk_Optional_Ranging_Shots if the contract enables it",
           "Status": "Active",
@@ -1336,6 +1373,15 @@
           "Status": "Active",
           "EncounterGuids": [
             "8e9c7e9c-f191-541b-b969-0ef5824c0530"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "Switch on Chunk_Optional_Spotters if the contract enables it",
+          "Status": "Active",
+          "EncounterGuids": [
+            "30ebe75f-f394-5eaf-a254-338743cd0475"
           ]
         },
         {
@@ -1456,7 +1502,7 @@
     },
     {
       "Name": "Trigger_Feature_Dug_In",
-      "Description": "Mark the dug-in generator as an objective target",
+      "Description": "Mark the dug-in generator as an objective target and reveal its bonus",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
       "Conditionals": [
@@ -1477,12 +1523,19 @@
           "Tags": [
             "aa_dugin_generator"
           ]
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Active",
+          "EncounterGuid": "bcedbf06-1eb3-5d9a-9e25-91ca952615b2"
         }
       ]
     },
     {
       "Name": "Trigger_Feature_Captured_Guns",
-      "Description": "Enemy reinforcements drop a few rounds in",
+      "Description": "Reveal the guards bonus. Enemy reinforcements drop a few rounds in",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
       "Conditionals": [
@@ -1495,6 +1548,13 @@
         }
       ],
       "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Active",
+          "EncounterGuid": "e759b096-ea68-59e3-b441-146cbced3f21"
+        },
         {
           "Name": "Reinforcements Arrive",
           "Type": "Delay",
@@ -1514,6 +1574,102 @@
               "EncounterGuid": "91c3d68a-a048-5ffd-93cb-0715db060313"
             }
           ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Feature_Spotters",
+      "Description": "Reveal the spotters bonus",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "30ebe75f-f394-5eaf-a254-338743cd0475",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Active",
+          "EncounterGuid": "8b13d393-c567-5bb7-a07b-21c4d44d77df"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Reinforcements_Arrived",
+      "Description": "Reveal the reinforcements bonus",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "91c3d68a-a048-5ffd-93cb-0715db060313",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Active",
+          "EncounterGuid": "67757944-3ddc-5993-85c5-14e24aa05ff3"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Raiders_West_Arrived",
+      "Description": "Reveal the raiders bonus",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "4bfbea1c-5f84-5a99-806f-727953ad4a2a",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Active",
+          "EncounterGuid": "0c8704c0-8ec2-5d67-987f-8e721a00b0ec"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Raiders_East_Arrived",
+      "Description": "Reveal the raiders bonus",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "4f0df4cd-6491-587d-8e4e-401fa54100be",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Hide or reveal a bonus contract objective",
+          "Status": "Active",
+          "EncounterGuid": "0c8704c0-8ec2-5d67-987f-8e721a00b0ec"
         }
       ]
     },
@@ -4532,7 +4688,7 @@
       },
       {
         "Name": "ContractObjective_Bonus_Guards",
-        "Title": "Take the Guns",
+        "Title": "Kill the Battery Guards",
         "Description": "",
         "Guid": "e759b096-ea68-59e3-b441-146cbced3f21",
         "IsPrimary": false,

@@ -261,7 +261,10 @@
       "encounterChunk": {
         "EncounterObjectGuid": "30ebe75f-f394-5eaf-a254-338743cd0475"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
       "name": "Chunk_Optional_Ranging_Shots",
