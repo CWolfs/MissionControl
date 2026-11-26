@@ -120,6 +120,7 @@ namespace MissionControl {
 
       // Custom Contract Types
       AddEncounter("Blackout", typeof(BlackoutEncounterRules));
+      AddEncounter("ArtilleryAssault", typeof(ArtilleryAssaultEncounterRules));
 
       // Skirmish
       if (Main.Settings.DebugSkirmishMode) {

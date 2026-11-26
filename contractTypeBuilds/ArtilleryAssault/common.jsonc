@@ -1,0 +1,3830 @@
+{
+  "Key": "ArtilleryAssault",
+  "Metadata": {
+    "DesignerVersion": "1.0",
+    "MinCompatibleMCVersion": "1.6.0",
+    "ContractTypeVersion": "0",
+    "Authors": [
+      "CWolf"
+    ]
+  },
+  "Chunks": [
+    {
+      "Name": "Chunk_PlayerLance",
+      "Type": "Chunk",
+      "SubType": "PlayerLance",
+      "Children": [
+        {
+          "Name": "Spawner_PlayerLance",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "Team": "Player1",
+          "SpawnPointGuids": [
+            "ec9d2280-ca9a-4d90-8a20-963d8a4c0a39",
+            "5df48a48-1840-49b0-84e9-126847053afa",
+            "a55fc76c-c955-4b61-bb64-2608c9beb9f5",
+            "0f10a383-7325-4726-b2c4-a0ef416e4b27"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_City",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "The city the player was hired to protect",
+      "Guid": "951dcba9-fc8d-5b1d-bfeb-c4413776d455",
+      "Children": [
+        {
+          "Name": "Region_City",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "The city under bombardment. Buildings inside it are tagged as the defend targets",
+          "Guid": "da230682-56bd-5243-8cf5-863b59719652",
+          "Radius": 220.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": false,
+          "AlwaysShowRegionWhenActive": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Defend_City",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Activated straight after the city buildings are tagged so the objective never counts an empty set",
+      "Guid": "fb2172a6-9bf3-592e-906d-7bae88339d0a",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Objective_Defend_City",
+          "Type": "Objective",
+          "SubType": "DefendXUnits",
+          "Description": "Keep enough of the tagged city buildings standing",
+          "Guid": "6fb22756-d1b2-56d0-bf32-86d6235fef09",
+          "ContractObjectiveGuid": "e85bf987-3521-5301-b621-57060d023fa4",
+          "Title": "Protect the city",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RequiredTagsOnUnit": [
+            "aa_city_building"
+          ],
+          "NumberOfUnitsToDefend": 4,
+          "DurationToDefend": 0,
+          "DurationType": "Rounds",
+          "ProgressFormat": "[numberOfUnitsToDefend] Must Survive, [numberOfUnitsToDefendRemaining] Remain"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Battery_1",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "862917cf-f6a9-5075-a147-e2f46681729a",
+      "Children": [
+        {
+          "Name": "Region_Battery_1",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Battery 1 gun line",
+          "Guid": "729413a7-825c-51bb-a407-ef173ac82c6f",
+          "Radius": 96.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Spawner_Battery_1",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "33d84bcc-becb-5880-918b-6ae8de10de46",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "10531ed4-2c0d-55d9-8427-7582e6086c6f",
+            "90da88ef-ca07-5515-8e1d-782946126469",
+            "0cc16450-4e75-5444-8301-20e41bbc1c76",
+            "21a3d672-b7c1-5544-8c50-9b96225d9633"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Vehicle",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_battery",
+            "aa_battery_1"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "729413a7-825c-51bb-a407-ef173ac82c6f"
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Destroy_Battery_1",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "",
+          "Guid": "1c7900b4-66f0-5c31-b0d5-6b063abaadab",
+          "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
+          "Title": "Destroy the first battery",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "LanceToDestroyGuid": "33d84bcc-becb-5880-918b-6ae8de10de46"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Battery_2",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "aa98b766-f1b5-53a4-bb49-a3258ca6051b",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Region_Battery_2",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Battery 2 gun line",
+          "Guid": "d2558610-5f97-5673-aae6-d1619a2b565c",
+          "Radius": 96.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Spawner_Battery_2",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "1f371d28-c719-5d29-ab58-d507284c0809",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "94c20b3c-8865-5c4c-bfc2-674b8975768c",
+            "8f8912a4-df47-5ea4-8d56-c627a714fcfe",
+            "9ca041e9-5ef2-5c49-ab55-2d38637f0dc9",
+            "a9ec5783-f268-5cae-befc-52bdbd31fbf8"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Vehicle",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_battery",
+            "aa_battery_2"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "d2558610-5f97-5673-aae6-d1619a2b565c"
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Destroy_Battery_2",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "",
+          "Guid": "6deef317-5b8d-583e-92f4-c6f2472b353a",
+          "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
+          "Title": "Destroy the second battery",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "LanceToDestroyGuid": "1f371d28-c719-5d29-ab58-d507284c0809"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Battery_3",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "6715f7ae-1794-5168-9317-f6f68e85d0cb",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Region_Battery_3",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Battery 3 gun line",
+          "Guid": "91572151-b892-5709-b563-961365a83ecc",
+          "Radius": 96.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Spawner_Battery_3",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "0e9ed96f-12ba-5a29-a6c0-ee5e7620a88c",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "3d1865af-7c5d-56c5-82a5-f601d5109605",
+            "64f63a62-7e82-545f-884b-a5cabf8a0e77",
+            "c4de0c55-ef94-599f-ba7c-bf5df32a0721",
+            "bcfd04f6-f9dc-515b-8b92-58c9b7de65d2"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Vehicle",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_battery",
+            "aa_battery_3"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "91572151-b892-5709-b563-961365a83ecc"
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Destroy_Battery_3",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "",
+          "Guid": "b984385a-496a-5b95-be78-0c733337fd5c",
+          "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
+          "Title": "Destroy the third battery",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "LanceToDestroyGuid": "0e9ed96f-12ba-5a29-a6c0-ee5e7620a88c"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Hidden_Battery_Sites",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Enable together with both hidden battery variants",
+      "Guid": "e871d034-72e5-55d9-8fd8-8e2a36cadfc7",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Region_Suspected_Site_Delta",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Suspected battery site. Holds the real guns or decoys",
+          "Guid": "01db5eed-376c-5942-873a-48019be33533",
+          "Radius": 96.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Region_Suspected_Site_Echo",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Suspected battery site. Holds the real guns or decoys",
+          "Guid": "dcb37f7c-27e9-557f-836a-70a7c2ef202f",
+          "Radius": 96.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Hidden_Battery_A",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Real guns at site Delta, decoys at site Echo. Contracts enable both variants with the 'Inactive' group",
+      "Guid": "bb30a208-bf24-516c-af57-9417ade97752",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "ConflictsWith": [
+        "d3ffe6a8-f2df-54fc-b77c-429bfacb39bc"
+      ],
+      "Children": [
+        {
+          "Name": "Spawner_Hidden_Battery_A",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "42f8278e-dba6-5476-b23c-1cf67ab4d958",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "8cb775fa-e379-5bd2-8470-4acd664b8cbc",
+            "b5e969b2-3e95-551d-9942-ce05247b0dc9",
+            "3975b412-8b83-5e5f-a924-f52a090b9b2d",
+            "c638cb6c-ed6a-523d-8854-beb8da5cc064"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Vehicle",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_battery",
+            "aa_battery_h"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "01db5eed-376c-5942-873a-48019be33533"
+            }
+          ]
+        },
+        {
+          "Name": "Spawner_Decoys_A",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "9813b687-fef6-59ec-8653-59fc598c3e87",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "22613a7c-d23b-5c66-a88f-9533b66596f3",
+            "9e2e5724-9788-50c2-af50-629c054f6939",
+            "47e3e5dd-5e16-525e-94bc-1d6e888faf4a",
+            "13d4d159-ed58-5c48-be69-9fa4aca2d8f8"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Vehicle",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_decoy"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "dcb37f7c-27e9-557f-836a-70a7c2ef202f"
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Destroy_Hidden_Battery_A",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "",
+          "Guid": "c014991d-ea67-5a94-999e-34041300a45e",
+          "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
+          "Title": "Find and destroy the hidden battery",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "LanceToDestroyGuid": "42f8278e-dba6-5476-b23c-1cf67ab4d958"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Hidden_Battery_B",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Real guns at site Echo, decoys at site Delta. Contracts enable both variants with the 'Inactive' group",
+      "Guid": "d3ffe6a8-f2df-54fc-b77c-429bfacb39bc",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "ConflictsWith": [
+        "bb30a208-bf24-516c-af57-9417ade97752"
+      ],
+      "Children": [
+        {
+          "Name": "Spawner_Hidden_Battery_B",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "bfb7bcbf-e7d1-5af8-86b0-d18d2cf3bf44",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "b3fcc652-eb5b-50cb-8b77-1042a13826e5",
+            "79b77156-1a21-504e-a7c7-fd491013c769",
+            "910e949c-0469-5677-b0e7-499578c13ded",
+            "3ab4c48d-c4e1-5eed-8a2e-6c91b4e26f58"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Vehicle",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_battery",
+            "aa_battery_h"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "dcb37f7c-27e9-557f-836a-70a7c2ef202f"
+            }
+          ]
+        },
+        {
+          "Name": "Spawner_Decoys_B",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "c4a78d22-853f-57aa-a791-8839c470e720",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "a8ed8074-f991-5769-8906-65dbde4c95d5",
+            "2aa17927-c487-53e5-80d6-5cb0a8d82557",
+            "aa6316fd-f739-5bbb-bf9c-c4e630cf6fe6",
+            "635aeb4a-7c6c-5539-ad9f-e01648eb2e28"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Vehicle",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_decoy"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "01db5eed-376c-5942-873a-48019be33533"
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Destroy_Hidden_Battery_B",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "",
+          "Guid": "df37deee-d62f-5f6f-b55c-642fd959445d",
+          "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
+          "Title": "Find and destroy the hidden battery",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "LanceToDestroyGuid": "bfb7bcbf-e7d1-5af8-86b0-d18d2cf3bf44"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Spotters",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "30ebe75f-f394-5eaf-a254-338743cd0475",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Region_Spotters",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Where the spotters work from",
+          "Guid": "57dec68e-fb26-57b9-a920-a5bcae1cdadd",
+          "Radius": 120.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Spawner_Spotters",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "2f6f5ac1-1023-528f-bca1-1cef6307fd53",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "6173a2a9-6f3e-51b7-a2ca-a1b69b3519a2",
+            "a909ce6d-8b25-56e3-866d-7ab20739a364",
+            "32561e31-a79d-505f-949e-8c642857c9aa",
+            "3e1e89e2-5121-549b-a67b-8217b4d6cc81"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_spotters"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "57dec68e-fb26-57b9-a920-a5bcae1cdadd"
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Destroy_Spotters",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "Killing the spotters silences every battery for a few rounds",
+          "Guid": "8ab09743-1237-5dfb-aa72-856615f8e2b9",
+          "ContractObjectiveGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc",
+          "Title": "Kill the spotters",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "LanceToDestroyGuid": "2f6f5ac1-1023-528f-bca1-1cef6307fd53"
+        },
+        {
+          "Name": "Dialogue_Spotters_Down",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "7869d6cf-c21e-5b79-9d27-b6449a0b0bfe",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Ranging_Shots",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Opening volleys mostly miss and accuracy climbs each volley. The logic lives in the battery triggers",
+      "Guid": "b7003ce5-1018-5cb7-bf9e-0687450355e7",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Dialogue_Ranging_Shots",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "06c08887-9327-5a17-9838-7a8b8ecb9e06",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Danger_Close",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "A battery with player units inside its danger region fires on them instead of the city",
+      "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Region_Danger_Close_1",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "12724f36-369e-5ef3-91bd-656a02ce3413",
+          "Radius": 220.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": false,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Region_Danger_Close_2",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "f1e59a71-c30d-5e50-981c-37ceab212355",
+          "Radius": 220.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": false,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Region_Danger_Close_3",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "d3fb27dc-b662-5a42-be48-cd12f2aaac3b",
+          "Radius": 220.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": false,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Region_Danger_Close_Delta",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "9332b80f-0d5d-5527-bf56-e72f8b36ffed",
+          "Radius": 220.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": false,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Region_Danger_Close_Echo",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "3ae4a2be-ecdd-5e19-a05f-4a48d435a261",
+          "Radius": 220.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": false,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Dialogue_Danger_Close",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Captured_Guns",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Enable with Chunk_Optional_Enemy_Reinforcements (Inactive group)",
+      "Guid": "8e9c7e9c-f191-541b-b969-0ef5824c0530",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Spawner_Battery_1_Guards",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "aa5ab3ea-718e-5516-96f0-638d94bc9e14",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "2e856954-f9e8-5786-a813-672d1f67d714",
+            "e6531c4d-db29-518c-b245-7d30ca15920f",
+            "926b38a5-6e78-56bf-90d1-e04e362950d2",
+            "a9ea7443-478f-58a8-942b-b2df1f879f06"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_battery_1_guards"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "729413a7-825c-51bb-a407-ef173ac82c6f"
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Clear_Battery_1_Guards",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "Kill the first battery's guards while its guns still stand and the crews surrender",
+          "Guid": "cb08fcb9-fc75-5d0f-a64e-651bc0592cf6",
+          "ContractObjectiveGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc",
+          "Title": "Clear the guards and take the guns",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "LanceToDestroyGuid": "aa5ab3ea-718e-5516-96f0-638d94bc9e14"
+        },
+        {
+          "Name": "Region_Enemy_Drop",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Enemy reinforcement drop zone. Captured guns fire here",
+          "Guid": "cf87ef9b-e496-582d-a4a7-425d8eae3b76",
+          "Radius": 120.0,
+          "RegionDefId": "regionDef_HostileDropZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Dialogue_Guns_Captured",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "d3827d08-72e9-5100-aec9-ddaea32f10a5",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Enemy_Reinforcements",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Drops onto Region_Enemy_Drop a few rounds in. Only enabled alongside the captured guns",
+      "Guid": "91c3d68a-a048-5ffd-93cb-0715db060313",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "ccb68920-02cb-55a1-a0c1-492a1d66afc0",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Reinforcements",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "f2db8abc-6ec1-5353-a56b-178ea1bd10a1",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "909a73b6-6d95-5773-9d8f-6f40d4e6035c",
+            "8f4146d0-d009-57f1-8b2c-198fa679942c",
+            "90e78110-881c-5ca5-b74a-c69c40d7cfdb",
+            "8ed02d44-77f6-5292-b1f1-bd627ae85efd"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Destroy_Reinforcements",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "",
+          "Guid": "a56809e8-61b0-5a56-9388-8920f37409ac",
+          "ContractObjectiveGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc",
+          "Title": "Destroy the reinforcements",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "LanceToDestroyGuid": "f2db8abc-6ec1-5353-a56b-178ea1bd10a1"
+        },
+        {
+          "Name": "Dialogue_Enemy_Reinforcements",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "ccb68920-02cb-55a1-a0c1-492a1d66afc0",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Dug_In",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Turrets around the first battery, powered by a generator prop placed in each map's PropGroups",
+      "Guid": "a985fe12-6233-5c83-ab9b-c1559e8c9214",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Spawner_Dug_In_Turrets",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "457b533f-d6de-5a3d-9aa1-57596bdf97b8",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "cb34ba6d-5ec6-51b0-b72f-e29a1d4f2df8",
+            "3a3086b4-5c63-532d-8ef7-66653a3ceeb9",
+            "e392b650-d514-58dc-93a2-fd7509c3a278",
+            "80f50732-3b68-53d4-8d07-2fe665fe2b2e"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Turret",
+          "PreciseSpawnPoints": true,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 400.0,
+          "Tags": [
+            "aa_dugin_turret"
+          ]
+        },
+        {
+          "Name": "Generator_Dug_In",
+          "Type": "Generator",
+          "SubType": "PowerGenerator",
+          "Description": "Powers the turrets dug in around the first battery",
+          "Guid": "96b21b9e-e6ad-51a7-86fd-409625aabf67",
+          "GeneratorTags": [
+            "aa_dugin_generator"
+          ],
+          "PowerConsumersTags": [
+            "aa_dugin_turret"
+          ],
+          "OnGeneratorDestructionType": "DisableConsumers"
+        },
+        {
+          "Name": "Objective_Destroy_Dug_In_Generator",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "The generator powers the turrets around the first battery",
+          "Guid": "b3f266ad-9235-5780-b6ed-5282c191d7fb",
+          "ContractObjectiveGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc",
+          "Title": "Knock out the battery's generator",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "RequiredTagsOnUnit": [
+            "aa_dugin_generator"
+          ],
+          "NumberOfUnitsToDestroy": 1,
+          "ProgressFormat": ""
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Raiders_West",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Enable both raider chunks with the 'Inactive' group. One is picked at random a few rounds in",
+      "Guid": "4bfbea1c-5f84-5a99-806f-727953ad4a2a",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "ConflictsWith": [
+        "4f0df4cd-6491-587d-8e4e-401fa54100be"
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "76f0ac9c-04c6-54e5-b7f0-91e254121ad0",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Spawner_Raiders_West",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "f8f31926-eddd-592f-9bba-11e7596fe55c",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "26a97d63-69b9-554a-8870-add8d2a85f2a",
+            "5ce9640d-2975-5004-81b8-345f2b2bfddb",
+            "40cd2cc2-27d3-58fc-aa1c-edaf1aaf9740",
+            "90565f5f-8ed8-597b-9f7d-1f21e5cab4e8"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_raiders"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "da230682-56bd-5243-8cf5-863b59719652"
+            },
+            {
+              "Type": "PrioritiseTaggedUnit",
+              "Priority": 1,
+              "Tags": [
+                "aa_city_building"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Destroy_Raiders_West",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "",
+          "Guid": "f908ba31-2962-5458-b7f5-c19798caa7c6",
+          "ContractObjectiveGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc",
+          "Title": "Stop the raiders",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "LanceToDestroyGuid": "f8f31926-eddd-592f-9bba-11e7596fe55c"
+        },
+        {
+          "Name": "Dialogue_Raiders_West",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "76f0ac9c-04c6-54e5-b7f0-91e254121ad0",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Raiders_East",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Enable both raider chunks with the 'Inactive' group. One is picked at random a few rounds in",
+      "Guid": "4f0df4cd-6491-587d-8e4e-401fa54100be",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "ConflictsWith": [
+        "4bfbea1c-5f84-5a99-806f-727953ad4a2a"
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "b5fd3148-e22d-5fa9-ba21-9b84975d277e",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Spawner_Raiders_East",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "47ad14e4-f582-57e1-9a87-70391fe7ca9e",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "67c0c1bf-722b-51f7-9714-7b12ea0475d7",
+            "d2b7f523-ea19-589f-bdfd-a5085ec4d0f9",
+            "7d4968d9-4a5f-5339-80f1-d2028fe0f0ab",
+            "25e2f0df-bb99-53cc-8e58-910bdd94a069"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "aa_raiders"
+          ],
+          "AI": [
+            {
+              "Type": "StayInsideRegion",
+              "RegionGuid": "da230682-56bd-5243-8cf5-863b59719652"
+            },
+            {
+              "Type": "PrioritiseTaggedUnit",
+              "Priority": 1,
+              "Tags": [
+                "aa_city_building"
+              ]
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Destroy_Raiders_East",
+          "Type": "Objective",
+          "SubType": "DestroyLance",
+          "Description": "",
+          "Guid": "8b43e3cf-1a8e-5d2a-a865-0d4da385c854",
+          "ContractObjectiveGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc",
+          "Title": "Stop the raiders",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "LanceToDestroyGuid": "47ad14e4-f582-57e1-9a87-70391fe7ca9e"
+        },
+        {
+          "Name": "Dialogue_Raiders_East",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "b5fd3148-e22d-5fa9-ba21-9b84975d277e",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_City_Garrison",
+      "Type": "Chunk",
+      "SubType": "Lance",
+      "Guid": "f72d11c9-8d7b-58c4-b5c1-854950bd4097",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Spawner_City_Garrison",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "0e057d8d-6147-547b-bbbf-115eb42fe1d9",
+          "Team": "Employer",
+          "SpawnPointGuids": [
+            "217988fb-8b8a-5c86-b0ee-39232bc28a79",
+            "4277e66b-c3a8-5069-ab80-b55e74377e62",
+            "bfc2611a-c079-59ac-97c3-773f8a47c3f6",
+            "a5d543f6-ea4f-5024-86fb-512bd8f3436e"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Turret",
+          "PreciseSpawnPoints": true,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 400.0,
+          "Tags": [
+            "aa_garrison"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Incendiary",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "f170a94f-d890-5957-9369-c6f4a05d7dee",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Region_Approach_1",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Approach lane shelled with incendiary rounds",
+          "Guid": "f68668d6-8fd4-5ba9-8c3f-5b1d2c3c807e",
+          "Radius": 90.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Region_Approach_2",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Approach lane shelled with incendiary rounds",
+          "Guid": "2ee42cb3-2d41-54aa-9dff-ac224cfd0861",
+          "Radius": 90.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Dialogue_Incendiary",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "cbdd2fc1-9d74-50b2-bb89-0815475a1bb1",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_DefaultDialogue",
+      "Type": "Chunk",
+      "SubType": "Dialogue",
+      "Children": [
+        {
+          "Name": "Dialogue_MissionStart",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "73df8d9c-a274-48fd-98c9-2bd0d7860e83",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_MissionSuccess",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "4011a4c3-cba2-4d22-b2b3-3b19a3297ab9",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_MissionFailure",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "d3d33d95-9ed7-4686-b9eb-954ebe51cc02",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_EncounterBoundary",
+      "Type": "Chunk",
+      "SubType": "EncounterBoundary",
+      "Children": [
+        {
+          "Name": "EncounterBoundaryRect",
+          "Type": "Region",
+          "SubType": "Boundary",
+          "Description": ""
+        }
+      ]
+    }
+  ],
+  "Triggers": [
+    {
+      "Name": "Trigger_Tag_City",
+      "Description": "Tag the city buildings, then start the defend objective",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "AlwaysTrue",
+          "Description": ""
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetUnitsInRegionToBeTaggedObjectiveTargets",
+          "Description": "",
+          "RegionGuid": "da230682-56bd-5243-8cf5-863b59719652",
+          "Team": "Employer",
+          "UnitType": "Building",
+          "NumberOfUnits": 8,
+          "IsObjectiveTarget": true,
+          "Tags": [
+            "aa_city_building"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "fb2172a6-9bf3-592e-906d-7bae88339d0a"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Init_Reload",
+      "Description": "Start every battery's reload counter, staggered so volleys alternate",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "AlwaysTrue",
+          "Description": ""
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Incendiary_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Init_Volleys_Ranged",
+      "Description": "Ranging shots off: every volley is at full accuracy",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "b7003ce5-1018-5cb7-bf9e-0687450355e7",
+          "Status": "Finished"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Init_Volleys_Ranging",
+      "Description": "Ranging shots on: batteries start from their first ranging volley",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "b7003ce5-1018-5cb7-bf9e-0687450355e7",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Pick_Hidden_Battery",
+      "Description": "Pick which suspected site holds the real hidden battery",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "e871d034-72e5-55d9-8fd8-8e2a36cadfc7",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "bb30a208-bf24-516c-af57-9417ade97752",
+            "d3ffe6a8-f2df-54fc-b77c-429bfacb39bc"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Dug_In_Generator_Target",
+      "Description": "Mark the dug-in generator as an objective target",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "a985fe12-6233-5c83-ab9b-c1559e8c9214",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetIsObjectiveTargetByTag",
+          "Description": "",
+          "IsObjectiveTarget": true,
+          "Tags": [
+            "aa_dugin_generator"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Raiders",
+      "Description": "Raiders hit the city from a random side a few rounds in",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "4bfbea1c-5f84-5a99-806f-727953ad4a2a",
+          "Status": "Inactive"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Raiders Arrive",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 3,
+          "SkipIf": {
+            "Type": "WatchFromContractStart",
+            "Execution": "ImmediateOnSuccess",
+            "Triggers": []
+          },
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatusAtRandom",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuids": [
+                "4bfbea1c-5f84-5a99-806f-727953ad4a2a",
+                "4f0df4cd-6491-587d-8e4e-401fa54100be"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Enemy_Reinforcements",
+      "Description": "Enemy reinforcements drop a few rounds in when the captured guns are on",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "8e9c7e9c-f191-541b-b969-0ef5824c0530",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Reinforcements Arrive",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 4,
+          "SkipIf": {
+            "Type": "WatchFromContractStart",
+            "Execution": "ImmediateOnSuccess",
+            "Triggers": []
+          },
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "91c3d68a-a048-5ffd-93cb-0715db060313"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_1_Reload",
+      "Description": "Battery 1 reloads while any of its units live",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_2_Reload",
+      "Description": "Battery 2 reloads while any of its units live",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_2"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_3_Reload",
+      "Description": "Battery 3 reloads while any of its units live",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_3"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_H_Reload",
+      "Description": "Battery H reloads while any of its units live",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Danger_Close_Warning_1",
+      "Description": "Warn the player once when they get inside a battery's danger region",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "12724f36-369e-5ef3-91bd-656a02ce3413",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Danger_Close_Warning_2",
+      "Description": "Warn the player once when they get inside a battery's danger region",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_2"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "f1e59a71-c30d-5e50-981c-37ceab212355",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Danger_Close_Warning_3",
+      "Description": "Warn the player once when they get inside a battery's danger region",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_3"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "d3fb27dc-b662-5a42-be48-cd12f2aaac3b",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Danger_Close_Warning_Delta",
+      "Description": "Warn the player once when they get inside a battery's danger region",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "9332b80f-0d5d-5527-bf56-e72f8b36ffed",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Danger_Close_Warning_Echo",
+      "Description": "Warn the player once when they get inside a battery's danger region",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "3ae4a2be-ecdd-5e19-a05f-4a48d435a261",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_1_Danger_Close",
+      "Description": "Battery 1 fires on the player lance when it is inside the danger region",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "12724f36-369e-5ef3-91bd-656a02ce3413",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Danger Close",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random player unit",
+          "TargetTags": [
+            "Player 1"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.75,
+          "Damage": 15,
+          "HeatDamage": 0,
+          "StabilityDamage": 25,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Units",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_2_Danger_Close",
+      "Description": "Battery 2 fires on the player lance when it is inside the danger region",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_2"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "f1e59a71-c30d-5e50-981c-37ceab212355",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Danger Close",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random player unit",
+          "TargetTags": [
+            "Player 1"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.75,
+          "Damage": 15,
+          "HeatDamage": 0,
+          "StabilityDamage": 25,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Units",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_3_Danger_Close",
+      "Description": "Battery 3 fires on the player lance when it is inside the danger region",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_3"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "d3fb27dc-b662-5a42-be48-cd12f2aaac3b",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Danger Close",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random player unit",
+          "TargetTags": [
+            "Player 1"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.75,
+          "Damage": 15,
+          "HeatDamage": 0,
+          "StabilityDamage": 25,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Units",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_H_Danger_Close_Delta",
+      "Description": "Battery H fires on the player lance when it is inside the danger region",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "bb30a208-bf24-516c-af57-9417ade97752",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "9332b80f-0d5d-5527-bf56-e72f8b36ffed",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Danger Close",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random player unit",
+          "TargetTags": [
+            "Player 1"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.75,
+          "Damage": 15,
+          "HeatDamage": 0,
+          "StabilityDamage": 25,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Units",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_H_Danger_Close_Echo",
+      "Description": "Battery H fires on the player lance when it is inside the danger region",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "d3ffe6a8-f2df-54fc-b77c-429bfacb39bc",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "3ae4a2be-ecdd-5e19-a05f-4a48d435a261",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "EvaluationType": "SomeOccupy"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Danger Close",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random player unit",
+          "TargetTags": [
+            "Player 1"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.75,
+          "Damage": 15,
+          "HeatDamage": 0,
+          "StabilityDamage": 25,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Units",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_1_Captured_Volley",
+      "Description": "Captured guns shell the enemy reinforcement drop zone",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "LessThan",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Captured Guns",
+          "Type": "Artillery",
+          "Description": "Shell the enemy drop zone",
+          "RegionIDs": [
+            "cf87ef9b-e496-582d-a4a7-425d8eae3b76"
+          ],
+          "ShotsFireAtAllRegions": true,
+          "Damage": 20,
+          "HeatDamage": 0,
+          "StabilityDamage": 30,
+          "ArtilleryVFXType": "ArtilleryShellBarrage"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_1_Volley_Ranging_1",
+      "Description": "Battery 1 shells the city (30% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery 1 Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.3,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_1_Volley_Ranging_2",
+      "Description": "Battery 1 shells the city (55% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery 1 Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.55,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_1_Volley_Full",
+      "Description": "Battery 1 shells the city (80% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery 1 Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.8,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_2_Volley_Ranging_1",
+      "Description": "Battery 2 shells the city (30% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_2"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery 2 Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.3,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_2_Volley_Ranging_2",
+      "Description": "Battery 2 shells the city (55% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_2"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery 2 Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.55,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_2_Volley_Full",
+      "Description": "Battery 2 shells the city (80% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_2"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery 2 Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.8,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_3_Volley_Ranging_1",
+      "Description": "Battery 3 shells the city (30% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_3"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery 3 Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.3,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_3_Volley_Ranging_2",
+      "Description": "Battery 3 shells the city (55% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_3"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery 3 Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.55,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_3_Volley_Full",
+      "Description": "Battery 3 shells the city (80% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_3"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery 3 Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.8,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_H_Volley_Ranging_1",
+      "Description": "Battery H shells the city (30% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery H Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.3,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_H_Volley_Ranging_2",
+      "Description": "Battery H shells the city (55% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery H Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.55,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_H_Volley_Full",
+      "Description": "Battery H shells the city (80% to hit)",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Battery H Volley",
+          "Type": "ArtilleryByTag",
+          "Description": "Shell a random tagged city building",
+          "TargetTags": [
+            "aa_city_building"
+          ],
+          "ShotsFireAtAllTargets": false,
+          "ChanceToHit": 0.8,
+          "Damage": 60,
+          "HeatDamage": 0,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage",
+          "TargetPriority": "Buildings",
+          "VFXScale": 1.0
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Ranging_Shots_Warning",
+      "Description": "Explain the ranging shots after the first battery's opening volley",
+      "TriggerOn": "OnRoundEnd",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "b7003ce5-1018-5cb7-bf9e-0687450355e7",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "1"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "06c08887-9327-5a17-9838-7a8b8ecb9e06",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Spotters_Down",
+      "Description": "Killing the spotters silences every battery for a few rounds",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "8ab09743-1237-5dfb-aa72-856615f8e2b9",
+          "Status": "Success"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "-2"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "-2"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "-2"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "-2"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "7869d6cf-c21e-5b79-9d27-b6449a0b0bfe",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Capture_Battery_1",
+      "Description": "With the guards dead and guns standing, the first battery's crews surrender",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "cb08fcb9-fc75-5d0f-a64e-651bc0592cf6",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTeamByLanceSpawnerGuid",
+          "Description": "",
+          "Team": "Employer",
+          "LanceSpawnerGuid": "33d84bcc-becb-5880-918b-6ae8de10de46",
+          "AlertLance": false
+        },
+        {
+          "Name": "",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "1c7900b4-66f0-5c31-b0d5-6b063abaadab",
+          "CompletionType": "Succeed"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "-100"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "d3827d08-72e9-5100-aec9-ddaea32f10a5",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Incendiary_Reload",
+      "Description": "Incendiary rounds reload while any battery lives",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "f170a94f-d890-5957-9369-c6f4a05d7dee",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Incendiary_Reload",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Incendiary_Volley",
+      "Description": "Incendiary rounds on both approach lanes",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "f170a94f-d890-5957-9369-c6f4a05d7dee",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Incendiary_Reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Incendiary Rounds",
+          "Type": "Artillery",
+          "Description": "Heat only, no damage",
+          "RegionIDs": [
+            "f68668d6-8fd4-5ba9-8c3f-5b1d2c3c807e",
+            "2ee42cb3-2d41-54aa-9dff-ac224cfd0861"
+          ],
+          "ShotsFireAtAllRegions": true,
+          "Damage": 0,
+          "HeatDamage": 30,
+          "StabilityDamage": 0,
+          "ArtilleryVFXType": "ArtilleryShellBarrage"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Incendiary_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Incendiary_Warning",
+      "Description": "Warn about the incendiary lanes before the first volley",
+      "TriggerOn": "OnRoundEnd",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "f170a94f-d890-5957-9369-c6f4a05d7dee",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "cbdd2fc1-9d74-50b2-bb89-0815475a1bb1",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Guns_Silenced",
+      "Description": "Every battery is destroyed or captured, so the city is safe",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatuses",
+          "Description": "NotInProgress covers the hidden battery variant that never activated",
+          "NotInContractObjectivesAreSuccesses": true,
+          "Statuses": [
+            {
+              "Guid": "1c7900b4-66f0-5c31-b0d5-6b063abaadab",
+              "Status": "NotInProgress"
+            },
+            {
+              "Guid": "6deef317-5b8d-583e-92f4-c6f2472b353a",
+              "Status": "NotInProgress"
+            },
+            {
+              "Guid": "b984385a-496a-5b95-be78-0c733337fd5c",
+              "Status": "NotInProgress"
+            },
+            {
+              "Guid": "c014991d-ea67-5a94-999e-34041300a45e",
+              "Status": "NotInProgress"
+            },
+            {
+              "Guid": "df37deee-d62f-5f6f-b55c-642fd959445d",
+              "Status": "NotInProgress"
+            }
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "1c7900b4-66f0-5c31-b0d5-6b063abaadab",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "6fb22756-d1b2-56d0-bf32-86d6235fef09",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "6fb22756-d1b2-56d0-bf32-86d6235fef09",
+          "CompletionType": "Succeed"
+        }
+      ]
+    }
+  ],
+  "GlobalData": {
+    "ContractObjectives": [
+      {
+        "Name": "ContractObjective_Silence_The_Guns",
+        "Title": "Silence the Guns",
+        "Description": "",
+        "Guid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
+        "IsPrimary": true,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      },
+      {
+        "Name": "ContractObjective_Protect_The_City",
+        "Title": "Protect the City",
+        "Description": "",
+        "Guid": "e85bf987-3521-5301-b621-57060d023fa4",
+        "IsPrimary": true,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      },
+      {
+        "Name": "ContractObjective_Bonus",
+        "Title": "Bonus",
+        "Description": "",
+        "Guid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc",
+        "IsPrimary": false,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      }
+    ]
+  }
+}

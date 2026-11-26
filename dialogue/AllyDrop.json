@@ -62,5 +62,12 @@
     "This situation just doesn't feel right, Commander",
     "I have some friends here. I hope they're ok",
     "Why would we lose contact? You don't just lose contact without something bad happening."
+  ],
+
+  "ArtilleryAssault": [
+    "Those guns won't silence themselves, Commander. We'll cover you.",
+    "Every round we stand here, more of that city comes down. Let's move.",
+    "I've got family in that city. Find those {TEAM_TAR.FactionDef.Demonym} guns.",
+    "Spread out. If we bunch up, the gunners will thank us for it."
   ]
 }
