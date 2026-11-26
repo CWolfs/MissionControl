@@ -89,6 +89,8 @@ Contract objectives: "Hold the Line" (primary: the variant objective, plus the n
 
 ## Designer pass
 
-- PropGroup dropships (the extraction Leopard and the two staging Leopards on each map) use exact positions. On the four
-  preview-placed maps their Y is a placeholder 0 and must be set.
+- PropGroup dropships and spawners with `PreciseSpawnPoints: true` (the friendly turrets) use exact positions, so their Y
+  matters. Heights come from the map's `StreamingAssets/data/maps/<mapid>/<MapId>_TerrainData.bin` (same reader as Guerilla
+  Warfare; it matches Blackout's known heights). Leopard pads on rough ground were moved to the flattest spot nearby.
+  Alpine Pass's extraction is still on uneven ground (no flat spot near the player drop) and needs a look.
 - Everything else snaps to the ground, but most positions are best effort and need checking, especially routes.
