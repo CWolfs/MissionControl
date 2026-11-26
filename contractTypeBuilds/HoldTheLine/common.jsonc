@@ -1692,7 +1692,7 @@
     {
       "Name": "Trigger_Delay_Staging_Held",
       "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -1723,7 +1723,7 @@
     {
       "Name": "Trigger_Delay_Long_Staging_Held",
       "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -1754,7 +1754,7 @@
     {
       "Name": "Trigger_Destroy_Staging_Held",
       "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -1785,7 +1785,7 @@
     {
       "Name": "Trigger_Destroy_Column_Staging_Held",
       "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
@@ -1816,7 +1816,7 @@
     {
       "Name": "Trigger_Hold_Complete",
       "Description": "Primary objective done. Activates whichever ending the contract enabled (a random pad for the Leopard).",
-      "TriggerOn": "OnObjectiveUpdated",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "Any",
       "Conditionals": [
         {

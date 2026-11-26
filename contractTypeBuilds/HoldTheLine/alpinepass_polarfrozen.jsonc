@@ -13,6 +13,39 @@
       "Path": "$",
       "Action": "ObjectMerge",
       "Value": {
+        "Plots": [
+          {
+            "Name": "Main Facility",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Road Facility",
+            "Variant": "PlotVariant1",
+            "IsActive": true
+          },
+          {
+            "Name": "Basin Area",
+            "Variant": "plotVariant_facilityMedMilitary_airControlBase",
+            "IsActive": true
+          },
+          {
+            "Name": "Main Facility Turrets",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Road Facility Turrets",
+            "Variant": "Default",
+            "IsActive": true
+          }
+        ]
+      }
+    },
+    {
+      "Path": "$",
+      "Action": "ObjectMerge",
+      "Value": {
         "PropGroups": [
           {
             "Name": "HoldTheLine_Extraction_Dropship",

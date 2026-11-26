@@ -13,6 +13,44 @@
       "Path": "$",
       "Action": "ObjectMerge",
       "Value": {
+        "Plots": [
+          {
+            "Name": "Lake Area",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Hilltop Base",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Basin Facility",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Ridgetop Base",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Roadside Facility",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Turrets",
+            "Variant": "Default",
+            "IsActive": true
+          }
+        ]
+      }
+    },
+    {
+      "Path": "$",
+      "Action": "ObjectMerge",
+      "Value": {
         "PropGroups": [
           {
             "Name": "HoldTheLine_Extraction_Dropship",

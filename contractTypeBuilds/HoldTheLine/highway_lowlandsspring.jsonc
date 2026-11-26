@@ -13,6 +13,39 @@
       "Path": "$",
       "Action": "ObjectMerge",
       "Value": {
+        "Plots": [
+          {
+            "Name": "Plot1",
+            "Variant": "plotVariant_facilityLrgMilitaryAirControlBase",
+            "IsActive": true
+          },
+          {
+            "Name": "Plot2",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Plot3",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Hill Base Turret Foundations",
+            "Variant": "Default",
+            "IsActive": true
+          },
+          {
+            "Name": "Plot2 FireMission",
+            "Variant": "Default",
+            "IsActive": true
+          }
+        ]
+      }
+    },
+    {
+      "Path": "$",
+      "Action": "ObjectMerge",
+      "Value": {
         "PropGroups": [
           {
             "Name": "HoldTheLine_Extraction_Dropship",

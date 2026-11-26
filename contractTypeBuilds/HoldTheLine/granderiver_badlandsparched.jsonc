@@ -13,6 +13,29 @@
       "Path": "$",
       "Action": "ObjectMerge",
       "Value": {
+        "Plots": [
+          {
+            "Name": "Ridge Base",
+            "Variant": "plotVariant_facilityMedTowerWarehouse",
+            "IsActive": true
+          },
+          {
+            "Name": "Ravine Plot",
+            "Variant": "plotVariant_facilityMedMilitary_airControlBase",
+            "IsActive": true
+          },
+          {
+            "Name": "Ridge Back Facility",
+            "Variant": "Default",
+            "IsActive": true
+          }
+        ]
+      }
+    },
+    {
+      "Path": "$",
+      "Action": "ObjectMerge",
+      "Value": {
         "PropGroups": [
           {
             "Name": "HoldTheLine_Extraction_Dropship",
