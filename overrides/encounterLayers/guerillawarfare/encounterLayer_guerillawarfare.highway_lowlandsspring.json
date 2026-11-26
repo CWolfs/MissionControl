@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapGeneral_highway_vLow.b6e2a204-70d6-5f97-83e1-8389129b804f",
+  "MapID": "mapGeneral_highway_vLow",
+  "Name": "encMC_GuerillaWarfare",
+  "FriendlyName": "Guerilla Warfare",
+  "Description": "Player must raid three target sites in turn, falling back after each, then return to base.",
+  "BattleValue": "0",
+  "ContractTypeID": "10004",
+  "EncounterLayerGUID": "b6e2a204-70d6-5f97-83e1-8389129b804f",
+  "TagSetID": "mapGeneral_highway_vLow.b6e2a204-70d6-5f97-83e1-8389129b804f",
+  "IncludeInBuild": "1"
+}

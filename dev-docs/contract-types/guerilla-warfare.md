@@ -8,11 +8,15 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
 
 ## Files
 
-- `contractTypeBuilds/GuerillaWarfare/common.jsonc` plus seven maps: `frostyslopes_tundrafrozen`, `story2_badlandsparched`,
-  `story7_lowlandsspring`, `mountainhold_lunarvacuum`, `tyrlon_highlandsFall`, `escarpmentvalley_lowlandsspring`,
-  `alpinecathedral_tundrafrozen`. Maps were picked from the Designer map previews (`Designer/maps/`) for three spread
-  bases and known plot data. Sites A and B reuse Blackout's bases and turrets where Blackout has the map; the rest are
-  read off the previews (world x = (px - 960) / 0.586, world z = (600 - py) / 0.586).
+- `contractTypeBuilds/GuerillaWarfare/common.jsonc` plus twelve maps: frostySlopes, StoryEncounter2, storyEncounter7,
+  mountainHold, Tyrlon, escarpmentValley, alpineCathedral, boulderField, Panzyr, highway, theMine and desertDam.
+  Maps were picked from the Designer map previews (`Designer/maps/`) for three spread bases. A preview's drawn area is the
+  full 2048x2048 map: world x = (px - 960) / 0.586, world z = (600 - py) / 0.586. Sites A and B reuse Blackout's bases and
+  turrets where Blackout has the map. Every computed position is clamped 60m inside the boundary.
+- Plot lists come from Blackout or Dead Claim builds where they exist. For boulderField, Panzyr, highway, theMine and
+  desertDam they were read out of the vanilla encounter layers in the map scenes (`BattleTech_Data/levelN` hold each
+  encounter's PlotOverride as plain (plot, variant) string pairs). MC turns every plot off unless listed, and a wrong
+  plot name throws, so these names matter.
 - `overrides/encounterLayers/guerillawarfare/` - one layer per map
 - `overrides/contracts/guerillawarfare/` - six contracts
 - `src/Core/EncounterRules/GuerillaWarfare/GuerillaWarfareEncounterRules.cs` - random spawns move each response lance 250-400m around its site; additional lances as Blackout

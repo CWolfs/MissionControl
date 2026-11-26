@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapGeneral_boulderField_vLow.3a3f87c1-259c-5414-9018-88ac8824b227",
+  "MapID": "mapGeneral_boulderField_vLow",
+  "Name": "encMC_GuerillaWarfare",
+  "FriendlyName": "Guerilla Warfare",
+  "Description": "Player must raid three target sites in turn, falling back after each, then return to base.",
+  "BattleValue": "0",
+  "ContractTypeID": "10004",
+  "EncounterLayerGUID": "3a3f87c1-259c-5414-9018-88ac8824b227",
+  "TagSetID": "mapGeneral_boulderField_vLow.3a3f87c1-259c-5414-9018-88ac8824b227",
+  "IncludeInBuild": "1"
+}

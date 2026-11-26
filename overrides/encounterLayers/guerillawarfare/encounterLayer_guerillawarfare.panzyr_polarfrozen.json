@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapRestoration_Panzyr_iGlc.f029160a-646a-55ab-9c3d-cd6286469606",
+  "MapID": "mapRestoration_Panzyr_iGlc",
+  "Name": "encMC_GuerillaWarfare",
+  "FriendlyName": "Guerilla Warfare",
+  "Description": "Player must raid three target sites in turn, falling back after each, then return to base.",
+  "BattleValue": "0",
+  "ContractTypeID": "10004",
+  "EncounterLayerGUID": "f029160a-646a-55ab-9c3d-cd6286469606",
+  "TagSetID": "mapRestoration_Panzyr_iGlc.f029160a-646a-55ab-9c3d-cd6286469606",
+  "IncludeInBuild": "1"
+}
