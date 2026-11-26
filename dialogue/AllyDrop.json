@@ -62,5 +62,11 @@
     "This situation just doesn't feel right, Commander",
     "I have some friends here. I hope they're ok",
     "Why would we lose contact? You don't just lose contact without something bad happening."
+  ],
+
+  "GuerillaWarfare": [
+    "Hit hard and keep moving. We'll cover the fall back.",
+    "Don't get bogged down out there, Commander. Speed is all we've got.",
+    "They won't know which way to look. Let's keep it that way."
   ]
 }

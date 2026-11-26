@@ -1,0 +1,3870 @@
+{
+  "Key": "GuerillaWarfare",
+  "Metadata": {
+    "DesignerVersion": "1.0",
+    "MinCompatibleMCVersion": "1.6.0",
+    "ContractTypeVersion": "0",
+    "Authors": [
+      "CWolf"
+    ]
+  },
+  "Chunks": [
+    {
+      "Name": "Chunk_PlayerLance",
+      "Type": "Chunk",
+      "SubType": "PlayerLance",
+      "Children": [
+        {
+          "Name": "Spawner_PlayerLance",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "Team": "Player1",
+          "SpawnPointGuids": [
+            "ec9d2280-ca9a-4d90-8a20-963d8a4c0a39",
+            "5df48a48-1840-49b0-84e9-126847053afa",
+            "a55fc76c-c955-4b61-bb64-2608c9beb9f5",
+            "0f10a383-7325-4726-b2c4-a0ef416e4b27"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Variant_Decoy_Target",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Flag. When on, one of the three sites is chosen at random to be a decoy: no targets, and a lance drops on the player instead",
+      "Guid": "d186d9b1-3a5a-578c-8dc3-9be0d514cb83",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "SetChunkStateAtRandom",
+          "ChunkGuids": [
+            "eab283a9-28d6-5d1b-9acf-973c0e7e6270",
+            "13c081d2-f31b-5ed6-880c-f22c2862036e",
+            "d0704d6c-ca62-5337-9939-8f239a0b08d3"
+          ]
+        }
+      ],
+      "Children": []
+    },
+    {
+      "Name": "Chunk_Variant_Alarm_Generators",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Flag. When on, each site has an alarm generator. Destroying it before the target delays that site's response lance and cuts power to the site turrets",
+      "Guid": "8801c5a2-ccc6-55d2-bf2e-db7c8b1e03ba",
+      "ControlledByContract": true,
+      "Children": []
+    },
+    {
+      "Name": "Chunk_Variant_Heavy_Response",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Flag. When on, a heavy lance can drop pod in after each target. Always if the player lance is 300t or more, otherwise 50/50",
+      "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
+      "ControlledByContract": true,
+      "Children": []
+    },
+    {
+      "Name": "Chunk_Variant_Burned_Rally",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Flag. When on, each rally point has a 50/50 chance of already being held by an enemy lance",
+      "Guid": "6e46cf44-55b1-573e-8624-84baf4f55c62",
+      "ControlledByContract": true,
+      "Children": []
+    },
+    {
+      "Name": "Chunk_Decoy_Marker_A",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Marker. Set active by Chunk_Variant_Decoy_Target when site A is the decoy",
+      "Guid": "eab283a9-28d6-5d1b-9acf-973c0e7e6270",
+      "StartingStatus": "Inactive",
+      "Children": []
+    },
+    {
+      "Name": "Chunk_Decoy_Marker_B",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Marker. Set active by Chunk_Variant_Decoy_Target when site B is the decoy",
+      "Guid": "13c081d2-f31b-5ed6-880c-f22c2862036e",
+      "StartingStatus": "Inactive",
+      "Children": []
+    },
+    {
+      "Name": "Chunk_Decoy_Marker_C",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Marker. Set active by Chunk_Variant_Decoy_Target when site C is the decoy",
+      "Guid": "d0704d6c-ca62-5337-9939-8f239a0b08d3",
+      "StartingStatus": "Inactive",
+      "Children": []
+    },
+    {
+      "Name": "Chunk_Site_A",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Target site A. Turned off by the contract for the two-target variant (with its rally chunk)",
+      "Guid": "d173e17a-960f-5382-8605-d0dc263a0b29",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "afb1e1e9-e58e-5f82-8b75-ae8ffa1150be",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Region_Site_A",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "b7c929f0-abe2-5ffe-8df2-2c556a6f7c7c",
+          "Radius": 110.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Objective_Destroy_Site_A",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "Destroy tagged buildings at site A",
+          "Guid": "94973c09-5d36-527b-b9c4-fdefc0d65722",
+          "ContractObjectiveGuid": "ed6230ba-6c37-591a-a4ae-8d8a74e785d1",
+          "Title": "Destroy the marked buildings",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RequiredTagsOnUnit": [
+            "gw_target_a"
+          ],
+          "NumberOfUnitsToDestroy": 2,
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+        },
+        {
+          "Name": "Dialogue_Site_A_Marked",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "afb1e1e9-e58e-5f82-8b75-ae8ffa1150be",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_A_Rally",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Rally point for site A. Must be on/off with Chunk_Site_A",
+      "Guid": "7c6aae5d-e681-53da-a90b-18bcacfbceb1",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Region_Rally_A",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "fcc1acf9-44fc-58a7-ba40-96387e648aef",
+          "Radius": 70.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Objective_Rally_A",
+          "Type": "Objective",
+          "SubType": "OccupyRegion",
+          "Description": "Break contact after hitting site A",
+          "Guid": "e1a8c5ed-2d67-5423-a676-563c04bb4566",
+          "ContractObjectiveGuid": "ed6230ba-6c37-591a-a4ae-8d8a74e785d1",
+          "Title": "Fall back to the rally point",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RegionGuid": "fcc1acf9-44fc-58a7-ba40-96387e648aef",
+          "LanceToUseRegionGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "RequiredTagsOnUnit": [
+            "Player 1"
+          ],
+          "RequiredTagsOnOpposingUnits": [],
+          "NumberOfUnitsToOccupy": 1,
+          "DurationToOccupy": 0,
+          "DurationType": "AfterMoveComplete",
+          "ProgressFormat": "",
+          "UseDropship": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_A_Turrets",
+      "Type": "Chunk",
+      "SubType": "Lance",
+      "Guid": "753f0132-d900-52e5-b659-09ad590be37c",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Spawner_Site_A_Turrets",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "87c8c1e4-f1f6-5a18-aedb-a8559f405d8a",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "e8e4101e-7e66-5d63-8932-c8ab934ceddf",
+            "27fc629a-31df-5399-88e5-62bf87be3c27",
+            "73d6e592-4a6b-588a-b344-807c85e91d67"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Turret",
+          "PreciseSpawnPoints": true,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 400.0,
+          "Tags": [
+            "gw_site_a_turret"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_A_Response",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "166ee4e8-ebdc-52fc-a1d3-0f45fefa7ad2",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Site_A_Response",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "8001f95c-cdad-5e16-8391-731371b5d109",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "92879caa-f6a3-52d7-9c64-8ed90e5483a1",
+            "4406cd7f-568a-580e-9e7d-2d0f325f2900",
+            "65a51686-c346-54b6-8717-04c1e71f36e9",
+            "3ede6a03-8156-580f-af2a-28c53f4dabb1"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_A_Heavy_Response",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "85b38e21-cb28-5322-b391-09c1409d112b",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "dd31b65a-6908-580d-868c-9400cc5ced34",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_A_Heavy_Response",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "dd31b65a-6908-580d-868c-9400cc5ced34",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Site_A_Heavy_Response",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "9cbc7d0f-f539-5607-a57d-5366e1bb7df6",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "6304791d-e0c8-56d0-a2d5-22c18c13ec77",
+            "1fe0b982-3901-5e31-8514-e07e97baf188",
+            "6a9331cc-d357-54b6-bb4d-689170d77487",
+            "250bcb21-b56a-5fc7-b40b-60f5e746b0f1"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_A_Alarm",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "0d03cbe4-ada5-5aca-97ae-5e75082ccd65",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "31d2d4ab-1210-549b-9022-098363a244ee",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_A_Alarm",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "31d2d4ab-1210-549b-9022-098363a244ee",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Generator_Site_A_Alarm",
+          "Type": "Generator",
+          "SubType": "PowerGenerator",
+          "Description": "Site A alarm generator. Also powers the site A turrets",
+          "Guid": "4d4e6a42-52e5-5536-ab7e-ab211a01db52",
+          "GeneratorTags": [
+            "gw_site_a_alarm"
+          ],
+          "PowerConsumersTags": [
+            "gw_site_a_turret"
+          ],
+          "OnGeneratorDestructionType": "DisableConsumers"
+        },
+        {
+          "Name": "Objective_Site_A_Alarm",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "Destroy the site A alarm generator before the target to delay the response",
+          "Guid": "ba28597e-9762-535b-aadf-0d07a45a948c",
+          "ContractObjectiveGuid": "c56d2b74-3a1e-5245-9478-cbaa6715cb9c",
+          "Title": "Knock out the alarm generator first",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "RequiredTagsOnUnit": [
+            "gw_site_a_alarm"
+          ],
+          "NumberOfUnitsToDestroy": 1,
+          "ProgressFormat": ""
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_A_Decoy",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "69b970d4-fb61-556b-ac8d-a9f2a7e15b96",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "979cabcf-92dd-5f11-8389-6af779b14b35",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_A_Decoy",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "979cabcf-92dd-5f11-8389-6af779b14b35",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Site_A_Ambush",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "aaab017a-1ef4-5960-ab85-3d7d43888542",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "651eae8d-bba5-5e68-b9f5-c762c0ed04f2",
+            "7a85a7a6-3320-5d89-8420-421adffb27d5",
+            "5b5c0e27-ca88-5f1b-a473-2d07f59ffefe",
+            "a7ed7ffe-06d8-541d-898d-3ce71e7487b7"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_A_Burned_Rally",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "c1bf998e-2233-5797-aa0b-08ea3bd4a323",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "463560fc-12fb-5cb7-8791-c29dc01c95ad",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_A_Burned_Rally",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "463560fc-12fb-5cb7-8791-c29dc01c95ad",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Site_A_Rally_Holders",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "35e01f04-cb98-5cc4-a422-fd99dd057dbe",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "fecb646e-7551-55a3-b6ec-51aace4ab4c1",
+            "94f5aa33-bb4e-5b36-9d42-4645ed9e8286",
+            "67369ab7-cee4-5889-9dc6-dbddab98c363",
+            "5539e2a6-0e47-53df-816f-08ab34a51fbf"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_B",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Target site B. Turned off by the contract for the two-target variant (with its rally chunk)",
+      "Guid": "00745eb7-5f92-55f4-a5af-99c1168a14f7",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "26dc2b5b-cb02-52fc-9e91-ca28f3e48fe3",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Region_Site_B",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "5dcfd5fb-4603-5e7a-9024-c0900c235bbf",
+          "Radius": 110.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Objective_Destroy_Site_B",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "Destroy tagged buildings at site B",
+          "Guid": "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
+          "ContractObjectiveGuid": "ed6230ba-6c37-591a-a4ae-8d8a74e785d1",
+          "Title": "Destroy the marked buildings",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RequiredTagsOnUnit": [
+            "gw_target_b"
+          ],
+          "NumberOfUnitsToDestroy": 2,
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+        },
+        {
+          "Name": "Dialogue_Site_B_Marked",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "26dc2b5b-cb02-52fc-9e91-ca28f3e48fe3",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_B_Rally",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Rally point for site B. Must be on/off with Chunk_Site_B",
+      "Guid": "5157a1bd-74c2-5a2f-af21-489764c81bff",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Region_Rally_B",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "b55ff4aa-f35f-51f5-97b7-0cfc94a15a70",
+          "Radius": 70.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Objective_Rally_B",
+          "Type": "Objective",
+          "SubType": "OccupyRegion",
+          "Description": "Break contact after hitting site B",
+          "Guid": "52317312-34fc-526f-a9c3-54e0ddb4075c",
+          "ContractObjectiveGuid": "ed6230ba-6c37-591a-a4ae-8d8a74e785d1",
+          "Title": "Fall back to the rally point",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RegionGuid": "b55ff4aa-f35f-51f5-97b7-0cfc94a15a70",
+          "LanceToUseRegionGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "RequiredTagsOnUnit": [
+            "Player 1"
+          ],
+          "RequiredTagsOnOpposingUnits": [],
+          "NumberOfUnitsToOccupy": 1,
+          "DurationToOccupy": 0,
+          "DurationType": "AfterMoveComplete",
+          "ProgressFormat": "",
+          "UseDropship": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_B_Turrets",
+      "Type": "Chunk",
+      "SubType": "Lance",
+      "Guid": "07f37cfe-63f4-5d9f-8ba2-6562756ca2d3",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Spawner_Site_B_Turrets",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "efd16958-a182-5cee-b4c3-2a58ec71dc2f",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "658516c8-b4d3-5864-a6f2-a90eaa280d14",
+            "6a0406b3-106c-51d9-af3c-669d1da7c5f0",
+            "f5687d66-d05c-5aae-83a4-aac09c7615e7"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Turret",
+          "PreciseSpawnPoints": true,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 400.0,
+          "Tags": [
+            "gw_site_b_turret"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_B_Response",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "6b87d0e5-cdf0-528e-975a-bcac646b5b68",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Site_B_Response",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "e73b1ece-6006-515a-b9ab-1a0fbb8561cb",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "b203a5ee-39ba-52cd-be25-0c1304f4bfc9",
+            "11bba005-1086-53ba-9383-ac043384efa7",
+            "c17efe86-6f44-5589-ab4f-6a1236cc540b",
+            "0d54196c-ced6-5ce1-a453-544e6220553e"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_B_Heavy_Response",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "46f64f1e-ed34-5b08-ba6e-2cc8ec997487",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "dd58a375-2173-58a0-89f4-e4b2d442ff3b",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_B_Heavy_Response",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "dd58a375-2173-58a0-89f4-e4b2d442ff3b",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Site_B_Heavy_Response",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "e92b648d-ae77-5870-8742-f0b8c037e031",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "6b4ba4b4-b33e-5432-9143-74cf60587eee",
+            "2dbdf4af-83b5-595b-9d70-0ccbbf36ed06",
+            "7af08790-bd8c-5091-bf9b-35b44a333d59",
+            "346cd99f-fd77-5bd2-9fa1-ab0086b01969"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_B_Alarm",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "94248d8a-fd3e-538d-8b90-c1ea62354d42",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "15cafc67-84ad-56a5-a269-acb276d463ab",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_B_Alarm",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "15cafc67-84ad-56a5-a269-acb276d463ab",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Generator_Site_B_Alarm",
+          "Type": "Generator",
+          "SubType": "PowerGenerator",
+          "Description": "Site B alarm generator. Also powers the site B turrets",
+          "Guid": "bd98350d-6a1b-591e-b3a5-ca773a78e195",
+          "GeneratorTags": [
+            "gw_site_b_alarm"
+          ],
+          "PowerConsumersTags": [
+            "gw_site_b_turret"
+          ],
+          "OnGeneratorDestructionType": "DisableConsumers"
+        },
+        {
+          "Name": "Objective_Site_B_Alarm",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "Destroy the site B alarm generator before the target to delay the response",
+          "Guid": "45ffd335-80be-526e-9110-08db11cd076e",
+          "ContractObjectiveGuid": "c56d2b74-3a1e-5245-9478-cbaa6715cb9c",
+          "Title": "Knock out the alarm generator first",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "RequiredTagsOnUnit": [
+            "gw_site_b_alarm"
+          ],
+          "NumberOfUnitsToDestroy": 1,
+          "ProgressFormat": ""
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_B_Decoy",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "d2644eb4-c2d1-572c-ae30-ecf03c4b2121",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "00a2a115-b901-5814-a049-63ac10914a99",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_B_Decoy",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "00a2a115-b901-5814-a049-63ac10914a99",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Site_B_Ambush",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "125d9976-2cf8-5a46-aaf0-bb3b508a6a15",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "68bde170-e6ea-5f69-b7f7-d2fdee2440eb",
+            "b4019d85-a881-53ea-948a-ce591c024d3a",
+            "c6fa7f57-1c88-5578-bc35-e939617393e8",
+            "da607a88-b198-5b4d-aa0f-189c1adffb5d"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_B_Burned_Rally",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "a91beaa1-ec25-508a-9950-39abd0f637aa",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "ae42a4c7-aa79-5745-a03e-8f2cf357a04e",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_B_Burned_Rally",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "ae42a4c7-aa79-5745-a03e-8f2cf357a04e",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Site_B_Rally_Holders",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "53a0d8f7-55aa-5144-be9e-4143677ac47a",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "c1de33ec-07de-5988-94f4-7fb6fbd7ceac",
+            "36fdfde4-da45-5eef-83a4-274883b743c5",
+            "ecca3527-90d8-5593-975b-55df14d708d2",
+            "19037945-fe12-5dee-8700-934cc8e1c1a6"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_C",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Target site C. Turned off by the contract for the two-target variant (with its rally chunk)",
+      "Guid": "243a1243-9e3b-5613-b19f-fef7ea5e9354",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "a330f5a2-fa02-5f9c-a8f7-e5584c3bfa25",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Region_Site_C",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "4f3e811f-1a81-59f8-bb03-1be33b9a0f10",
+          "Radius": 110.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Objective_Destroy_Site_C",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "Destroy tagged buildings at site C",
+          "Guid": "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
+          "ContractObjectiveGuid": "ed6230ba-6c37-591a-a4ae-8d8a74e785d1",
+          "Title": "Destroy the marked buildings",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RequiredTagsOnUnit": [
+            "gw_target_c"
+          ],
+          "NumberOfUnitsToDestroy": 2,
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+        },
+        {
+          "Name": "Dialogue_Site_C_Marked",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "a330f5a2-fa02-5f9c-a8f7-e5584c3bfa25",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_C_Rally",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Rally point for site C. Must be on/off with Chunk_Site_C",
+      "Guid": "61582b73-7990-52ca-9fdd-090115dc9c58",
+      "StartingStatus": "Inactive",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Region_Rally_C",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "de09e932-e6b5-53b2-bba4-dfba141590e9",
+          "Radius": 70.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Objective_Rally_C",
+          "Type": "Objective",
+          "SubType": "OccupyRegion",
+          "Description": "Break contact after hitting site C",
+          "Guid": "c378ccc0-55ac-58f5-9917-8d198eef7c78",
+          "ContractObjectiveGuid": "ed6230ba-6c37-591a-a4ae-8d8a74e785d1",
+          "Title": "Fall back to the rally point",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RegionGuid": "de09e932-e6b5-53b2-bba4-dfba141590e9",
+          "LanceToUseRegionGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "RequiredTagsOnUnit": [
+            "Player 1"
+          ],
+          "RequiredTagsOnOpposingUnits": [],
+          "NumberOfUnitsToOccupy": 1,
+          "DurationToOccupy": 0,
+          "DurationType": "AfterMoveComplete",
+          "ProgressFormat": "",
+          "UseDropship": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_C_Turrets",
+      "Type": "Chunk",
+      "SubType": "Lance",
+      "Guid": "7b3869e6-5e5e-5f4c-9efd-162e0c5fd7d2",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Spawner_Site_C_Turrets",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "97e6823c-b16d-5ee4-83de-24fad8e4761c",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "d7ad06e4-05b2-530a-89a1-e4648c90204b",
+            "204b7a31-1df9-5c3c-910d-0acc18436000",
+            "79be3c5a-ae0e-51ae-826f-12b5ee0d2492"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Turret",
+          "PreciseSpawnPoints": true,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 400.0,
+          "Tags": [
+            "gw_site_c_turret"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_C_Response",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "e46a5111-b90f-5afa-9729-58aec5ee9f00",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Site_C_Response",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "5d072ebe-0a7b-560e-a0ab-8a5bcbd5c143",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "25c651d8-e4c6-51f7-8109-c5f0fe155640",
+            "5a982057-f864-558f-83e9-39b025454ba4",
+            "764c62f5-98dc-5639-8263-fd7cc6f4a8b3",
+            "f4aff2bc-6a66-568b-a253-a3ad0d71c210"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_C_Heavy_Response",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "1c107f83-ccc0-520e-8282-3cc841314caf",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "33982de6-ad7d-533b-843f-d8b9fee15a5b",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_C_Heavy_Response",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "33982de6-ad7d-533b-843f-d8b9fee15a5b",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Site_C_Heavy_Response",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "9c15dd8c-0abc-5835-b3ef-78fe012a0f91",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "9df110ab-0b6a-52f0-9736-1f18254bb182",
+            "e1015e55-f163-50de-b795-cf19be961b04",
+            "4c9e847e-e15d-5b57-b6c1-de68ea9448b3",
+            "12e223af-e6b9-5899-ba17-3acdb531dfb7"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_C_Alarm",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "38decd4d-1983-52df-8ed2-838852038b3b",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "ca648ad5-2c95-5bc2-b2fa-b4369002741e",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_C_Alarm",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "ca648ad5-2c95-5bc2-b2fa-b4369002741e",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Generator_Site_C_Alarm",
+          "Type": "Generator",
+          "SubType": "PowerGenerator",
+          "Description": "Site C alarm generator. Also powers the site C turrets",
+          "Guid": "6a37988a-b883-5324-b83f-dba450dddfbb",
+          "GeneratorTags": [
+            "gw_site_c_alarm"
+          ],
+          "PowerConsumersTags": [
+            "gw_site_c_turret"
+          ],
+          "OnGeneratorDestructionType": "DisableConsumers"
+        },
+        {
+          "Name": "Objective_Site_C_Alarm",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "Destroy the site C alarm generator before the target to delay the response",
+          "Guid": "8b355482-5551-5f30-9e3e-39ee865170e9",
+          "ContractObjectiveGuid": "c56d2b74-3a1e-5245-9478-cbaa6715cb9c",
+          "Title": "Knock out the alarm generator first",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "RequiredTagsOnUnit": [
+            "gw_site_c_alarm"
+          ],
+          "NumberOfUnitsToDestroy": 1,
+          "ProgressFormat": ""
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_C_Decoy",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "d7273482-c2a4-5f4f-a2e9-2f063fcc499c",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "e0d68288-b07e-5081-8fa2-c2aa0057af97",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_C_Decoy",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "e0d68288-b07e-5081-8fa2-c2aa0057af97",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Site_C_Ambush",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "e06eeaeb-80cd-5ce9-92b7-04c71dfa6218",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "c9e21ef6-8cf7-54e6-bd77-b1236eaa844b",
+            "9a94cff2-736a-5b25-b551-b6b424bc284b",
+            "4aac5832-76fa-5dcc-b6d0-190507b1f1ea",
+            "60e73e32-cb73-597f-bd8d-234fd36281a3"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Site_C_Burned_Rally",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "f48aad73-4d31-559a-8c6d-f2cce0e11366",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "03d41576-58bf-52d0-b2cc-e7311b951b18",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Site_C_Burned_Rally",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "03d41576-58bf-52d0-b2cc-e7311b951b18",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Site_C_Rally_Holders",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "1c16c160-9d42-582e-8612-a8abb1e1b01d",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "5b7f2d73-3c1d-56ef-86c4-567efb583757",
+            "c9567b92-90af-5583-a498-32b84284eb92",
+            "068461d0-e133-5387-b528-94df742cdbe5",
+            "7c0ac094-687a-56d1-a65a-ebc80a29517d"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Hunter_Lance",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "e04106c5-dbc5-5fa5-a91e-e46c5e169e38",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Route_Hunter_Patrol",
+          "Type": "Navigation",
+          "SubType": "Route",
+          "Description": "Loops between the three sites",
+          "Guid": "219c00e0-e75d-548c-9b43-976858613e41",
+          "TransitType": "Circuit",
+          "RoutePointGuids": [
+            "91f22dea-65aa-5403-8c21-166477387137",
+            "6708dd08-640c-5e85-a846-93f36c8f4d54",
+            "cb57f57d-18e9-5ab8-98a4-31e95f5f331b"
+          ]
+        },
+        {
+          "Name": "Spawner_Hunter_Lance",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "887279df-ae33-5443-b431-012981e5a8e1",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "101c3667-aafa-5d97-9baa-3f869eb8d5fc",
+            "5ac3144c-256f-5dab-bfc9-58116691ef7c",
+            "3bc26148-2ea4-5cad-a37a-6cc6771c7d40",
+            "297702eb-06c6-517b-aaad-488ae57c1e9f"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "219c00e0-e75d-548c-9b43-976858613e41",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Target_Of_Opportunity",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "299a8a80-c41f-5e1b-ad13-71f5eb1d6907",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Route_Supply_Convoy",
+          "Type": "Navigation",
+          "SubType": "Route",
+          "Description": "Supply convoy route across the map",
+          "Guid": "ad0956fa-8966-56d8-93e8-85926b8c7ce4",
+          "TransitType": "PingPong",
+          "RoutePointGuids": [
+            "00015eb2-7edf-5364-98a7-1852074f8190",
+            "8aab0018-c2dc-5c6e-9583-58f00b65c25e",
+            "b3407a6a-96e8-596d-b91d-c7383c93a010",
+            "1bdd3fdb-7d93-506f-bf95-9e4b32f63544"
+          ]
+        },
+        {
+          "Name": "Spawner_Supply_Convoy",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "f57aaaa0-fc20-530d-8080-d018ce2df1a6",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "c4d6edc9-39d6-51b2-b701-ce4b9d7dcd84",
+            "d1ca849b-12e2-5cd6-9ca6-d72a34d602c0",
+            "e8e78265-6f53-5d2f-b2e7-c3b4afd1e202",
+            "38fbabf8-877d-5021-be66-4689a7f93ba3"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Vehicle",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "gw_supply_convoy"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "ad0956fa-8966-56d8-93e8-85926b8c7ce4",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": true
+            }
+          ]
+        },
+        {
+          "Name": "Objective_Supply_Convoy",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "Destroy vehicles from the supply convoy",
+          "Guid": "cd0a4c34-d015-5667-a2b1-828d2e24303c",
+          "ContractObjectiveGuid": "c56d2b74-3a1e-5245-9478-cbaa6715cb9c",
+          "Title": "Hit the supply convoy",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "RequiredTagsOnUnit": [
+            "gw_supply_convoy"
+          ],
+          "NumberOfUnitsToDestroy": 2,
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Raid_Timer",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "476a78a3-631a-540d-aeb6-4ffab56600d4",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Objective_Raid_Timer",
+          "Type": "Objective",
+          "SubType": "Timer",
+          "Description": "Hit every target and reach the base before the region locks down",
+          "Guid": "8bf231eb-4296-5d00-b444-4a529e5b781a",
+          "ContractObjectiveGuid": "c56d2b74-3a1e-5245-9478-cbaa6715cb9c",
+          "Title": "Get clear before the lockdown",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "DurationType": "Rounds",
+          "DurationCount": 25,
+          "RepeatAmount": 0,
+          "DurationCompleteType": "FailObjective",
+          "ProgressFormat": "[durationRemaining] [pluralDurationType] remaining"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Lockdown",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "ec857103-c34c-5914-a030-3be20813e644",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "e17945e4-2c3e-593f-b045-3bd538807f69",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Lockdown",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "e17945e4-2c3e-593f-b045-3bd538807f69",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Lockdown_Lance",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "0b21a9ea-d3ce-56d0-a6c0-93770759762f",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "11b95eac-bbc3-57a3-8b2b-c24a4ff24f5f",
+            "72401b57-2d5b-5b45-8055-306efe7257d3",
+            "f7507833-ca91-5603-aebd-58efad975857",
+            "e05f65f5-91e4-5ceb-9c1c-52afe2fd776f"
+          ],
+          "SpawnType": "DropPod",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 200.0,
+          "AI": [
+            {
+              "Type": "MagicKnowledgeByTag",
+              "Action": "Add",
+              "Tags": [
+                "Player 1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Extraction",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Guid": "4048566f-3e16-5fa0-a18f-40239822c4cd",
+      "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "a33c8bae-d8f9-5aa0-97c6-dc48c785de49",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Extraction",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "a33c8bae-d8f9-5aa0-97c6-dc48c785de49",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Objective_Extract",
+          "Type": "Objective",
+          "SubType": "OccupyRegion",
+          "Description": "",
+          "Guid": "72ace775-74ba-561e-a3fb-aa158f4e5a0b",
+          "ContractObjectiveGuid": "96af9605-5bb2-5691-a707-de00967a97e3",
+          "Title": "Get back to the base",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RegionGuid": "588fe8bd-bd04-51af-a948-f88d0a920df2",
+          "LanceToUseRegionGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "RequiredTagsOnUnit": [
+            "Player 1"
+          ],
+          "RequiredTagsOnOpposingUnits": [],
+          "NumberOfUnitsToOccupy": 0,
+          "DurationToOccupy": 0,
+          "DurationType": "Instant",
+          "ProgressFormat": "with [unitsOccupyingSoFar] / [numberOfUnitsToOccupy]",
+          "UseDropship": true
+        },
+        {
+          "Name": "Region_Extraction",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "588fe8bd-bd04-51af-a948-f88d0a920df2",
+          "Radius": 90.0,
+          "RegionDefId": "regionDef_EvacZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": true
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_DefaultDialogue",
+      "Type": "Chunk",
+      "SubType": "Dialogue",
+      "Children": [
+        {
+          "Name": "Dialogue_MissionStart",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "69cac9fc-5cee-5c25-a125-98f221f24799",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_MissionSuccess",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "378fe3ca-7c6e-5293-a8d7-36becbf6d88b",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_MissionFailure",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "856adbd8-a788-5a42-a1e3-176d9fa5aba5",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_Site_A_Target_Down",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "d0077cc9-cfb0-5c45-839e-461706c94983",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_Site_A_Alarm_Silenced",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "2dd82918-8cf5-53e7-acce-7ef1cc1ad9fa",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_Site_B_Target_Down",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "581a5cb3-af63-575d-9ec5-1780b5188353",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_Site_B_Alarm_Silenced",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "dc9e8d98-19a7-5f5b-93af-f0e5bcacf541",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_Site_C_Target_Down",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "7742d6e2-62d2-5da8-9b74-96f6b27df82b",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_Site_C_Alarm_Silenced",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "9d10f9e1-c31f-50e7-8cfb-ee7475acf5b5",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_EncounterBoundary",
+      "Type": "Chunk",
+      "SubType": "EncounterBoundary",
+      "Children": [
+        {
+          "Name": "EncounterBoundaryRect",
+          "Type": "Region",
+          "SubType": "Boundary",
+          "Description": ""
+        }
+      ]
+    }
+  ],
+  "Triggers": [
+    {
+      "Name": "Trigger_Activate_First_Site",
+      "Description": "Pick the first target at random. Sites turned off by the contract are skipped",
+      "TriggerOn": "OnRoundBegin",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "AlwaysTrue",
+          "Description": ""
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "d173e17a-960f-5382-8605-d0dc263a0b29",
+            "00745eb7-5f92-55f4-a5af-99c1168a14f7",
+            "243a1243-9e3b-5613-b19f-fef7ea5e9354"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Decoy_Mark_A",
+      "Description": "Remember that site A is the decoy",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "eab283a9-28d6-5d1b-9acf-973c0e7e6270",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_decoy_a"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Tag_Targets",
+      "Description": "Tag the buildings at site A as targets",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "d173e17a-960f-5382-8605-d0dc263a0b29",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_a"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetUnitsInRegionToBeTaggedObjectiveTargets",
+          "Description": "",
+          "RegionGuid": "b7c929f0-abe2-5ffe-8df2-2c556a6f7c7c",
+          "Team": "Target",
+          "UnitType": "Building",
+          "NumberOfUnits": 4,
+          "IsObjectiveTarget": true,
+          "Tags": [
+            "gw_target_a"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Alarm",
+      "Description": "Arm the site A alarm generator when the site goes live",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "d173e17a-960f-5382-8605-d0dc263a0b29",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "8801c5a2-ccc6-55d2-bf2e-db7c8b1e03ba",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "0d03cbe4-ada5-5aca-97ae-5e75082ccd65"
+        },
+        {
+          "Name": "",
+          "Type": "SetIsObjectiveTargetByTag",
+          "Description": "",
+          "IsObjectiveTarget": true,
+          "Tags": [
+            "gw_site_a_alarm"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Alarm_Down",
+      "Description": "Remember the site A alarm was knocked out",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "ba28597e-9762-535b-aadf-0d07a45a948c",
+          "Status": "Success"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_alarm_a_down"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Decoy",
+      "Description": "Site A is the decoy - spring the trap and count the site as hit",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "d173e17a-960f-5382-8605-d0dc263a0b29",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_decoy_a"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "69b970d4-fb61-556b-ac8d-a9f2a7e15b96"
+        },
+        {
+          "Name": "Complete Decoy Site A",
+          "Type": "Delay",
+          "Description": "",
+          "Time": 1.0,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "CompleteObjective",
+              "Description": "",
+              "ObjectiveGuid": "94973c09-5d36-527b-b9c4-fdefc0d65722",
+              "CompletionType": "Succeed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Response",
+      "Description": "Site A hit - response lance lands now",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "94973c09-5d36-527b-b9c4-fdefc0d65722",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_a"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_alarm_a_down"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "b7c929f0-abe2-5ffe-8df2-2c556a6f7c7c"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "d0077cc9-cfb0-5c45-839e-461706c94983",
+          "IsInterrupt": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "7c6aae5d-e681-53da-a90b-18bcacfbceb1"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "166ee4e8-ebdc-52fc-a1d3-0f45fefa7ad2"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Response_Delayed",
+      "Description": "Site A hit with its alarm down - response lance lands two rounds late",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "94973c09-5d36-527b-b9c4-fdefc0d65722",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_a"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_alarm_a_down"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "b7c929f0-abe2-5ffe-8df2-2c556a6f7c7c"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "2dd82918-8cf5-53e7-acce-7ef1cc1ad9fa",
+          "IsInterrupt": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "7c6aae5d-e681-53da-a90b-18bcacfbceb1"
+          ]
+        },
+        {
+          "Name": "Delay Site A Response",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 2,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "166ee4e8-ebdc-52fc-a1d3-0f45fefa7ad2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Decoy_Rally",
+      "Description": "Decoy site A - open the rally point",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "94973c09-5d36-527b-b9c4-fdefc0d65722",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_decoy_a"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "b7c929f0-abe2-5ffe-8df2-2c556a6f7c7c"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "7c6aae5d-e681-53da-a90b-18bcacfbceb1"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Heavy_Response_Big_Lance",
+      "Description": "Heavy lance always drops on site A against a 300t+ lance",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "94973c09-5d36-527b-b9c4-fdefc0d65722",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_a"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "PlayerTonnage",
+          "Description": "",
+          "Operation": "GreaterThanOrEqualTo",
+          "TonnageValue": 300.0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Delay Site A Heavy Response",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 1,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "85b38e21-cb28-5322-b391-09c1409d112b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Heavy_Response_Chance",
+      "Description": "Heavy lance has a 50/50 chance to drop on site A against a lighter lance",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "94973c09-5d36-527b-b9c4-fdefc0d65722",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_a"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "PlayerTonnage",
+          "Description": "",
+          "Operation": "LessThanOrEqualTo",
+          "TonnageValue": 299.9
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "TriggerResultAtRandom",
+          "Description": "",
+          "Results": [
+            {
+              "Name": "Delay Site A Heavy Response",
+              "Type": "Delay",
+              "Description": "",
+              "Rounds": 1,
+              "Results": [
+                {
+                  "Name": "",
+                  "Type": "SetStatus",
+                  "Description": "",
+                  "Status": "Active",
+                  "EncounterGuid": "85b38e21-cb28-5322-b391-09c1409d112b"
+                }
+              ]
+            },
+            {
+              "Name": "",
+              "Type": "SetTag",
+              "Description": "",
+              "Scope": "Encounter",
+              "Operation": "Add",
+              "Tag": "gw_site_a_heavy_held_back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Burned_Rally",
+      "Description": "Rally point A may already be held",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "7c6aae5d-e681-53da-a90b-18bcacfbceb1",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "6e46cf44-55b1-573e-8624-84baf4f55c62",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "TriggerResultAtRandom",
+          "Description": "",
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "c1bf998e-2233-5797-aa0b-08ea3bd4a323"
+            },
+            {
+              "Name": "",
+              "Type": "SetTag",
+              "Description": "",
+              "Scope": "Encounter",
+              "Operation": "Add",
+              "Tag": "gw_site_a_rally_clear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Rally_Reached",
+      "Description": "Site A done once the rally point is reached",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "e1a8c5ed-2d67-5423-a676-563c04bb4566",
+          "Status": "Success"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_a_done"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "fcc1acf9-44fc-58a7-ba40-96387e648aef"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Next_Either",
+      "Description": "From site A - B and C both left, pick one at random",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "e1a8c5ed-2d67-5423-a676-563c04bb4566",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_next_from_a"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_b_done"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_c_done"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_next_from_a"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "00745eb7-5f92-55f4-a5af-99c1168a14f7",
+            "243a1243-9e3b-5613-b19f-fef7ea5e9354"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Next_C",
+      "Description": "From site A - only C left",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "e1a8c5ed-2d67-5423-a676-563c04bb4566",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_next_from_a"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_site_b_done"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_c_done"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_next_from_a"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "243a1243-9e3b-5613-b19f-fef7ea5e9354"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_A_Next_B",
+      "Description": "From site A - only B left",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "e1a8c5ed-2d67-5423-a676-563c04bb4566",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_next_from_a"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_b_done"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_site_c_done"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_next_from_a"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "00745eb7-5f92-55f4-a5af-99c1168a14f7"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Decoy_Mark_B",
+      "Description": "Remember that site B is the decoy",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "13c081d2-f31b-5ed6-880c-f22c2862036e",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_decoy_b"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Tag_Targets",
+      "Description": "Tag the buildings at site B as targets",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "00745eb7-5f92-55f4-a5af-99c1168a14f7",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_b"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetUnitsInRegionToBeTaggedObjectiveTargets",
+          "Description": "",
+          "RegionGuid": "5dcfd5fb-4603-5e7a-9024-c0900c235bbf",
+          "Team": "Target",
+          "UnitType": "Building",
+          "NumberOfUnits": 4,
+          "IsObjectiveTarget": true,
+          "Tags": [
+            "gw_target_b"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Alarm",
+      "Description": "Arm the site B alarm generator when the site goes live",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "00745eb7-5f92-55f4-a5af-99c1168a14f7",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "8801c5a2-ccc6-55d2-bf2e-db7c8b1e03ba",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "94248d8a-fd3e-538d-8b90-c1ea62354d42"
+        },
+        {
+          "Name": "",
+          "Type": "SetIsObjectiveTargetByTag",
+          "Description": "",
+          "IsObjectiveTarget": true,
+          "Tags": [
+            "gw_site_b_alarm"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Alarm_Down",
+      "Description": "Remember the site B alarm was knocked out",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "45ffd335-80be-526e-9110-08db11cd076e",
+          "Status": "Success"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_alarm_b_down"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Decoy",
+      "Description": "Site B is the decoy - spring the trap and count the site as hit",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "00745eb7-5f92-55f4-a5af-99c1168a14f7",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_decoy_b"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "d2644eb4-c2d1-572c-ae30-ecf03c4b2121"
+        },
+        {
+          "Name": "Complete Decoy Site B",
+          "Type": "Delay",
+          "Description": "",
+          "Time": 1.0,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "CompleteObjective",
+              "Description": "",
+              "ObjectiveGuid": "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
+              "CompletionType": "Succeed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Response",
+      "Description": "Site B hit - response lance lands now",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_b"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_alarm_b_down"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "5dcfd5fb-4603-5e7a-9024-c0900c235bbf"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "581a5cb3-af63-575d-9ec5-1780b5188353",
+          "IsInterrupt": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "5157a1bd-74c2-5a2f-af21-489764c81bff"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "6b87d0e5-cdf0-528e-975a-bcac646b5b68"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Response_Delayed",
+      "Description": "Site B hit with its alarm down - response lance lands two rounds late",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_b"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_alarm_b_down"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "5dcfd5fb-4603-5e7a-9024-c0900c235bbf"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "dc9e8d98-19a7-5f5b-93af-f0e5bcacf541",
+          "IsInterrupt": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "5157a1bd-74c2-5a2f-af21-489764c81bff"
+          ]
+        },
+        {
+          "Name": "Delay Site B Response",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 2,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "6b87d0e5-cdf0-528e-975a-bcac646b5b68"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Decoy_Rally",
+      "Description": "Decoy site B - open the rally point",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_decoy_b"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "5dcfd5fb-4603-5e7a-9024-c0900c235bbf"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "5157a1bd-74c2-5a2f-af21-489764c81bff"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Heavy_Response_Big_Lance",
+      "Description": "Heavy lance always drops on site B against a 300t+ lance",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_b"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "PlayerTonnage",
+          "Description": "",
+          "Operation": "GreaterThanOrEqualTo",
+          "TonnageValue": 300.0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Delay Site B Heavy Response",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 1,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "46f64f1e-ed34-5b08-ba6e-2cc8ec997487"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Heavy_Response_Chance",
+      "Description": "Heavy lance has a 50/50 chance to drop on site B against a lighter lance",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_b"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "PlayerTonnage",
+          "Description": "",
+          "Operation": "LessThanOrEqualTo",
+          "TonnageValue": 299.9
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "TriggerResultAtRandom",
+          "Description": "",
+          "Results": [
+            {
+              "Name": "Delay Site B Heavy Response",
+              "Type": "Delay",
+              "Description": "",
+              "Rounds": 1,
+              "Results": [
+                {
+                  "Name": "",
+                  "Type": "SetStatus",
+                  "Description": "",
+                  "Status": "Active",
+                  "EncounterGuid": "46f64f1e-ed34-5b08-ba6e-2cc8ec997487"
+                }
+              ]
+            },
+            {
+              "Name": "",
+              "Type": "SetTag",
+              "Description": "",
+              "Scope": "Encounter",
+              "Operation": "Add",
+              "Tag": "gw_site_b_heavy_held_back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Burned_Rally",
+      "Description": "Rally point B may already be held",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "5157a1bd-74c2-5a2f-af21-489764c81bff",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "6e46cf44-55b1-573e-8624-84baf4f55c62",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "TriggerResultAtRandom",
+          "Description": "",
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "a91beaa1-ec25-508a-9950-39abd0f637aa"
+            },
+            {
+              "Name": "",
+              "Type": "SetTag",
+              "Description": "",
+              "Scope": "Encounter",
+              "Operation": "Add",
+              "Tag": "gw_site_b_rally_clear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Rally_Reached",
+      "Description": "Site B done once the rally point is reached",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "52317312-34fc-526f-a9c3-54e0ddb4075c",
+          "Status": "Success"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_b_done"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "b55ff4aa-f35f-51f5-97b7-0cfc94a15a70"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Next_Either",
+      "Description": "From site B - A and C both left, pick one at random",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "52317312-34fc-526f-a9c3-54e0ddb4075c",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_next_from_b"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_a_done"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_c_done"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_next_from_b"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "d173e17a-960f-5382-8605-d0dc263a0b29",
+            "243a1243-9e3b-5613-b19f-fef7ea5e9354"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Next_C",
+      "Description": "From site B - only C left",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "52317312-34fc-526f-a9c3-54e0ddb4075c",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_next_from_b"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_site_a_done"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_c_done"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_next_from_b"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "243a1243-9e3b-5613-b19f-fef7ea5e9354"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Next_A",
+      "Description": "From site B - only A left",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "52317312-34fc-526f-a9c3-54e0ddb4075c",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_next_from_b"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_a_done"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_site_c_done"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_next_from_b"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "d173e17a-960f-5382-8605-d0dc263a0b29"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Decoy_Mark_C",
+      "Description": "Remember that site C is the decoy",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "d0704d6c-ca62-5337-9939-8f239a0b08d3",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_decoy_c"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Tag_Targets",
+      "Description": "Tag the buildings at site C as targets",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "243a1243-9e3b-5613-b19f-fef7ea5e9354",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_c"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetUnitsInRegionToBeTaggedObjectiveTargets",
+          "Description": "",
+          "RegionGuid": "4f3e811f-1a81-59f8-bb03-1be33b9a0f10",
+          "Team": "Target",
+          "UnitType": "Building",
+          "NumberOfUnits": 4,
+          "IsObjectiveTarget": true,
+          "Tags": [
+            "gw_target_c"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Alarm",
+      "Description": "Arm the site C alarm generator when the site goes live",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "243a1243-9e3b-5613-b19f-fef7ea5e9354",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "8801c5a2-ccc6-55d2-bf2e-db7c8b1e03ba",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "38decd4d-1983-52df-8ed2-838852038b3b"
+        },
+        {
+          "Name": "",
+          "Type": "SetIsObjectiveTargetByTag",
+          "Description": "",
+          "IsObjectiveTarget": true,
+          "Tags": [
+            "gw_site_c_alarm"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Alarm_Down",
+      "Description": "Remember the site C alarm was knocked out",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "8b355482-5551-5f30-9e3e-39ee865170e9",
+          "Status": "Success"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_alarm_c_down"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Decoy",
+      "Description": "Site C is the decoy - spring the trap and count the site as hit",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "243a1243-9e3b-5613-b19f-fef7ea5e9354",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_decoy_c"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "d7273482-c2a4-5f4f-a2e9-2f063fcc499c"
+        },
+        {
+          "Name": "Complete Decoy Site C",
+          "Type": "Delay",
+          "Description": "",
+          "Time": 1.0,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "CompleteObjective",
+              "Description": "",
+              "ObjectiveGuid": "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
+              "CompletionType": "Succeed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Response",
+      "Description": "Site C hit - response lance lands now",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_c"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_alarm_c_down"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "4f3e811f-1a81-59f8-bb03-1be33b9a0f10"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "7742d6e2-62d2-5da8-9b74-96f6b27df82b",
+          "IsInterrupt": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "61582b73-7990-52ca-9fdd-090115dc9c58"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "e46a5111-b90f-5afa-9729-58aec5ee9f00"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Response_Delayed",
+      "Description": "Site C hit with its alarm down - response lance lands two rounds late",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_c"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_alarm_c_down"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "4f3e811f-1a81-59f8-bb03-1be33b9a0f10"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "9d10f9e1-c31f-50e7-8cfb-ee7475acf5b5",
+          "IsInterrupt": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "61582b73-7990-52ca-9fdd-090115dc9c58"
+          ]
+        },
+        {
+          "Name": "Delay Site C Response",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 2,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "e46a5111-b90f-5afa-9729-58aec5ee9f00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Decoy_Rally",
+      "Description": "Decoy site C - open the rally point",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_decoy_c"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "4f3e811f-1a81-59f8-bb03-1be33b9a0f10"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "61582b73-7990-52ca-9fdd-090115dc9c58"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Heavy_Response_Big_Lance",
+      "Description": "Heavy lance always drops on site C against a 300t+ lance",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_c"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "PlayerTonnage",
+          "Description": "",
+          "Operation": "GreaterThanOrEqualTo",
+          "TonnageValue": 300.0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Delay Site C Heavy Response",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 1,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "1c107f83-ccc0-520e-8282-3cc841314caf"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Heavy_Response_Chance",
+      "Description": "Heavy lance has a 50/50 chance to drop on site C against a lighter lance",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_c"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "ed7a7457-811b-544d-843a-29be40572d80",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "PlayerTonnage",
+          "Description": "",
+          "Operation": "LessThanOrEqualTo",
+          "TonnageValue": 299.9
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "TriggerResultAtRandom",
+          "Description": "",
+          "Results": [
+            {
+              "Name": "Delay Site C Heavy Response",
+              "Type": "Delay",
+              "Description": "",
+              "Rounds": 1,
+              "Results": [
+                {
+                  "Name": "",
+                  "Type": "SetStatus",
+                  "Description": "",
+                  "Status": "Active",
+                  "EncounterGuid": "1c107f83-ccc0-520e-8282-3cc841314caf"
+                }
+              ]
+            },
+            {
+              "Name": "",
+              "Type": "SetTag",
+              "Description": "",
+              "Scope": "Encounter",
+              "Operation": "Add",
+              "Tag": "gw_site_c_heavy_held_back"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Burned_Rally",
+      "Description": "Rally point C may already be held",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "61582b73-7990-52ca-9fdd-090115dc9c58",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "6e46cf44-55b1-573e-8624-84baf4f55c62",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "TriggerResultAtRandom",
+          "Description": "",
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "f48aad73-4d31-559a-8c6d-f2cce0e11366"
+            },
+            {
+              "Name": "",
+              "Type": "SetTag",
+              "Description": "",
+              "Scope": "Encounter",
+              "Operation": "Add",
+              "Tag": "gw_site_c_rally_clear"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Rally_Reached",
+      "Description": "Site C done once the rally point is reached",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "c378ccc0-55ac-58f5-9917-8d198eef7c78",
+          "Status": "Success"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_site_c_done"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Finished",
+          "EncounterGuid": "de09e932-e6b5-53b2-bba4-dfba141590e9"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Next_Either",
+      "Description": "From site C - A and B both left, pick one at random",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "c378ccc0-55ac-58f5-9917-8d198eef7c78",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_next_from_c"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_a_done"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_b_done"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_next_from_c"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "d173e17a-960f-5382-8605-d0dc263a0b29",
+            "00745eb7-5f92-55f4-a5af-99c1168a14f7"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Next_B",
+      "Description": "From site C - only B left",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "c378ccc0-55ac-58f5-9917-8d198eef7c78",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_next_from_c"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_site_a_done"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_b_done"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_next_from_c"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "00745eb7-5f92-55f4-a5af-99c1168a14f7"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Next_A",
+      "Description": "From site C - only A left",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "c378ccc0-55ac-58f5-9917-8d198eef7c78",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_next_from_c"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_site_a_done"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "IsSet",
+          "Tag": "gw_site_b_done"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_next_from_c"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "d173e17a-960f-5382-8605-d0dc263a0b29"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Activate_Extraction",
+      "Description": "Every enabled site's rally point reached - head home. Sites the contract turned off count as done",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatuses",
+          "Description": "",
+          "NotInContractObjectivesAreSuccesses": true,
+          "Statuses": [
+            {
+              "Guid": "e1a8c5ed-2d67-5423-a676-563c04bb4566",
+              "Status": "Success"
+            },
+            {
+              "Guid": "52317312-34fc-526f-a9c3-54e0ddb4075c",
+              "Status": "Success"
+            },
+            {
+              "Guid": "c378ccc0-55ac-58f5-9917-8d198eef7c78",
+              "Status": "Success"
+            }
+          ]
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "4048566f-3e16-5fa0-a18f-40239822c4cd"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Raid_Timer_Beaten",
+      "Description": "All targets hit before the timer ran out",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "4048566f-3e16-5fa0-a18f-40239822c4cd",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "8bf231eb-4296-5d00-b444-4a529e5b781a",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "8bf231eb-4296-5d00-b444-4a529e5b781a",
+          "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Raid_Timer_Lockdown",
+      "Description": "Timer ran out - a lockdown lance drops near the base",
+      "TriggerOn": "OnObjectiveUpdated",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "8bf231eb-4296-5d00-b444-4a529e5b781a",
+          "Status": "Failed"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "ec857103-c34c-5914-a030-3be20813e644"
+        }
+      ]
+    }
+  ]
+}

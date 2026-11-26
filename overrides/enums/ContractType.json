@@ -50,6 +50,23 @@
       "Illustration": "uixTxrSpot_rescueContract",
       "Icon": "uixSvgIcon_contract_Recovery",
       "IsPublished": true
+    },
+    {
+      "ID": 10004,
+      "Name": "GuerillaWarfare",
+      "FriendlyName": "Guerilla Warfare",
+      "Version": 0,
+      "IsSinglePlayerProcedural": true,
+      "IsStory": false,
+      "IsRestoration": false,
+      "CustomMusic": null,
+      "IsMultiplayer": false,
+      "UsesFury": false,
+      "UsesSecondScaledStructureValues": false,
+      "ContractRewardMultiplier": 1,
+      "Illustration": "uixTxrSpot_destroyBaseContract",
+      "Icon": "uixSvgIcon_contract_DestroyBase",
+      "IsPublished": true
     }
   ]
 }
