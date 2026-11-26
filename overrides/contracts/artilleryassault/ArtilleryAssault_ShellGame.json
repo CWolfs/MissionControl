@@ -84,10 +84,10 @@
     },
     {
       "contractObjective": {
-        "EncounterObjectGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc"
+        "EncounterObjectGuid": "0c8704c0-8ec2-5d67-987f-8e721a00b0ec"
       },
-      "title": "Bonus",
-      "description": "Optional objectives.",
+      "title": "Stop the Raiders",
+      "description": "Bonus objective.",
       "isPrimary": false,
       "forPlayer": "Player1",
       "objectiveGuids": [
@@ -151,7 +151,7 @@
       },
       "title": "Stop the raiders",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -163,7 +163,7 @@
       },
       "title": "Stop the raiders",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -226,7 +226,10 @@
       "encounterChunk": {
         "EncounterObjectGuid": "b7003ce5-1018-5cb7-bf9e-0687450355e7"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
       "name": "Chunk_Optional_Danger_Close",

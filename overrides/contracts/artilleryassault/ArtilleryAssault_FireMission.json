@@ -82,14 +82,25 @@
     },
     {
       "contractObjective": {
-        "EncounterObjectGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc"
+        "EncounterObjectGuid": "8b13d393-c567-5bb7-a07b-21c4d44d77df"
       },
-      "title": "Bonus",
-      "description": "Optional objectives.",
+      "title": "Kill the Spotters",
+      "description": "Bonus objective.",
       "isPrimary": false,
       "forPlayer": "Player1",
       "objectiveGuids": [
-        "8ab09743-1237-5dfb-aa72-856615f8e2b9",
+        "8ab09743-1237-5dfb-aa72-856615f8e2b9"
+      ]
+    },
+    {
+      "contractObjective": {
+        "EncounterObjectGuid": "0c8704c0-8ec2-5d67-987f-8e721a00b0ec"
+      },
+      "title": "Stop the Raiders",
+      "description": "Bonus objective.",
+      "isPrimary": false,
+      "forPlayer": "Player1",
+      "objectiveGuids": [
         "f908ba31-2962-5458-b7f5-c19798caa7c6",
         "8b43e3cf-1a8e-5d2a-a865-0d4da385c854"
       ]
@@ -126,7 +137,7 @@
       },
       "title": "Kill the spotters",
       "description": "Killing the spotters silences every battery for a few rounds",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -138,7 +149,7 @@
       },
       "title": "Stop the raiders",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -150,7 +161,7 @@
       },
       "title": "Stop the raiders",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -269,7 +280,10 @@
       "encounterChunk": {
         "EncounterObjectGuid": "f170a94f-d890-5957-9369-c6f4a05d7dee"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     }
   ],
   "cameraFocusHelperList": [

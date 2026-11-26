@@ -83,10 +83,10 @@
     },
     {
       "contractObjective": {
-        "EncounterObjectGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc"
+        "EncounterObjectGuid": "bcedbf06-1eb3-5d9a-9e25-91ca952615b2"
       },
-      "title": "Bonus",
-      "description": "Optional objectives.",
+      "title": "Cut the Power",
+      "description": "Bonus objective.",
       "isPrimary": false,
       "forPlayer": "Player1",
       "objectiveGuids": [
@@ -137,7 +137,7 @@
       },
       "title": "Knock out the battery's generator",
       "description": "The generator powers the turrets around the first battery",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -201,7 +201,10 @@
       "encounterChunk": {
         "EncounterObjectGuid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
       "name": "Chunk_Optional_Captured_Guns",
@@ -222,7 +225,10 @@
       "encounterChunk": {
         "EncounterObjectGuid": "a985fe12-6233-5c83-ab9b-c1559e8c9214"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
       "name": "Chunk_Optional_Raiders_West",

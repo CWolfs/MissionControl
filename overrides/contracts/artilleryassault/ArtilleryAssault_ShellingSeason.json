@@ -170,7 +170,10 @@
       "encounterChunk": {
         "EncounterObjectGuid": "b7003ce5-1018-5cb7-bf9e-0687450355e7"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
       "name": "Chunk_Optional_Danger_Close",

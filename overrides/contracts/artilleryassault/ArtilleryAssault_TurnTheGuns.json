@@ -61,7 +61,7 @@
         "EncounterObjectGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe"
       },
       "title": "Silence the Guns",
-      "description": "Destroy or capture both enemy batteries.",
+      "description": "Destroy both enemy batteries. The first can be captured instead.",
       "isPrimary": true,
       "forPlayer": "Player1",
       "objectiveGuids": [
@@ -83,15 +83,37 @@
     },
     {
       "contractObjective": {
-        "EncounterObjectGuid": "7965c785-1eb8-53f7-8a61-730fdb2a33dc"
+        "EncounterObjectGuid": "8b13d393-c567-5bb7-a07b-21c4d44d77df"
       },
-      "title": "Bonus",
-      "description": "Optional objectives.",
+      "title": "Kill the Spotters",
+      "description": "Bonus objective.",
       "isPrimary": false,
       "forPlayer": "Player1",
       "objectiveGuids": [
-        "8ab09743-1237-5dfb-aa72-856615f8e2b9",
-        "cb08fcb9-fc75-5d0f-a64e-651bc0592cf6",
+        "8ab09743-1237-5dfb-aa72-856615f8e2b9"
+      ]
+    },
+    {
+      "contractObjective": {
+        "EncounterObjectGuid": "e759b096-ea68-59e3-b441-146cbced3f21"
+      },
+      "title": "Take the Guns",
+      "description": "Bonus objective.",
+      "isPrimary": false,
+      "forPlayer": "Player1",
+      "objectiveGuids": [
+        "cb08fcb9-fc75-5d0f-a64e-651bc0592cf6"
+      ]
+    },
+    {
+      "contractObjective": {
+        "EncounterObjectGuid": "67757944-3ddc-5993-85c5-14e24aa05ff3"
+      },
+      "title": "Stop the Reinforcements",
+      "description": "Bonus objective.",
+      "isPrimary": false,
+      "forPlayer": "Player1",
+      "objectiveGuids": [
         "a56809e8-61b0-5a56-9388-8920f37409ac"
       ]
     }
@@ -139,7 +161,7 @@
       },
       "title": "Kill the spotters",
       "description": "Killing the spotters silences every battery for a few rounds",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -149,9 +171,9 @@
       "objective": {
         "EncounterObjectGuid": "cb08fcb9-fc75-5d0f-a64e-651bc0592cf6"
       },
-      "title": "Clear the guards and take the guns",
-      "description": "Kill the first battery's guards while its guns still stand and the crews surrender",
-      "isPrimary": false,
+      "title": "Kill the battery guards",
+      "description": "Kill the first battery's guards. If its guns are still standing, the crews surrender",
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -163,7 +185,7 @@
       },
       "title": "Destroy the reinforcements",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -227,14 +249,20 @@
       "encounterChunk": {
         "EncounterObjectGuid": "da5b61c9-6db2-57ea-9d46-ef74d574a4b5"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
       "name": "Chunk_Optional_Captured_Guns",
       "encounterChunk": {
         "EncounterObjectGuid": "8e9c7e9c-f191-541b-b969-0ef5824c0530"
       },
-      "enableChunkFromContract": true
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     },
     {
       "name": "Chunk_Optional_Enemy_Reinforcements",

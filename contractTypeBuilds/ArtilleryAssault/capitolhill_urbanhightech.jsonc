@@ -13,6 +13,19 @@
       "Path": "$",
       "Action": "ObjectMerge",
       "Value": {
+        "Plots": [
+          {
+            "Name": "Plot1",
+            "Variant": "Default",
+            "IsActive": true
+          }
+        ]
+      }
+    },
+    {
+      "Path": "$",
+      "Action": "ObjectMerge",
+      "Value": {
         "PropGroups": [
           {
             "Name": "Dug_In_Generator",
@@ -21,9 +34,9 @@
             "Position": {
               "Type": "World",
               "Value": {
-                "x": 850.0,
+                "x": -900.0,
                 "y": 0.0,
-                "z": -850.0
+                "z": -360.0
               }
             },
             "Rotation": {
@@ -68,6 +81,248 @@
                 ]
               }
             ]
+          },
+          {
+            "Name": "City_Settlement",
+            "Type": "PropGroup",
+            "Description": "Settlement inside the city region. SetUnitsInRegionToBeTaggedObjectiveTargets only finds buildings under GAME, PlotParent or the encounter layer, so these guarantee enough defend targets",
+            "Position": {
+              "Type": "World",
+              "Value": {
+                "x": 175.0,
+                "y": 0.0,
+                "z": -460.0
+              }
+            },
+            "Rotation": {
+              "Type": "World",
+              "Value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "SnapToFloorHint": true,
+            "Tags": [],
+            "IsLockedHint": false,
+            "Props": [
+              {
+                "Name": "City_Building_1",
+                "Type": "Building",
+                "Key": "SmallCivilianBuildingVariantB1",
+                "Description": "",
+                "Guid": "d5fc7251-1fd5-56c4-bbb4-992e255fb72b",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": -100.0,
+                    "y": 0.0,
+                    "z": 85.0
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "City_Building_2",
+                "Type": "Building",
+                "Key": "SmallCivilianBuildingVariantB1",
+                "Description": "",
+                "Guid": "b0dbe0ca-73de-55b7-a13f-69fcde38133d",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": -15.0,
+                    "y": 0.0,
+                    "z": 85.0
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "City_Building_3",
+                "Type": "Building",
+                "Key": "SmallCivilianBuildingVariantB1",
+                "Description": "",
+                "Guid": "e188e591-643a-50a8-8992-bc8cb64820f6",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": -100.0,
+                    "y": 0.0,
+                    "z": -10.0
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 90.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "City_Building_4",
+                "Type": "Building",
+                "Key": "SmallCivilianBuildingVariantB1",
+                "Description": "",
+                "Guid": "3fa765c0-ac25-5787-bc9d-d331250581e5",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": -45.0,
+                    "y": 0.0,
+                    "z": -20.0
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "City_Building_5",
+                "Type": "Building",
+                "Key": "SmallCivilianBuildingVariantB1",
+                "Description": "",
+                "Guid": "95c8529d-4b6c-5cb4-8f20-610165a799c7",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": -115.0,
+                    "y": 0.0,
+                    "z": -60.0
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "City_Building_6",
+                "Type": "Building",
+                "Key": "SmallCivilianBuildingVariantB1",
+                "Description": "",
+                "Guid": "642d7a01-d524-5829-96eb-d2547d3a4e6c",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 80.0,
+                    "y": 0.0,
+                    "z": 5.0
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 90.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "City_Building_7",
+                "Type": "Building",
+                "Key": "SmallCivilianBuildingVariantB1",
+                "Description": "",
+                "Guid": "5c4d9d17-c1ec-5d71-8ff5-8c09b5720714",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 115.0,
+                    "y": 0.0,
+                    "z": -50.0
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "City_Building_8",
+                "Type": "Building",
+                "Key": "SmallCivilianBuildingVariantB1",
+                "Description": "",
+                "Guid": "8e00bb66-48e1-5c04-b574-cc1ea6d2deb8",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 110.0,
+                    "y": 0.0,
+                    "z": 30.0
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              }
+            ]
           }
         ]
       }
@@ -81,7 +336,7 @@
           "Value": {
             "x": -137.0,
             "y": 0.0,
-            "z": 0.0
+            "z": -665.0
           }
         },
         "Rotation": {
@@ -146,11 +401,12 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -270.0,
+            "x": 175.0,
             "y": 0.0,
-            "z": 280.0
+            "z": -460.0
           }
-        }
+        },
+        "Radius": 170.0
       }
     },
     {
@@ -160,9 +416,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 921.0,
+            "x": -955.0,
             "y": 0.0,
-            "z": -921.0
+            "z": -400.0
           }
         }
       }
@@ -174,16 +430,16 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 921.0,
+            "x": -955.0,
             "y": 0.0,
-            "z": -921.0
+            "z": -400.0
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 315.2,
+            "y": 93.0,
             "z": 0.0
           }
         },
@@ -241,9 +497,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 921.0,
+            "x": -401.0,
             "y": 0.0,
-            "z": 900.0
+            "z": 700.0
           }
         }
       }
@@ -255,16 +511,16 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 921.0,
+            "x": -401.0,
             "y": 0.0,
-            "z": 900.0
+            "z": 700.0
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 242.5,
+            "y": 153.6,
             "z": 0.0
           }
         },
@@ -322,9 +578,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -955.0,
+            "x": 921.0,
             "y": 0.0,
-            "z": -921.0
+            "z": 418.0
           }
         }
       }
@@ -336,16 +592,16 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -955.0,
+            "x": 921.0,
             "y": 0.0,
-            "z": -921.0
+            "z": 418.0
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 29.7,
+            "y": 220.4,
             "z": 0.0
           }
         },
@@ -419,7 +675,7 @@
           "Value": {
             "x": 921.0,
             "y": 0.0,
-            "z": 0.0
+            "z": -921.0
           }
         }
       }
@@ -440,7 +696,7 @@
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 132.1,
+            "y": 140.3,
             "z": 0.0
           }
         },
@@ -500,14 +756,14 @@
           "Value": {
             "x": 921.0,
             "y": 0.0,
-            "z": 0.0
+            "z": -921.0
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 283.2,
+            "y": 301.7,
             "z": 0.0
           }
         },
@@ -567,14 +823,14 @@
           "Value": {
             "x": 921.0,
             "y": 0.0,
-            "z": 0.0
+            "z": -921.0
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 283.2,
+            "y": 301.7,
             "z": 0.0
           }
         },
@@ -641,7 +897,7 @@
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 132.1,
+            "y": 140.3,
             "z": 0.0
           }
         },
@@ -699,9 +955,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -137.0,
+            "x": 401.0,
             "y": 0.0,
-            "z": 418.0
+            "z": 0.0
           }
         }
       }
@@ -713,16 +969,16 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -137.0,
+            "x": 401.0,
             "y": 0.0,
-            "z": 418.0
+            "z": 0.0
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 223.9,
+            "y": 206.2,
             "z": 0.0
           }
         },
@@ -808,9 +1064,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 921.0,
+            "x": -955.0,
             "y": 0.0,
-            "z": -921.0
+            "z": -400.0
           }
         }
       }
@@ -822,9 +1078,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 921.0,
+            "x": -401.0,
             "y": 0.0,
-            "z": 900.0
+            "z": 700.0
           }
         }
       }
@@ -836,9 +1092,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -955.0,
+            "x": 921.0,
             "y": 0.0,
-            "z": -921.0
+            "z": 418.0
           }
         }
       }
@@ -866,7 +1122,7 @@
           "Value": {
             "x": 921.0,
             "y": 0.0,
-            "z": 0.0
+            "z": -921.0
           }
         }
       }
@@ -892,16 +1148,16 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 778.08,
+            "x": -819.4,
             "y": 0.0,
-            "z": -776.88
+            "z": -407.2
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 315.2,
+            "y": 93.0,
             "z": 0.0
           }
         },
@@ -959,9 +1215,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 137.0,
+            "x": -401.0,
             "y": 0.0,
-            "z": -392.0
+            "z": 145.0
           }
         }
       }
@@ -987,16 +1243,16 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 137.0,
+            "x": -401.0,
             "y": 0.0,
-            "z": -392.0
+            "z": 145.0
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 328.8,
+            "y": 136.4,
             "z": 0.0
           }
         },
@@ -1068,16 +1324,16 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 921.0,
+            "x": -955.0,
             "y": 0.0,
-            "z": -921.0
+            "z": -400.0
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 315.2,
+            "y": 93.0,
             "z": 0.0
           }
         },
@@ -1144,7 +1400,7 @@
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 78.9,
+            "y": 118.2,
             "z": 0.0
           }
         },
@@ -1218,14 +1474,14 @@
           "Value": {
             "x": 921.0,
             "y": 0.0,
-            "z": 418.0
+            "z": -400.0
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
             "x": 0.0,
-            "y": 263.4,
+            "y": 265.4,
             "z": 0.0
           }
         },
@@ -1297,9 +1553,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -270.0,
+            "x": 175.0,
             "y": 0.0,
-            "z": 280.0
+            "z": -460.0
           }
         },
         "Rotation": {
@@ -1312,24 +1568,24 @@
         },
         "SpawnPointPositions": {
           "217988fb-8b8a-5c86-b0ee-39232bc28a79": {
-            "x": 90.0,
+            "x": -70.0,
             "y": 0.0,
-            "z": 40.0
+            "z": 35.0
           },
           "4277e66b-c3a8-5069-ab80-b55e74377e62": {
-            "x": -90.0,
+            "x": -80.0,
             "y": 0.0,
-            "z": 40.0
+            "z": -45.0
           },
           "bfc2611a-c079-59ac-97c3-773f8a47c3f6": {
-            "x": 40.0,
+            "x": 100.0,
             "y": 0.0,
-            "z": -90.0
+            "z": -30.0
           },
           "a5d543f6-ea4f-5024-86fb-512bd8f3436e": {
-            "x": -40.0,
+            "x": 40.0,
             "y": 0.0,
-            "z": 90.0
+            "z": 100.0
           }
         },
         "SpawnPointRotations": {
@@ -1364,7 +1620,7 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 410.0,
+            "x": -401.0,
             "y": 0.0,
             "z": -392.0
           }
@@ -1378,9 +1634,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 401.0,
+            "x": -137.0,
             "y": 0.0,
-            "z": 700.0
+            "z": 145.0
           }
         }
       }
