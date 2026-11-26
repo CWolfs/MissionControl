@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapGeneral_frostySlopes_iTnd.671e87a6-6b6d-56d3-9bff-419216106c33",
+  "MapID": "mapGeneral_frostySlopes_iTnd",
+  "Name": "encMC_HoldTheLine",
+  "FriendlyName": "Hold the Line",
+  "Description": "Player must stop an OpFor column reaching its staging ground.",
+  "BattleValue": "0",
+  "ContractTypeID": "10003",
+  "EncounterLayerGUID": "671e87a6-6b6d-56d3-9bff-419216106c33",
+  "TagSetID": "mapGeneral_frostySlopes_iTnd.671e87a6-6b6d-56d3-9bff-419216106c33",
+  "IncludeInBuild": "1"
+}

@@ -50,6 +50,23 @@
       "Illustration": "uixTxrSpot_rescueContract",
       "Icon": "uixSvgIcon_contract_Recovery",
       "IsPublished": true
+    },
+    {
+      "ID": 10003,
+      "Name": "HoldTheLine",
+      "FriendlyName": "Hold the Line",
+      "Version": 0,
+      "IsSinglePlayerProcedural": true,
+      "IsStory": false,
+      "IsRestoration": false,
+      "CustomMusic": null,
+      "IsMultiplayer": false,
+      "UsesFury": false,
+      "UsesSecondScaledStructureValues": false,
+      "ContractRewardMultiplier": 1,
+      "Illustration": "uixTxrSpot_defendBaseContract",
+      "Icon": "uixSvgIcon_contract_DefendBase",
+      "IsPublished": true
     }
   ]
 }
