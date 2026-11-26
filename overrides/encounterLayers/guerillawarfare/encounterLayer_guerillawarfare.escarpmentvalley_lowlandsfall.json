@@ -1,12 +1,12 @@
 {
-  "EncounterLayerID": "mapGeneral_escarpmentValley_vLow.5501d361-2e3b-5605-ae3e-f49de7eedd03",
+  "EncounterLayerID": "mapGeneral_escarpmentValley_vLow.1049e281-78e3-596e-b577-7b5c24bccd5c",
   "MapID": "mapGeneral_escarpmentValley_vLow",
   "Name": "encMC_GuerillaWarfare",
   "FriendlyName": "Guerilla Warfare",
   "Description": "Player must raid three target sites in turn, falling back after each, then return to base.",
   "BattleValue": "0",
   "ContractTypeID": "10004",
-  "EncounterLayerGUID": "5501d361-2e3b-5605-ae3e-f49de7eedd03",
-  "TagSetID": "mapGeneral_escarpmentValley_vLow.5501d361-2e3b-5605-ae3e-f49de7eedd03",
+  "EncounterLayerGUID": "1049e281-78e3-596e-b577-7b5c24bccd5c",
+  "TagSetID": "mapGeneral_escarpmentValley_vLow.1049e281-78e3-596e-b577-7b5c24bccd5c",
   "IncludeInBuild": "1"
 }

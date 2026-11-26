@@ -1,5 +1,5 @@
 {
-  "EncounterLayerId": "mapGeneral_escarpmentValley_vLow.5501d361-2e3b-5605-ae3e-f49de7eedd03",
+  "EncounterLayerId": "mapGeneral_escarpmentValley_vLow.1049e281-78e3-596e-b577-7b5c24bccd5c",
   "Metadata": {
     "DesignerVersion": "1.0",
     "MinCompatibleMCVersion": "1.6.0",
@@ -121,7 +121,7 @@
                 "Type": "Building",
                 "Key": "MachinePowerGeneratorVariantA1",
                 "Description": "",
-                "Guid": "caa02174-ff40-5f22-95e5-31253f0732dc",
+                "Guid": "6535ee64-229d-5495-8d31-b67ff5842813",
                 "CustomName": "Alarm Generator",
                 "Position": {
                   "Type": "Local",
@@ -176,7 +176,7 @@
                 "Type": "Building",
                 "Key": "MachinePowerGeneratorVariantA1",
                 "Description": "",
-                "Guid": "8ed7c2c3-1b3c-503b-963b-09da75808685",
+                "Guid": "98076921-a713-5c56-ac21-073fbd2eae11",
                 "CustomName": "Alarm Generator",
                 "Position": {
                   "Type": "Local",
@@ -231,7 +231,7 @@
                 "Type": "Building",
                 "Key": "MachinePowerGeneratorVariantA1",
                 "Description": "",
-                "Guid": "fa453ba9-47ef-5f24-966c-e2c0ea1fff10",
+                "Guid": "583ec155-b88d-56e1-ad84-e43fb263fe41",
                 "CustomName": "Alarm Generator",
                 "Position": {
                   "Type": "Local",
