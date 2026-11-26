@@ -17,6 +17,8 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
   desertDam they were read out of the vanilla encounter layers in the map scenes (`BattleTech_Data/levelN` hold each
   encounter's PlotOverride as plain (plot, variant) string pairs). MC turns every plot off unless listed, and a wrong
   plot name throws, so these names matter.
+- Placement overlays for every map (all nodes drawn on the Designer previews) are in the workspace repo at
+  `docs/contract-types/guerilla-warfare/map-overlays/`.
 - `overrides/encounterLayers/guerillawarfare/` - one layer per map
 - `overrides/contracts/guerillawarfare/` - six contracts
 - `src/Core/EncounterRules/GuerillaWarfare/GuerillaWarfareEncounterRules.cs` - random spawns move each response lance 250-400m around its site; additional lances as Blackout
