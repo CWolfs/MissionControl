@@ -121,7 +121,152 @@ namespace BTAssetReader.Tests {
       assert(seamLod2 != null && seamTris2 <= 32 && seamTris2 >= 12,
         $"Phase 2 seam fallback should reach aggressive target ratio (got {seamTris2} tris from 128)");
 
-      Console.WriteLine($"MeshDecimator verified: 512 -> LOD1={t1}, LOD2={t2}; multi-submesh 288 -> {multiTris}; strip 96 -> {stripTris}; seam 128 -> {seamTris}/{seamTris2}.");
+      // Scale-invariance: a 0.04m centimetre-scale model should decimate identically to a 10m model without vertex overshoot
+      RawMeshData tinySrc = BuildSubdividedGrid(16, 16);
+      for (int i = 0; i < tinySrc.Vertices.Length; i++) {
+        Float3 v = tinySrc.Vertices[i];
+        tinySrc.Vertices[i] = new Float3(v.X * 0.004f, v.Y * 0.004f, v.Z * 0.004f);
+      }
+      MeshNormaliser.RecalculateBounds(tinySrc);
+      RawMeshData[] tinyLods = MeshDecimator.DecimateMulti(tinySrc, new[] { 0.40f, 0.15f }, new[] { "Tiny_LOD1", "Tiny_LOD2" });
+      int tinyT1 = tinyLods[0].SubMeshIndices[0].Length / 3;
+      int tinyT2 = tinyLods[1].SubMeshIndices[0].Length / 3;
+      assert(Math.Abs(tinyT1 - t1) <= 6 && Math.Abs(tinyT2 - t2) <= 6,
+        $"Tiny 0.04m model should decimate scale-invariantly like 10m model (got {tinyT1}/{tinyT2}, expected ~{t1}/{t2})");
+
+      // Hollow frame (like a windscreen bezel): open-border hole must NEVER be bridged across even in aggressive LOD2
+      RawMeshData frame = BuildHollowFrame(12, 12, 3); // 12x12 grid with a 6x6 central cutout
+      RawMeshData frameLod2 = MeshDecimator.Decimate(frame, 0.15f, "Frame_LOD2");
+      bool holeBridged = AnyTriCoversPointXZ(frameLod2, 0f, 0f);
+      assert(frameLod2 != null && !holeBridged,
+        "Hollow frame cutout must not be bridged across by open-border collapses in LOD2");
+
+      // Welded 90-degree crease: top panel triangles must not inherit sideways/inverted bevel normals
+      RawMeshData creased = BuildCreasedPanel(10);
+      RawMeshData creasedLod = MeshDecimator.Decimate(creased, 0.30f, "Creased_LOD1");
+      int corruptedNormals = CountInvertedVertexNormals(creasedLod);
+      assert(creasedLod != null && corruptedNormals == 0,
+        $"Creased panel decimation should not produce inverted shading normals (got {corruptedNormals})");
+
+      Console.WriteLine($"MeshDecimator verified: 512 -> LOD1={t1}, LOD2={t2}; multi-submesh 288 -> {multiTris}; strip 96 -> {stripTris}; seam 128 -> {seamTris}/{seamTris2}; tiny={tinyT1}/{tinyT2}; frame hole intact; creased badNormals={corruptedNormals}.");
+    }
+
+    private static RawMeshData BuildHollowFrame(int divsX, int divsZ, int holeHalf) {
+      int cols = divsX + 1;
+      int rows = divsZ + 1;
+      var verts = new Float3[cols * rows];
+      var norms = new Float3[cols * rows];
+      var uvs = new Float2[cols * rows];
+      for (int z = 0; z < rows; z++) {
+        for (int x = 0; x < cols; x++) {
+          int idx = z * cols + x;
+          verts[idx] = new Float3(((float)x / divsX - 0.5f) * 0.04f, 0f, ((float)z / divsZ - 0.5f) * 0.04f);
+          norms[idx] = new Float3(0f, 1f, 0f);
+          uvs[idx] = new Float2((float)x / divsX, (float)z / divsZ);
+        }
+      }
+      int cx = divsX / 2, cz = divsZ / 2;
+      var tris = new List<int>();
+      for (int z = 0; z < divsZ; z++) {
+        for (int x = 0; x < divsX; x++) {
+          if (x >= cx - holeHalf && x < cx + holeHalf && z >= cz - holeHalf && z < cz + holeHalf) continue;
+          int i00 = z * cols + x, i10 = i00 + 1, i01 = i00 + cols, i11 = i01 + 1;
+          tris.Add(i00); tris.Add(i01); tris.Add(i10);
+          tris.Add(i10); tris.Add(i01); tris.Add(i11);
+        }
+      }
+      var mesh = new RawMeshData {
+        Name = "HollowFrame",
+        VertexCount = verts.Length,
+        Vertices = verts,
+        Normals = norms,
+        Uv0 = uvs,
+        SubMeshes = new[] { new RawSubMesh { Topology = 0, IndexCount = (uint)tris.Count } },
+        SubMeshIndices = new[] { tris.ToArray() },
+        OriginalIsReadable = true
+      };
+      MeshNormaliser.RecalculateBounds(mesh);
+      return mesh;
+    }
+
+    private static RawMeshData BuildCreasedPanel(int divs) {
+      int cols = divs + 1;
+      var verts = new List<Float3>();
+      var norms = new List<Float3>();
+      var uvs = new List<Float2>();
+      var tris = new List<int>();
+      // Flat top panel (z = 0..divs) + vertical drop skirt (z = divs+1) sharing welded edge vertices with tilted normals
+      for (int z = 0; z <= divs + 1; z++) {
+        for (int x = 0; x <= divs; x++) {
+          float fx = (float)x / divs;
+          float fz = z <= divs ? (float)z / divs : 1f;
+          float fy = z <= divs ? 0f : -0.15f;
+          verts.Add(new Float3(fx, fy, fz));
+          Float3 n = z < divs ? new Float3(0f, 1f, 0f) : (z == divs ? new Float3(0f, 0.25f, 0.97f) : new Float3(0f, -0.3f, 0.95f));
+          float nLen = (float)Math.Sqrt(n.X * n.X + n.Y * n.Y + n.Z * n.Z);
+          norms.Add(new Float3(n.X / nLen, n.Y / nLen, n.Z / nLen));
+          uvs.Add(new Float2(fx, (float)z / (divs + 1)));
+        }
+      }
+      for (int z = 0; z <= divs; z++) {
+        for (int x = 0; x < divs; x++) {
+          int i00 = z * cols + x, i10 = i00 + 1, i01 = i00 + cols, i11 = i01 + 1;
+          tris.Add(i00); tris.Add(i01); tris.Add(i10);
+          tris.Add(i10); tris.Add(i01); tris.Add(i11);
+        }
+      }
+      var mesh = new RawMeshData {
+        Name = "CreasedPanel",
+        VertexCount = verts.Count,
+        Vertices = verts.ToArray(),
+        Normals = norms.ToArray(),
+        Uv0 = uvs.ToArray(),
+        SubMeshes = new[] { new RawSubMesh { Topology = 0, IndexCount = (uint)tris.Count } },
+        SubMeshIndices = new[] { tris.ToArray() },
+        OriginalIsReadable = true
+      };
+      MeshNormaliser.RecalculateBounds(mesh);
+      return mesh;
+    }
+
+    private static bool AnyTriCoversPointXZ(RawMeshData mesh, float px, float pz) {
+      int[] idx = mesh.SubMeshIndices[0];
+      for (int i = 0; i + 2 < idx.Length; i += 3) {
+        Float3 a = mesh.Vertices[idx[i]], b = mesh.Vertices[idx[i + 1]], c = mesh.Vertices[idx[i + 2]];
+        double v0x = c.X - a.X, v0z = c.Z - a.Z;
+        double v1x = b.X - a.X, v1z = b.Z - a.Z;
+        double v2x = px - a.X, v2z = pz - a.Z;
+        double d00 = v0x * v0x + v0z * v0z, d01 = v0x * v1x + v0z * v1z, d02 = v0x * v2x + v0z * v2z;
+        double d11 = v1x * v1x + v1z * v1z, d12 = v1x * v2x + v1z * v2z;
+        double denom = d00 * d11 - d01 * d01;
+        if (Math.Abs(denom) < 1e-18) continue;
+        double u = (d11 * d02 - d01 * d12) / denom;
+        double v = (d00 * d12 - d01 * d02) / denom;
+        if (u >= 0.0 && v >= 0.0 && u + v <= 1.0) return true;
+      }
+      return false;
+    }
+
+    private static int CountInvertedVertexNormals(RawMeshData mesh) {
+      int[] idx = mesh.SubMeshIndices[0];
+      int bad = 0;
+      for (int i = 0; i + 2 < idx.Length; i += 3) {
+        int ia = idx[i], ib = idx[i + 1], ic = idx[i + 2];
+        Float3 a = mesh.Vertices[ia], b = mesh.Vertices[ib], c = mesh.Vertices[ic];
+        double e1x = b.X - a.X, e1y = b.Y - a.Y, e1z = b.Z - a.Z;
+        double e2x = c.X - a.X, e2y = c.Y - a.Y, e2z = c.Z - a.Z;
+        double nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+        double len = Math.Sqrt(nx * nx + ny * ny + nz * nz);
+        if (len <= 1e-12) continue;
+        nx /= len; ny /= len; nz /= len;
+        Float3 na = mesh.Normals[ia], nb = mesh.Normals[ib], nc = mesh.Normals[ic];
+        if (nx * na.X + ny * na.Y + nz * na.Z < 0.0 ||
+            nx * nb.X + ny * nb.Y + nz * nb.Z < 0.0 ||
+            nx * nc.X + ny * nc.Y + nz * nc.Z < 0.0) {
+          bad++;
+        }
+      }
+      return bad;
     }
 
     private static RawMeshData BuildDuplicatedUvSeamGrid(int divsX, int divsZ) {

@@ -229,8 +229,32 @@ namespace BTAssetReader.Core.Geometry {
       bool hasNormals = source.Normals != null && source.Normals.Length == vCount;
       bool hasUvs = source.Uv0 != null && source.Uv0.Length == vCount;
 
+      // Normalise vertex positions into a canonical unit-cube [-0.5, 0.5]^3 so QEM costs,
+      // border wall weights, seam quantisation, and optimal-position bounds are 100% scale-invariant
+      // (fixes tiny centimetre-scale models such as 0.04m exports as well as huge 200m buildings).
+      double minX = double.MaxValue, minY = double.MaxValue, minZ = double.MaxValue;
+      double maxX = double.MinValue, maxY = double.MinValue, maxZ = double.MinValue;
+      for (int i = 0; i < vCount; i++) {
+        Float3 sv = source.Vertices[i];
+        if (sv.X < minX) minX = sv.X; if (sv.X > maxX) maxX = sv.X;
+        if (sv.Y < minY) minY = sv.Y; if (sv.Y > maxY) maxY = sv.Y;
+        if (sv.Z < minZ) minZ = sv.Z; if (sv.Z > maxZ) maxZ = sv.Z;
+      }
+      double centerX = (minX + maxX) * 0.5;
+      double centerY = (minY + maxY) * 0.5;
+      double centerZ = (minZ + maxZ) * 0.5;
+      double normScale = Math.Max(maxX - minX, Math.Max(maxY - minY, maxZ - minZ));
+      if (normScale <= 1e-12) normScale = 1.0;
+      double invScale = 1.0 / normScale;
+
       var pos = new Float3[vCount];
-      Array.Copy(source.Vertices, pos, vCount);
+      for (int i = 0; i < vCount; i++) {
+        Float3 sv = source.Vertices[i];
+        pos[i] = new Float3(
+          (float)((sv.X - centerX) * invScale),
+          (float)((sv.Y - centerY) * invScale),
+          (float)((sv.Z - centerZ) * invScale));
+      }
       var norm = hasNormals ? (Float3[])source.Normals.Clone() : null;
       var uv = hasUvs ? (Float2[])source.Uv0.Clone() : null;
 
@@ -296,20 +320,21 @@ namespace BTAssetReader.Core.Geometry {
         CheckBorderEdge(tr.C, tr.A, tr.Normal, pos, edgeTriCounts, isBorder, borderEdges, quadrics);
       }
 
-      // Mark vertices whose 3D position is shared by another vertex with different UV or submesh as UV/material seams
+      // Mark vertices whose 3D position is shared by another vertex with different UV, submesh, or hard normal crease
       var posBuckets = new Dictionary<PosKey, int>(vCount);
       var isSeam = new bool[vCount];
       for (int i = 0; i < vCount; i++) {
         if (vertSubmesh[i] == -2) isSeam[i] = true;
         if (vertTris[i] == null) continue;
         var key = new PosKey(
-          (int)Math.Round(pos[i].X * 10000f),
-          (int)Math.Round(pos[i].Y * 10000f),
-          (int)Math.Round(pos[i].Z * 10000f));
+          (int)Math.Round(pos[i].X * 100000f),
+          (int)Math.Round(pos[i].Y * 100000f),
+          (int)Math.Round(pos[i].Z * 100000f));
         if (posBuckets.TryGetValue(key, out int prev)) {
           bool diffUv = hasUvs && (Math.Abs(uv[i].X - uv[prev].X) > 1e-4f || Math.Abs(uv[i].Y - uv[prev].Y) > 1e-4f);
           bool diffSub = vertSubmesh[i] != vertSubmesh[prev];
-          if (diffUv || diffSub) {
+          bool diffNorm = hasNormals && (norm[i].X * norm[prev].X + norm[i].Y * norm[prev].Y + norm[i].Z * norm[prev].Z) < 0.7f;
+          if (diffUv || diffSub || diffNorm) {
             isSeam[i] = true;
             isSeam[prev] = true;
           }
@@ -326,7 +351,7 @@ namespace BTAssetReader.Core.Geometry {
       bool allowSeamCollapse = false;
       foreach (var kv in edgeTriCounts) {
         EdgeKey ek = kv.Key;
-        if (TryBuildCandidate(ek.A, ek.B, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, allowSeamCollapse, out CollapseCandidate cand)) {
+        if (TryBuildCandidate(ek.A, ek.B, pos, norm, hasNormals, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, allowSeamCollapse, out CollapseCandidate cand)) {
           heap.Push(cand);
         }
       }
@@ -350,25 +375,31 @@ namespace BTAssetReader.Core.Geometry {
           if (u == v || vertDeleted[u] || vertDeleted[v]) continue;
           if (vertVer[u] != cand.VerU || vertVer[v] != cand.VerV) continue;
 
-          // Check normal flips on incident triangles before committing collapse (u -> v)
-          if (WouldFlipNormals(u, v, cand.TargetPos, pos, tris, vertTris)) continue;
-
-          // Commit collapse: move v to TargetPos, merge u into v
-          anyCollapsed = true;
-          float tInterp = cand.InterpT;
-          pos[v] = cand.TargetPos;
+          Float3 newNorm = default;
           if (hasNormals) {
             Float3 nu = norm[u], nv = norm[v];
-            norm[v] = MeshNormaliser.Normalize(new Float3(
+            float tInterp = cand.InterpT;
+            newNorm = MeshNormaliser.Normalize(new Float3(
               nu.X + (nv.X - nu.X) * tInterp,
               nu.Y + (nv.Y - nu.Y) * tInterp,
               nu.Z + (nv.Z - nu.Z) * tInterp));
           }
+
+          // Check geometric face flips and shading-normal corruption on incident triangles before committing collapse (u -> v)
+          if (WouldFlipNormals(u, v, cand.TargetPos, newNorm, hasNormals, pos, norm, tris, vertTris)) continue;
+
+          // Commit collapse: move v to TargetPos, merge u into v
+          anyCollapsed = true;
+          float tInterpCommit = cand.InterpT;
+          pos[v] = cand.TargetPos;
+          if (hasNormals) {
+            norm[v] = newNorm;
+          }
           if (hasUvs) {
             Float2 uu = uv[u], uvV = uv[v];
             uv[v] = new Float2(
-              uu.X + (uvV.X - uu.X) * tInterp,
-              uu.Y + (uvV.Y - uu.Y) * tInterp);
+              uu.X + (uvV.X - uu.X) * tInterpCommit,
+              uu.Y + (uvV.Y - uu.Y) * tInterpCommit);
           }
 
           bool uWasBorder = isBorder[u];
@@ -438,7 +469,7 @@ namespace BTAssetReader.Core.Geometry {
           for (int i = 0; i < neighborVerts.Count; i++) {
             int nb = neighborVerts[i];
             if (vertDeleted[nb]) continue;
-            if (TryBuildCandidate(v, nb, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, allowSeamCollapse, out CollapseCandidate next)) {
+            if (TryBuildCandidate(v, nb, pos, norm, hasNormals, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, allowSeamCollapse, out CollapseCandidate next)) {
               heap.Push(next);
             }
           }
@@ -452,7 +483,7 @@ namespace BTAssetReader.Core.Geometry {
         RunCollapseUntil(targetTris);
 
         // Phase 2 fallback: on UV-heavy / hard-edged models where pinned seams prevent reaching targetTris,
-        // relax seam-to-seam pinning (still preserving material submesh boundaries and using QEM-ordered endpoints).
+        // relax seam-to-seam pinning (still preserving material submesh boundaries and open-border openings).
         if (liveTris > targetTris && heap.Count == 0 && !allowSeamCollapse) {
           allowSeamCollapse = true;
           var seenEdges = new HashSet<EdgeKey>();
@@ -460,15 +491,15 @@ namespace BTAssetReader.Core.Geometry {
             ref readonly Tri tr = ref tris[t];
             if (tr.Deleted) continue;
             if (seenEdges.Add(new EdgeKey(tr.A, tr.B)) &&
-                TryBuildCandidate(tr.A, tr.B, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, true, out CollapseCandidate c1)) {
+                TryBuildCandidate(tr.A, tr.B, pos, norm, hasNormals, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, true, out CollapseCandidate c1)) {
               heap.Push(c1);
             }
             if (seenEdges.Add(new EdgeKey(tr.B, tr.C)) &&
-                TryBuildCandidate(tr.B, tr.C, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, true, out CollapseCandidate c2)) {
+                TryBuildCandidate(tr.B, tr.C, pos, norm, hasNormals, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, true, out CollapseCandidate c2)) {
               heap.Push(c2);
             }
             if (seenEdges.Add(new EdgeKey(tr.C, tr.A)) &&
-                TryBuildCandidate(tr.C, tr.A, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, true, out CollapseCandidate c3)) {
+                TryBuildCandidate(tr.C, tr.A, pos, norm, hasNormals, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, true, out CollapseCandidate c3)) {
               heap.Push(c3);
             }
           }
@@ -477,7 +508,7 @@ namespace BTAssetReader.Core.Geometry {
         }
 
         outputs[outSlot] = anyCollapsed
-          ? BuildCompactedMesh(source, tris, triCount, pos, norm, uv, hasNormals, hasUvs, NameFor(outSlot))
+          ? BuildCompactedMesh(source, tris, triCount, pos, norm, uv, hasNormals, hasUvs, centerX, centerY, centerZ, normScale, NameFor(outSlot))
           : CloneShallowMesh(source, outputNames != null && outSlot < outputNames.Length && !string.IsNullOrEmpty(outputNames[outSlot]) ? outputNames[outSlot] : source.Name);
       }
 
@@ -493,6 +524,10 @@ namespace BTAssetReader.Core.Geometry {
       Float2[] uv,
       bool hasNormals,
       bool hasUvs,
+      double centerX,
+      double centerY,
+      double centerZ,
+      double normScale,
       string name) {
       int vCount = pos.Length;
       int subCount = source.SubMeshIndices.Length;
@@ -511,7 +546,11 @@ namespace BTAssetReader.Core.Geometry {
         if (m >= 0) return m;
         m = outPos.Count;
         remap[oldIdx] = m;
-        outPos.Add(pos[oldIdx]);
+        Float3 np = pos[oldIdx];
+        outPos.Add(new Float3(
+          (float)(np.X * normScale + centerX),
+          (float)(np.Y * normScale + centerY),
+          (float)(np.Z * normScale + centerZ)));
         if (hasNormals) outNorm.Add(norm[oldIdx]);
         if (hasUvs) outUv.Add(uv[oldIdx]);
         return m;
@@ -559,6 +598,8 @@ namespace BTAssetReader.Core.Geometry {
       int a,
       int b,
       Float3[] pos,
+      Float3[] norm,
+      bool hasNormals,
       SymMatrix[] quadrics,
       int[] vertSubmesh,
       bool[] isBorder,
@@ -574,20 +615,25 @@ namespace BTAssetReader.Core.Geometry {
       if (vertSubmesh[a] == -2 || vertSubmesh[b] == -2) return false;
       if (vertSubmesh[a] != vertSubmesh[b]) return false;
 
-      // Phase 1 pins duplicated UV/material seam vertices against moving along seams (prevents cracking UV islands apart);
+      // Phase 1 pins duplicated UV/material/normal seam vertices against moving along seams (prevents cracking UV islands apart);
       // Phase 2 relaxes this only if strict simplification could not reach the target triangle count.
       if (!allowSeamCollapse && isSeam[a] && isSeam[b]) return false;
 
+      bool edgeIsBorder = (isBorder[a] && isBorder[b]) && borderEdges.Contains(new EdgeKey(a, b));
+
+      // Never collapse an interior edge bridging two separate open-border vertices (even in Phase 2):
+      // prevents hollow frames (such as windscreen bezels or window cutouts) from collapsing across openings.
+      if (isBorder[a] && isBorder[b] && !edgeIsBorder) return false;
+
       bool lockA = isBorder[a] || isSeam[a];
       bool lockB = isBorder[b] || isSeam[b];
-      bool edgeIsBorder = (lockA && lockB) && borderEdges.Contains(new EdgeKey(a, b));
 
-      // Prevent collapsing two distinct boundary vertices unless they share an actual open border edge (Phase 1),
-      // or heavily penalise cross-boundary bridges in Phase 2 so border edges always simplify first.
+      // In Phase 1, also avoid collapsing a border vertex into a non-border seam vertex across an interior bridge.
       if (!allowSeamCollapse && lockA && lockB && !edgeIsBorder) return false;
 
       SymMatrix q = SymMatrix.Sum(quadrics[a], quadrics[b]);
       Float3 pa = pos[a], pb = pos[b];
+      double edgeLenSq = DistSq(pa, pb);
       Float3 targetPos;
       float t;
       double cost;
@@ -602,8 +648,8 @@ namespace BTAssetReader.Core.Geometry {
         targetPos = pb;
         t = 1f;
         cost = q.Evaluate(pb.X, pb.Y, pb.Z);
-      } else if (allowSeamCollapse && lockA && lockB) {
-        // Endpoint-only collapse along seams/borders to keep seam geometry anchored on existing vertices
+      } else if (lockA && lockB) {
+        // Endpoint-only collapse along borders/seams so curved rims and seams stay anchored on existing vertices
         double ca = q.Evaluate(pa.X, pa.Y, pa.Z);
         double cb = q.Evaluate(pb.X, pb.Y, pb.Z);
         if (ca <= cb) {
@@ -611,7 +657,8 @@ namespace BTAssetReader.Core.Geometry {
         } else {
           targetPos = pb; t = 1f; cost = cb;
         }
-        cost = edgeIsBorder ? (cost * 4.0 + 1e-4) : (cost * 16.0 + 1e-3);
+        // Small scale-invariant bias (mesh is unit-cube normalised) so interior simplification always precedes border/seam reduction
+        cost = edgeIsBorder ? (cost * 2.5 + 1e-8) : (cost * 8.0 + 1e-7);
       } else {
         Float3 mid = new Float3((pa.X + pb.X) * 0.5f, (pa.Y + pb.Y) * 0.5f, (pa.Z + pb.Z) * 0.5f);
         double ca = q.Evaluate(pa.X, pa.Y, pa.Z);
@@ -627,27 +674,30 @@ namespace BTAssetReader.Core.Geometry {
           targetPos = pb; t = 1f; cost = cb;
         }
 
-        // Only try unconstrained QEM solve for interior-to-interior collapses
-        if (!lockA && !lockB && q.TrySolveOptimal(out double ox, out double oy, out double oz)) {
-          double edgeLenSq = DistSq(pa, pb);
+        // Only try unconstrained QEM solve for interior-to-interior collapses, strictly bounded to the local edge neighbourhood
+        if (edgeLenSq > 1e-14 && q.TrySolveOptimal(out double ox, out double oy, out double oz)) {
           double optDistSq = DistSq(mid, new Float3((float)ox, (float)oy, (float)oz));
-          if (optDistSq <= Math.Max(edgeLenSq * 2.25, 1e-6)) {
+          if (optDistSq <= edgeLenSq * 2.25) {
             double co = q.Evaluate(ox, oy, oz);
             if (co < cost) {
               targetPos = new Float3((float)ox, (float)oy, (float)oz);
               cost = co;
-              if (edgeLenSq > 1e-12) {
-                double proj = ((ox - pa.X) * (pb.X - pa.X) + (oy - pa.Y) * (pb.Y - pa.Y) + (oz - pa.Z) * (pb.Z - pa.Z)) / edgeLenSq;
-                t = (float)(proj < 0.0 ? 0.0 : (proj > 1.0 ? 1.0 : proj));
-              } else {
-                t = 0.5f;
-              }
+              double proj = ((ox - pa.X) * (pb.X - pa.X) + (oy - pa.Y) * (pb.Y - pa.Y) + (oz - pa.Z) * (pb.Z - pa.Z)) / edgeLenSq;
+              t = (float)(proj < 0.0 ? 0.0 : (proj > 1.0 ? 1.0 : proj));
             }
           }
         }
+      }
 
-        // Mild extra penalty for collapsing along a seam/border edge so interior triangles simplify first
-        if (lockA && lockB) cost = cost * 2.5 + 1e-5;
+      // Penalise collapsing across sharp normal creases (e.g. welded bevel edges on curved car panels)
+      // so smooth regions simplify first and bevel normals aren't smeared across flat panels.
+      if (hasNormals) {
+        Float3 na = norm[a], nb = norm[b];
+        double nDot = na.X * nb.X + na.Y * nb.Y + na.Z * nb.Z;
+        if (nDot < 0.85) {
+          double crease = Math.Max(0.0, 0.85 - nDot);
+          cost += crease * crease * edgeLenSq * 0.25;
+        }
       }
 
       cand = new CollapseCandidate {
@@ -662,14 +712,33 @@ namespace BTAssetReader.Core.Geometry {
       return true;
     }
 
-    private static bool WouldFlipNormals(int u, int v, Float3 newPos, Float3[] pos, Tri[] tris, List<int>[] vertTris) {
-      if (CheckVertTrisFlip(u, v, newPos, pos, tris, vertTris[u])) return true;
-      if (CheckVertTrisFlip(v, u, newPos, pos, tris, vertTris[v])) return true;
+    private static bool WouldFlipNormals(
+      int u,
+      int v,
+      Float3 newPos,
+      Float3 newNorm,
+      bool hasNormals,
+      Float3[] pos,
+      Float3[] norm,
+      Tri[] tris,
+      List<int>[] vertTris) {
+      if (CheckVertTrisFlip(u, v, newPos, newNorm, hasNormals, pos, norm, tris, vertTris[u])) return true;
+      if (CheckVertTrisFlip(v, u, newPos, newNorm, hasNormals, pos, norm, tris, vertTris[v])) return true;
       return false;
     }
 
-    private static bool CheckVertTrisFlip(int moving, int other, Float3 newPos, Float3[] pos, Tri[] tris, List<int> list) {
+    private static bool CheckVertTrisFlip(
+      int moving,
+      int other,
+      Float3 newPos,
+      Float3 newNorm,
+      bool hasNormals,
+      Float3[] pos,
+      Float3[] norm,
+      Tri[] tris,
+      List<int> list) {
       if (list == null) return false;
+      Float3 oldVertNorm = hasNormals ? norm[moving] : default;
       for (int i = 0; i < list.Count; i++) {
         ref readonly Tri tr = ref tris[list[i]];
         if (tr.Deleted) continue;
@@ -688,9 +757,27 @@ namespace BTAssetReader.Core.Geometry {
         double lenSq = nx * nx + ny * ny + nz * nz;
         if (lenSq <= 4e-24) return true; // area <= 1e-12
 
-        // Normalised dot < 0.25 without Math.Sqrt: dot <= 0 or dot^2 < 0.0625 * lenSq
+        // Normalised dot < 0.45 (~63 deg) without Math.Sqrt: dot <= 0 or dot^2 < 0.2025 * lenSq
         double dot = tr.Normal.X * nx + tr.Normal.Y * ny + tr.Normal.Z * nz;
-        if (dot <= 0.0 || dot * dot < 0.0625 * lenSq) return true;
+        if (dot <= 0.0 || dot * dot < 0.2025 * lenSq) return true;
+
+        // Guard against smearing a tilted bevel/crease normal onto a cleanly-shaded face (which produces dark Gouraud streaks),
+        // and never allow a front-facing vertex normal on any corner of the triangle to flip back-facing.
+        if (hasNormals) {
+          double oldShade = tr.Normal.X * oldVertNorm.X + tr.Normal.Y * oldVertNorm.Y + tr.Normal.Z * oldVertNorm.Z;
+          double newShade = nx * newNorm.X + ny * newNorm.Y + nz * newNorm.Z;
+          if (oldShade > 0.0 && newShade <= 0.0) return true;
+          if (oldShade > 0.5 && newShade * newShade < 0.25 * lenSq) return true; // stay within 60 deg of face normal
+
+          int c1 = tr.A == moving ? tr.B : tr.A;
+          int c2 = tr.C == moving ? tr.B : tr.C;
+          if (tr.B == moving) { c1 = tr.A; c2 = tr.C; }
+          Float3 n1 = norm[c1], n2 = norm[c2];
+          if ((tr.Normal.X * n1.X + tr.Normal.Y * n1.Y + tr.Normal.Z * n1.Z) > 0.0 &&
+              (nx * n1.X + ny * n1.Y + nz * n1.Z) <= 0.0) return true;
+          if ((tr.Normal.X * n2.X + tr.Normal.Y * n2.Y + tr.Normal.Z * n2.Z) > 0.0 &&
+              (nx * n2.X + ny * n2.Y + nz * n2.Z) <= 0.0) return true;
+        }
       }
       return false;
     }
