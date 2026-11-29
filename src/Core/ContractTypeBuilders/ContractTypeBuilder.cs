@@ -19,6 +19,12 @@ namespace MissionControl.ContractTypeBuilders {
     public GameObject EncounterLayerGo { get; set; }
     public string ContractTypeKey { get; set; } = "UNSET";
 
+    private readonly List<Action> postBuildChunkActions = new List<Action>();
+
+    public void RegisterPostChunkBuildAction(Action action) {
+      if (action != null) postBuildChunkActions.Add(action);
+    }
+
     private const string TEAMS_ID = "Teams";
     private const string PLOTS_ID = "Plots";
     private const string CHUNKS_ID = "Chunks";
@@ -69,6 +75,7 @@ namespace MissionControl.ContractTypeBuilders {
 
       BuildPropGroups(); // This might need to go above the HandlePlotsAndMapMetadataUpdate() call
       BuildChunks();
+      RunPostChunkBuildActions();
       BuildTriggers();
 
       Validate();
@@ -119,6 +126,17 @@ namespace MissionControl.ContractTypeBuilders {
           BuildChunk(chunk);
         }
       }
+    }
+
+    private void RunPostChunkBuildActions() {
+      for (int i = 0; i < postBuildChunkActions.Count; i++) {
+        try {
+          postBuildChunkActions[i]();
+        } catch (Exception ex) {
+          Main.Logger.LogError($"[ContractTypeBuild.{ContractTypeKey}] Post-chunk build action failed: {ex.Message}\n{ex.StackTrace}");
+        }
+      }
+      postBuildChunkActions.Clear();
     }
 
     private void BuildTriggers() {

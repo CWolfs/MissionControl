@@ -1,5 +1,7 @@
 using UnityEngine;
 
+using BattleTech.Framework;
+
 using MissionControl.EncounterNodes.CombatStates;
 
 namespace MissionControl.EncounterFactories {
@@ -20,6 +22,28 @@ namespace MissionControl.EncounterFactories {
       disablePilotDeathGameLogic.DisableInjuries = disableInjuries;
 
       return disablePilotDeathGameLogic;
+    }
+
+    public static MissionControlAutoCompleteGameLogic CreateAutoComplete(
+      GameObject parent,
+      string name,
+      string guid,
+      bool overrideDialogueWhenAutoComplete,
+      string overrideDialogueGuid,
+      bool overwriteMissionCompleteDialogue
+    ) {
+      GameObject autoCompleteGo = CreateGameObject(parent, name ?? "AutoComplete");
+
+      MissionControlAutoCompleteGameLogic autoComplete = autoCompleteGo.AddComponent<MissionControlAutoCompleteGameLogic>();
+      autoComplete.encounterObjectGuid = guid;
+      autoComplete.inheritStateFromParent = true;
+      autoComplete.overrideDialogueWhenAutoComplete = overrideDialogueWhenAutoComplete;
+      autoComplete.overrideAutoCompleteDialogueId = overrideDialogueWhenAutoComplete
+        ? (overrideDialogueGuid ?? "")
+        : AutoCompleteGameLogic.NO_DIALOGUE;
+      autoComplete.overwriteMissionCompleteWhenAutoComplete = overwriteMissionCompleteDialogue;
+
+      return autoComplete;
     }
   }
 }
