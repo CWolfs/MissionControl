@@ -9,6 +9,51 @@ namespace BTAssetReader.Core.Geometry {
   /// LOD1 / LOD2 meshes drop cleanly into MissionControl, Designer, and Designer-Prop-Studio.
   /// </summary>
   public static class MeshDecimator {
+    private readonly struct EdgeKey : IEquatable<EdgeKey> {
+      public readonly int A;
+      public readonly int B;
+
+      public EdgeKey(int u, int v) {
+        if (u < v) { A = u; B = v; }
+        else { A = v; B = u; }
+      }
+
+      public bool Equals(EdgeKey other) => A == other.A && B == other.B;
+      public override bool Equals(object obj) => obj is EdgeKey other && Equals(other);
+
+      // Avoid .NET Int64.GetHashCode() (lo ^ hi), which suffers catastrophic collisions on adjacent vertex indices (u ^ (u+1) == 1).
+      public override int GetHashCode() {
+        unchecked {
+          uint h = (uint)A * 0x9E3779B1u ^ (uint)B * 0x85EBCA77u;
+          h ^= h >> 16;
+          h *= 0x7FEB352Du;
+          h ^= h >> 15;
+          return (int)h;
+        }
+      }
+    }
+
+    private readonly struct PosKey : IEquatable<PosKey> {
+      public readonly int X;
+      public readonly int Y;
+      public readonly int Z;
+
+      public PosKey(int x, int y, int z) { X = x; Y = y; Z = z; }
+
+      public bool Equals(PosKey other) => X == other.X && Y == other.Y && Z == other.Z;
+      public override bool Equals(object obj) => obj is PosKey other && Equals(other);
+
+      public override int GetHashCode() {
+        unchecked {
+          uint h = (uint)X * 0x9E3779B1u ^ (uint)Y * 0x85EBCA77u ^ (uint)Z * 0xC2B2AE3Du;
+          h ^= h >> 16;
+          h *= 0x7FEB352Du;
+          h ^= h >> 15;
+          return (int)h;
+        }
+      }
+    }
+
     private struct SymMatrix {
       public double M00, M01, M02, M03;
       public double M11, M12, M13;
@@ -84,43 +129,43 @@ namespace BTAssetReader.Core.Geometry {
     }
 
     private sealed class MinHeap {
-      private CollapseCandidate[] _items = new CollapseCandidate[256];
+      private CollapseCandidate[] _items;
       public int Count { get; private set; }
+
+      public MinHeap(int initialCapacity = 256) {
+        _items = new CollapseCandidate[Math.Max(256, initialCapacity)];
+      }
 
       public void Push(in CollapseCandidate item) {
         if (Count == _items.Length) {
           Array.Resize(ref _items, _items.Length * 2);
         }
         int i = Count++;
-        _items[i] = item;
         while (i > 0) {
           int parent = (i - 1) >> 1;
-          if (_items[parent].Cost <= _items[i].Cost) break;
-          var tmp = _items[parent];
-          _items[parent] = _items[i];
-          _items[i] = tmp;
+          if (_items[parent].Cost <= item.Cost) break;
+          _items[i] = _items[parent];
           i = parent;
         }
+        _items[i] = item;
       }
 
       public CollapseCandidate Pop() {
         CollapseCandidate root = _items[0];
         Count--;
         if (Count > 0) {
-          _items[0] = _items[Count];
+          CollapseCandidate last = _items[Count];
           int i = 0;
-          while (true) {
-            int l = (i << 1) + 1;
-            int r = l + 1;
-            int smallest = i;
-            if (l < Count && _items[l].Cost < _items[smallest].Cost) smallest = l;
-            if (r < Count && _items[r].Cost < _items[smallest].Cost) smallest = r;
-            if (smallest == i) break;
-            var tmp = _items[i];
-            _items[i] = _items[smallest];
-            _items[smallest] = tmp;
-            i = smallest;
+          int half = Count >> 1;
+          while (i < half) {
+            int child = (i << 1) + 1;
+            int right = child + 1;
+            if (right < Count && _items[right].Cost < _items[child].Cost) child = right;
+            if (last.Cost <= _items[child].Cost) break;
+            _items[i] = _items[child];
+            i = child;
           }
+          _items[i] = last;
         }
         return root;
       }
@@ -131,20 +176,54 @@ namespace BTAssetReader.Core.Geometry {
     /// triangle count (clamped to [0.02, 0.98]), preserving submesh indices, UV boundaries, and silhouettes.
     /// </summary>
     public static RawMeshData Decimate(RawMeshData source, float targetRatio, string outputName = null, int minTriangles = 12) {
+      var res = DecimateMulti(source, new[] { targetRatio }, outputName != null ? new[] { outputName } : null, minTriangles);
+      return res != null && res.Length > 0 ? res[0] : null;
+    }
+
+    /// <summary>
+    /// Decimates <paramref name="source"/> in a single progressive pass, capturing snapshots at each
+    /// target ratio in <paramref name="targetRatios"/> (e.g. 0.40f for LOD1 and 0.15f for LOD2).
+    /// Returns meshes in the same order as <paramref name="targetRatios"/>.
+    /// </summary>
+    public static RawMeshData[] DecimateMulti(
+      RawMeshData source,
+      float[] targetRatios,
+      string[] outputNames = null,
+      int minTriangles = 12) {
+      if (targetRatios == null || targetRatios.Length == 0) return Array.Empty<RawMeshData>();
+
+      int stageCount = targetRatios.Length;
+      var outputs = new RawMeshData[stageCount];
+
       if (source == null || source.Vertices == null || source.Vertices.Length == 0 || source.SubMeshIndices == null) {
-        return null;
+        return outputs;
       }
+
+      string NameFor(int idx) =>
+        (outputNames != null && idx < outputNames.Length && !string.IsNullOrEmpty(outputNames[idx]))
+          ? outputNames[idx]
+          : $"{source.Name}_LOD";
 
       int totalInputTris = 0;
       for (int s = 0; s < source.SubMeshIndices.Length; s++) {
         if (source.SubMeshIndices[s] != null) totalInputTris += source.SubMeshIndices[s].Length / 3;
       }
       if (totalInputTris <= minTriangles) {
-        return CloneShallowMesh(source, outputName ?? source.Name);
+        for (int k = 0; k < stageCount; k++) {
+          outputs[k] = CloneShallowMesh(source, outputNames != null && k < outputNames.Length && !string.IsNullOrEmpty(outputNames[k]) ? outputNames[k] : source.Name);
+        }
+        return outputs;
       }
 
-      float clampedRatio = targetRatio < 0.02f ? 0.02f : (targetRatio > 0.98f ? 0.98f : targetRatio);
-      int targetTris = Math.Max(minTriangles, (int)Math.Round(totalInputTris * clampedRatio));
+      // Sort target stages by descending target triangle count so we collapse progressively in one pass
+      var stageTargets = new int[stageCount];
+      var order = new int[stageCount];
+      for (int k = 0; k < stageCount; k++) {
+        float r = targetRatios[k] < 0.02f ? 0.02f : (targetRatios[k] > 0.98f ? 0.98f : targetRatios[k]);
+        stageTargets[k] = Math.Max(minTriangles, (int)Math.Round(totalInputTris * r));
+        order[k] = k;
+      }
+      Array.Sort(order, (a, b) => stageTargets[b].CompareTo(stageTargets[a]));
 
       int vCount = source.Vertices.Length;
       bool hasNormals = source.Normals != null && source.Normals.Length == vCount;
@@ -160,27 +239,27 @@ namespace BTAssetReader.Core.Geometry {
       for (int i = 0; i < vCount; i++) vertSubmesh[i] = -1;
 
       var vertTris = new List<int>[vCount];
-      for (int i = 0; i < vCount; i++) vertTris[i] = new List<int>(6);
-
-      var tris = new List<Tri>(totalInputTris);
-      var edgeTriCounts = new Dictionary<long, int>(totalInputTris * 2);
+      var tris = new Tri[totalInputTris];
+      int triCount = 0;
+      var edgeTriCounts = new Dictionary<EdgeKey, int>(Math.Max(16, totalInputTris * 2));
 
       for (int s = 0; s < source.SubMeshIndices.Length; s++) {
         int[] idx = source.SubMeshIndices[s];
         if (idx == null) continue;
         for (int i = 0; i + 2 < idx.Length; i += 3) {
           int a = idx[i], b = idx[i + 1], c = idx[i + 2];
-          if (a < 0 || a >= vCount || b < 0 || b >= vCount || c < 0 || c >= vCount) continue;
+          if ((uint)a >= (uint)vCount || (uint)b >= (uint)vCount || (uint)c >= (uint)vCount) continue;
           if (a == b || b == c || c == a) continue;
 
           Float3 n = ComputeTriNormal(pos[a], pos[b], pos[c], out double area);
           if (area <= 1e-12) continue;
 
-          int tIdx = tris.Count;
-          tris.Add(new Tri { A = a, B = b, C = c, Submesh = s, Deleted = false, Normal = n });
-          vertTris[a].Add(tIdx);
-          vertTris[b].Add(tIdx);
-          vertTris[c].Add(tIdx);
+          int tIdx = triCount++;
+          tris[tIdx] = new Tri { A = a, B = b, C = c, Submesh = s, Deleted = false, Normal = n };
+
+          (vertTris[a] ?? (vertTris[a] = new List<int>(6))).Add(tIdx);
+          (vertTris[b] ?? (vertTris[b] = new List<int>(6))).Add(tIdx);
+          (vertTris[c] ?? (vertTris[c] = new List<int>(6))).Add(tIdx);
 
           MarkSubmesh(vertSubmesh, a, s);
           MarkSubmesh(vertSubmesh, b, s);
@@ -198,28 +277,35 @@ namespace BTAssetReader.Core.Geometry {
         }
       }
 
-      int liveTris = tris.Count;
-      if (liveTris <= targetTris) {
-        return CloneShallowMesh(source, outputName ?? source.Name);
+      int liveTris = triCount;
+      int lowestTarget = stageTargets[order[stageCount - 1]];
+      if (liveTris <= lowestTarget) {
+        for (int k = 0; k < stageCount; k++) {
+          outputs[k] = CloneShallowMesh(source, outputNames != null && k < outputNames.Length && !string.IsNullOrEmpty(outputNames[k]) ? outputNames[k] : source.Name);
+        }
+        return outputs;
       }
 
-      // Mark open-border / UV-seam vertices and add perpendicular boundary-plane quadrics
+      // Mark open-border vertices and add perpendicular boundary-plane quadrics
       var isBorder = new bool[vCount];
-      var borderEdges = new HashSet<long>();
-      for (int t = 0; t < tris.Count; t++) {
-        Tri tr = tris[t];
+      var borderEdges = new HashSet<EdgeKey>();
+      for (int t = 0; t < triCount; t++) {
+        ref readonly Tri tr = ref tris[t];
         CheckBorderEdge(tr.A, tr.B, tr.Normal, pos, edgeTriCounts, isBorder, borderEdges, quadrics);
         CheckBorderEdge(tr.B, tr.C, tr.Normal, pos, edgeTriCounts, isBorder, borderEdges, quadrics);
         CheckBorderEdge(tr.C, tr.A, tr.Normal, pos, edgeTriCounts, isBorder, borderEdges, quadrics);
       }
 
       // Mark vertices whose 3D position is shared by another vertex with different UV or submesh as UV/material seams
-      var posBuckets = new Dictionary<(int, int, int), int>(vCount);
+      var posBuckets = new Dictionary<PosKey, int>(vCount);
       var isSeam = new bool[vCount];
       for (int i = 0; i < vCount; i++) {
         if (vertSubmesh[i] == -2) isSeam[i] = true;
-        if (vertTris[i].Count == 0) continue;
-        var key = ((int)Math.Round(pos[i].X * 10000f), (int)Math.Round(pos[i].Y * 10000f), (int)Math.Round(pos[i].Z * 10000f));
+        if (vertTris[i] == null) continue;
+        var key = new PosKey(
+          (int)Math.Round(pos[i].X * 10000f),
+          (int)Math.Round(pos[i].Y * 10000f),
+          (int)Math.Round(pos[i].Z * 10000f));
         if (posBuckets.TryGetValue(key, out int prev)) {
           bool diffUv = hasUvs && (Math.Abs(uv[i].X - uv[prev].X) > 1e-4f || Math.Abs(uv[i].Y - uv[prev].Y) > 1e-4f);
           bool diffSub = vertSubmesh[i] != vertSubmesh[prev];
@@ -234,118 +320,181 @@ namespace BTAssetReader.Core.Geometry {
 
       var vertVer = new int[vCount];
       var vertDeleted = new bool[vCount];
-      var heap = new MinHeap();
+      var heap = new MinHeap(edgeTriCounts.Count * 2);
 
-      // Seed heap with all unique valid edges
+      // Seed heap with all unique valid edges (Phase 1: strict seam preservation)
+      bool allowSeamCollapse = false;
       foreach (var kv in edgeTriCounts) {
-        int u = (int)(kv.Key >> 32);
-        int v = (int)(kv.Key & 0xFFFFFFFFL);
-        if (TryBuildCandidate(u, v, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, out CollapseCandidate cand)) {
+        EdgeKey ek = kv.Key;
+        if (TryBuildCandidate(ek.A, ek.B, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, allowSeamCollapse, out CollapseCandidate cand)) {
           heap.Push(cand);
         }
       }
 
-      var neighborVerts = new HashSet<int>();
+      // Release setup dictionaries before the collapse loop to keep peak memory and GC low
+      edgeTriCounts.Clear();
+      posBuckets.Clear();
+
+      var neighborStamp = new int[vCount];
+      var neighborVerts = new List<int>(32);
+      int currentStamp = 0;
       int maxIterations = liveTris * 6 + 1024;
       int iterations = 0;
+      bool anyCollapsed = false;
 
-      while (liveTris > targetTris && heap.Count > 0 && iterations++ < maxIterations) {
-        CollapseCandidate cand = heap.Pop();
-        int u = cand.U;
-        int v = cand.V;
-        if (u == v || vertDeleted[u] || vertDeleted[v]) continue;
-        if (vertVer[u] != cand.VerU || vertVer[v] != cand.VerV) continue;
+      void RunCollapseUntil(int targetTris) {
+        while (liveTris > targetTris && heap.Count > 0 && iterations++ < maxIterations) {
+          CollapseCandidate cand = heap.Pop();
+          int u = cand.U;
+          int v = cand.V;
+          if (u == v || vertDeleted[u] || vertDeleted[v]) continue;
+          if (vertVer[u] != cand.VerU || vertVer[v] != cand.VerV) continue;
 
-        // Check normal flips on incident triangles before committing collapse (u -> v)
-        if (WouldFlipNormals(u, v, cand.TargetPos, pos, tris, vertTris)) continue;
+          // Check normal flips on incident triangles before committing collapse (u -> v)
+          if (WouldFlipNormals(u, v, cand.TargetPos, pos, tris, vertTris)) continue;
 
-        // Commit collapse: move v to TargetPos, merge u into v
-        float tInterp = cand.InterpT;
-        pos[v] = cand.TargetPos;
-        if (hasNormals) {
-          Float3 nu = norm[u], nv = norm[v];
-          norm[v] = MeshNormaliser.Normalize(new Float3(
-            nu.X + (nv.X - nu.X) * tInterp,
-            nu.Y + (nv.Y - nu.Y) * tInterp,
-            nu.Z + (nv.Z - nu.Z) * tInterp));
-        }
-        if (hasUvs) {
-          Float2 uu = uv[u], uvV = uv[v];
-          uv[v] = new Float2(
-            uu.X + (uvV.X - uu.X) * tInterp,
-            uu.Y + (uvV.Y - uu.Y) * tInterp);
-        }
+          // Commit collapse: move v to TargetPos, merge u into v
+          anyCollapsed = true;
+          float tInterp = cand.InterpT;
+          pos[v] = cand.TargetPos;
+          if (hasNormals) {
+            Float3 nu = norm[u], nv = norm[v];
+            norm[v] = MeshNormaliser.Normalize(new Float3(
+              nu.X + (nv.X - nu.X) * tInterp,
+              nu.Y + (nv.Y - nu.Y) * tInterp,
+              nu.Z + (nv.Z - nu.Z) * tInterp));
+          }
+          if (hasUvs) {
+            Float2 uu = uv[u], uvV = uv[v];
+            uv[v] = new Float2(
+              uu.X + (uvV.X - uu.X) * tInterp,
+              uu.Y + (uvV.Y - uu.Y) * tInterp);
+          }
 
-        quadrics[v].Add(quadrics[u]);
-        isBorder[v] = isBorder[v] || isBorder[u];
-        isSeam[v] = isSeam[v] || isSeam[u];
-        vertDeleted[u] = true;
-        vertVer[u]++;
-        vertVer[v]++;
+          bool uWasBorder = isBorder[u];
+          quadrics[v].Add(quadrics[u]);
+          isBorder[v] = isBorder[v] || uWasBorder;
+          isSeam[v] = isSeam[v] || isSeam[u];
+          vertDeleted[u] = true;
+          vertVer[u]++;
+          vertVer[v]++;
 
-        // Rewire all triangles referencing u to v, deleting degenerate triangles, and maintain borderEdges incidence
-        List<int> uTris = vertTris[u];
-        for (int i = 0; i < uTris.Count; i++) {
-          int ti = uTris[i];
-          Tri tr = tris[ti];
-          if (tr.Deleted) continue;
+          // Rewire all triangles referencing u to v, deleting degenerate triangles, and maintain borderEdges incidence
+          List<int> uTris = vertTris[u];
+          List<int> vTris = vertTris[v];
+          if (uTris != null) {
+            for (int i = 0; i < uTris.Count; i++) {
+              int ti = uTris[i];
+              ref Tri tr = ref tris[ti];
+              if (tr.Deleted) continue;
 
-          // Transfer any open border edge incident to u onto v before modifying triangle indices
-          int o1 = tr.A == u ? tr.B : tr.A;
-          int o2 = tr.C == u ? tr.B : tr.C;
-          if (tr.B == u) { o1 = tr.A; o2 = tr.C; }
-          if (borderEdges.Remove(EdgeKey(u, o1)) && o1 != v) borderEdges.Add(EdgeKey(v, o1));
-          if (borderEdges.Remove(EdgeKey(u, o2)) && o2 != v) borderEdges.Add(EdgeKey(v, o2));
+              // Only touch borderEdges if u actually belonged to a border edge
+              if (uWasBorder) {
+                int o1 = tr.A == u ? tr.B : tr.A;
+                int o2 = tr.C == u ? tr.B : tr.C;
+                if (tr.B == u) { o1 = tr.A; o2 = tr.C; }
+                if (borderEdges.Remove(new EdgeKey(u, o1)) && o1 != v) borderEdges.Add(new EdgeKey(v, o1));
+                if (borderEdges.Remove(new EdgeKey(u, o2)) && o2 != v) borderEdges.Add(new EdgeKey(v, o2));
+              }
 
-          if (tr.A == u) tr.A = v;
-          if (tr.B == u) tr.B = v;
-          if (tr.C == u) tr.C = v;
+              if (tr.A == u) tr.A = v;
+              if (tr.B == u) tr.B = v;
+              if (tr.C == u) tr.C = v;
 
-          if (tr.A == tr.B || tr.B == tr.C || tr.C == tr.A) {
-            tr.Deleted = true;
-            tris[ti] = tr;
-            liveTris--;
-          } else {
+              if (tr.A == tr.B || tr.B == tr.C || tr.C == tr.A) {
+                tr.Deleted = true;
+                liveTris--;
+              } else {
+                vTris.Add(ti);
+              }
+            }
+            if (uWasBorder) borderEdges.Remove(new EdgeKey(u, v));
+            uTris.Clear();
+          }
+
+          // Update normals once on v's surviving triangles and collect unique neighbour vertices via stamp array
+          currentStamp++;
+          neighborVerts.Clear();
+          int writeIdx = 0;
+          for (int i = 0; i < vTris.Count; i++) {
+            int ti = vTris[i];
+            ref Tri tr = ref tris[ti];
+            if (tr.Deleted) continue;
+            if (tr.A == tr.B || tr.B == tr.C || tr.C == tr.A) {
+              tr.Deleted = true;
+              liveTris--;
+              continue;
+            }
             tr.Normal = ComputeTriNormal(pos[tr.A], pos[tr.B], pos[tr.C], out _);
-            tris[ti] = tr;
-            vertTris[v].Add(ti);
-          }
-        }
-        borderEdges.Remove(EdgeKey(u, v));
-        uTris.Clear();
+            vTris[writeIdx++] = ti;
 
-        // Update normals on v's remaining triangles and collect unique neighbor vertices
-        neighborVerts.Clear();
-        List<int> vTris = vertTris[v];
-        int writeIdx = 0;
-        for (int i = 0; i < vTris.Count; i++) {
-          int ti = vTris[i];
-          Tri tr = tris[ti];
-          if (tr.Deleted) continue;
-          if (tr.A == tr.B || tr.B == tr.C || tr.C == tr.A) {
-            tr.Deleted = true;
-            tris[ti] = tr;
-            liveTris--;
-            continue;
+            int a = tr.A, b = tr.B, c = tr.C;
+            if (a != v && neighborStamp[a] != currentStamp) { neighborStamp[a] = currentStamp; neighborVerts.Add(a); }
+            if (b != v && neighborStamp[b] != currentStamp) { neighborStamp[b] = currentStamp; neighborVerts.Add(b); }
+            if (c != v && neighborStamp[c] != currentStamp) { neighborStamp[c] = currentStamp; neighborVerts.Add(c); }
           }
-          tr.Normal = ComputeTriNormal(pos[tr.A], pos[tr.B], pos[tr.C], out _);
-          tris[ti] = tr;
-          vTris[writeIdx++] = ti;
-          if (tr.A != v) neighborVerts.Add(tr.A);
-          if (tr.B != v) neighborVerts.Add(tr.B);
-          if (tr.C != v) neighborVerts.Add(tr.C);
-        }
-        if (writeIdx < vTris.Count) vTris.RemoveRange(writeIdx, vTris.Count - writeIdx);
+          if (writeIdx < vTris.Count) vTris.RemoveRange(writeIdx, vTris.Count - writeIdx);
 
-        foreach (int nb in neighborVerts) {
-          if (vertDeleted[nb]) continue;
-          if (TryBuildCandidate(v, nb, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, out CollapseCandidate next)) {
-            heap.Push(next);
+          for (int i = 0; i < neighborVerts.Count; i++) {
+            int nb = neighborVerts[i];
+            if (vertDeleted[nb]) continue;
+            if (TryBuildCandidate(v, nb, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, allowSeamCollapse, out CollapseCandidate next)) {
+              heap.Push(next);
+            }
           }
         }
       }
 
-      // Compact surviving vertices & build submesh index buffers matching source.SubMeshIndices.Length
+      for (int sIdx = 0; sIdx < stageCount; sIdx++) {
+        int outSlot = order[sIdx];
+        int targetTris = stageTargets[outSlot];
+
+        RunCollapseUntil(targetTris);
+
+        // Phase 2 fallback: on UV-heavy / hard-edged models where pinned seams prevent reaching targetTris,
+        // relax seam-to-seam pinning (still preserving material submesh boundaries and using QEM-ordered endpoints).
+        if (liveTris > targetTris && heap.Count == 0 && !allowSeamCollapse) {
+          allowSeamCollapse = true;
+          var seenEdges = new HashSet<EdgeKey>();
+          for (int t = 0; t < triCount; t++) {
+            ref readonly Tri tr = ref tris[t];
+            if (tr.Deleted) continue;
+            if (seenEdges.Add(new EdgeKey(tr.A, tr.B)) &&
+                TryBuildCandidate(tr.A, tr.B, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, true, out CollapseCandidate c1)) {
+              heap.Push(c1);
+            }
+            if (seenEdges.Add(new EdgeKey(tr.B, tr.C)) &&
+                TryBuildCandidate(tr.B, tr.C, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, true, out CollapseCandidate c2)) {
+              heap.Push(c2);
+            }
+            if (seenEdges.Add(new EdgeKey(tr.C, tr.A)) &&
+                TryBuildCandidate(tr.C, tr.A, pos, quadrics, vertSubmesh, isBorder, isSeam, borderEdges, vertVer, true, out CollapseCandidate c3)) {
+              heap.Push(c3);
+            }
+          }
+          seenEdges.Clear();
+          RunCollapseUntil(targetTris);
+        }
+
+        outputs[outSlot] = anyCollapsed
+          ? BuildCompactedMesh(source, tris, triCount, pos, norm, uv, hasNormals, hasUvs, NameFor(outSlot))
+          : CloneShallowMesh(source, outputNames != null && outSlot < outputNames.Length && !string.IsNullOrEmpty(outputNames[outSlot]) ? outputNames[outSlot] : source.Name);
+      }
+
+      return outputs;
+    }
+
+    private static RawMeshData BuildCompactedMesh(
+      RawMeshData source,
+      Tri[] tris,
+      int triCount,
+      Float3[] pos,
+      Float3[] norm,
+      Float2[] uv,
+      bool hasNormals,
+      bool hasUvs,
+      string name) {
+      int vCount = pos.Length;
       int subCount = source.SubMeshIndices.Length;
       var subLists = new List<int>[subCount];
       for (int s = 0; s < subCount; s++) subLists[s] = new List<int>();
@@ -353,9 +502,9 @@ namespace BTAssetReader.Core.Geometry {
       var remap = new int[vCount];
       for (int i = 0; i < vCount; i++) remap[i] = -1;
 
-      var outPos = new List<Float3>(vCount);
-      var outNorm = hasNormals ? new List<Float3>(vCount) : null;
-      var outUv = hasUvs ? new List<Float2>(vCount) : null;
+      var outPos = new List<Float3>(Math.Min(vCount, triCount));
+      var outNorm = hasNormals ? new List<Float3>(Math.Min(vCount, triCount)) : null;
+      var outUv = hasUvs ? new List<Float2>(Math.Min(vCount, triCount)) : null;
 
       int MapVert(int oldIdx) {
         int m = remap[oldIdx];
@@ -368,8 +517,8 @@ namespace BTAssetReader.Core.Geometry {
         return m;
       }
 
-      for (int t = 0; t < tris.Count; t++) {
-        Tri tr = tris[t];
+      for (int t = 0; t < triCount; t++) {
+        ref readonly Tri tr = ref tris[t];
         if (tr.Deleted) continue;
         if (tr.A == tr.B || tr.B == tr.C || tr.C == tr.A) continue;
         var list = subLists[tr.Submesh];
@@ -389,7 +538,7 @@ namespace BTAssetReader.Core.Geometry {
       }
 
       var result = new RawMeshData {
-        Name = outputName ?? $"{source.Name}_LOD",
+        Name = name,
         VertexCount = outPos.Count,
         IndexFormat = outPos.Count > 65535 ? 1 : 0,
         Vertices = outPos.ToArray(),
@@ -414,8 +563,9 @@ namespace BTAssetReader.Core.Geometry {
       int[] vertSubmesh,
       bool[] isBorder,
       bool[] isSeam,
-      HashSet<long> borderEdges,
+      HashSet<EdgeKey> borderEdges,
       int[] vertVer,
+      bool allowSeamCollapse,
       out CollapseCandidate cand) {
       cand = default;
       if (a == b) return false;
@@ -424,16 +574,17 @@ namespace BTAssetReader.Core.Geometry {
       if (vertSubmesh[a] == -2 || vertSubmesh[b] == -2) return false;
       if (vertSubmesh[a] != vertSubmesh[b]) return false;
 
-      // Pin duplicated UV/material seam vertices against moving along seams (prevents cracking UV islands apart);
-      // interior vertices may still collapse onto a seam vertex, and non-seam open borders may collapse along borderEdges
-      if (isSeam[a] && isSeam[b]) return false;
+      // Phase 1 pins duplicated UV/material seam vertices against moving along seams (prevents cracking UV islands apart);
+      // Phase 2 relaxes this only if strict simplification could not reach the target triangle count.
+      if (!allowSeamCollapse && isSeam[a] && isSeam[b]) return false;
 
       bool lockA = isBorder[a] || isSeam[a];
       bool lockB = isBorder[b] || isSeam[b];
-      bool edgeIsBorder = borderEdges.Contains(EdgeKey(a, b));
+      bool edgeIsBorder = (lockA && lockB) && borderEdges.Contains(new EdgeKey(a, b));
 
-      // Prevent collapsing two distinct boundary vertices unless they share an actual open border edge
-      if (lockA && lockB && !edgeIsBorder) return false;
+      // Prevent collapsing two distinct boundary vertices unless they share an actual open border edge (Phase 1),
+      // or heavily penalise cross-boundary bridges in Phase 2 so border edges always simplify first.
+      if (!allowSeamCollapse && lockA && lockB && !edgeIsBorder) return false;
 
       SymMatrix q = SymMatrix.Sum(quadrics[a], quadrics[b]);
       Float3 pa = pos[a], pb = pos[b];
@@ -451,6 +602,16 @@ namespace BTAssetReader.Core.Geometry {
         targetPos = pb;
         t = 1f;
         cost = q.Evaluate(pb.X, pb.Y, pb.Z);
+      } else if (allowSeamCollapse && lockA && lockB) {
+        // Endpoint-only collapse along seams/borders to keep seam geometry anchored on existing vertices
+        double ca = q.Evaluate(pa.X, pa.Y, pa.Z);
+        double cb = q.Evaluate(pb.X, pb.Y, pb.Z);
+        if (ca <= cb) {
+          targetPos = pa; t = 0f; cost = ca;
+        } else {
+          targetPos = pb; t = 1f; cost = cb;
+        }
+        cost = edgeIsBorder ? (cost * 4.0 + 1e-4) : (cost * 16.0 + 1e-3);
       } else {
         Float3 mid = new Float3((pa.X + pb.X) * 0.5f, (pa.Y + pb.Y) * 0.5f, (pa.Z + pb.Z) * 0.5f);
         double ca = q.Evaluate(pa.X, pa.Y, pa.Z);
@@ -475,8 +636,7 @@ namespace BTAssetReader.Core.Geometry {
             if (co < cost) {
               targetPos = new Float3((float)ox, (float)oy, (float)oz);
               cost = co;
-              double edgeLen = Math.Sqrt(edgeLenSq);
-              if (edgeLen > 1e-6) {
+              if (edgeLenSq > 1e-12) {
                 double proj = ((ox - pa.X) * (pb.X - pa.X) + (oy - pa.Y) * (pb.Y - pa.Y) + (oz - pa.Z) * (pb.Z - pa.Z)) / edgeLenSq;
                 t = (float)(proj < 0.0 ? 0.0 : (proj > 1.0 ? 1.0 : proj));
               } else {
@@ -502,27 +662,35 @@ namespace BTAssetReader.Core.Geometry {
       return true;
     }
 
-    private static bool WouldFlipNormals(int u, int v, Float3 newPos, Float3[] pos, List<Tri> tris, List<int>[] vertTris) {
+    private static bool WouldFlipNormals(int u, int v, Float3 newPos, Float3[] pos, Tri[] tris, List<int>[] vertTris) {
       if (CheckVertTrisFlip(u, v, newPos, pos, tris, vertTris[u])) return true;
       if (CheckVertTrisFlip(v, u, newPos, pos, tris, vertTris[v])) return true;
       return false;
     }
 
-    private static bool CheckVertTrisFlip(int moving, int other, Float3 newPos, Float3[] pos, List<Tri> tris, List<int> list) {
+    private static bool CheckVertTrisFlip(int moving, int other, Float3 newPos, Float3[] pos, Tri[] tris, List<int> list) {
+      if (list == null) return false;
       for (int i = 0; i < list.Count; i++) {
-        Tri tr = tris[list[i]];
+        ref readonly Tri tr = ref tris[list[i]];
         if (tr.Deleted) continue;
         // Skip triangles sharing both u and v (they will collapse away)
-        bool hasOther = tr.A == other || tr.B == other || tr.C == other;
-        if (hasOther) continue;
+        if (tr.A == other || tr.B == other || tr.C == other) continue;
 
         Float3 pa = tr.A == moving ? newPos : pos[tr.A];
         Float3 pb = tr.B == moving ? newPos : pos[tr.B];
         Float3 pc = tr.C == moving ? newPos : pos[tr.C];
-        Float3 newN = ComputeTriNormal(pa, pb, pc, out double newArea);
-        if (newArea <= 1e-12) return true;
-        float dot = tr.Normal.X * newN.X + tr.Normal.Y * newN.Y + tr.Normal.Z * newN.Z;
-        if (dot < 0.25f) return true;
+
+        double e1x = pb.X - pa.X, e1y = pb.Y - pa.Y, e1z = pb.Z - pa.Z;
+        double e2x = pc.X - pa.X, e2y = pc.Y - pa.Y, e2z = pc.Z - pa.Z;
+        double nx = e1y * e2z - e1z * e2y;
+        double ny = e1z * e2x - e1x * e2z;
+        double nz = e1x * e2y - e1y * e2x;
+        double lenSq = nx * nx + ny * ny + nz * nz;
+        if (lenSq <= 4e-24) return true; // area <= 1e-12
+
+        // Normalised dot < 0.25 without Math.Sqrt: dot <= 0 or dot^2 < 0.0625 * lenSq
+        double dot = tr.Normal.X * nx + tr.Normal.Y * ny + tr.Normal.Z * nz;
+        if (dot <= 0.0 || dot * dot < 0.0625 * lenSq) return true;
       }
       return false;
     }
@@ -532,11 +700,11 @@ namespace BTAssetReader.Core.Geometry {
       int b,
       Float3 triNormal,
       Float3[] pos,
-      Dictionary<long, int> edgeCounts,
+      Dictionary<EdgeKey, int> edgeCounts,
       bool[] isBorder,
-      HashSet<long> borderEdges,
+      HashSet<EdgeKey> borderEdges,
       SymMatrix[] quadrics) {
-      long key = EdgeKey(a, b);
+      var key = new EdgeKey(a, b);
       if (!edgeCounts.TryGetValue(key, out int count) || count != 1) return;
 
       isBorder[a] = true;
@@ -558,11 +726,8 @@ namespace BTAssetReader.Core.Geometry {
       else if (vertSubmesh[v] != submesh) vertSubmesh[v] = -2;
     }
 
-    private static long EdgeKey(int a, int b) =>
-      a < b ? (((long)a << 32) | (uint)b) : (((long)b << 32) | (uint)a);
-
-    private static void IncrementEdge(Dictionary<long, int> counts, int a, int b) {
-      long k = EdgeKey(a, b);
+    private static void IncrementEdge(Dictionary<EdgeKey, int> counts, int a, int b) {
+      var k = new EdgeKey(a, b);
       counts[k] = counts.TryGetValue(k, out int c) ? c + 1 : 1;
     }
 

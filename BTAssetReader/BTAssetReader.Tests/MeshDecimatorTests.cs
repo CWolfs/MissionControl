@@ -108,7 +108,20 @@ namespace BTAssetReader.Tests {
       assert(seamLeftCount == seamRightCount && seamLeftCount >= 9,
         $"Duplicated UV seam vertices should stay paired without cracking (left={seamLeftCount}, right={seamRightCount})");
 
-      Console.WriteLine($"MeshDecimator verified: 512 -> LOD1={t1}, LOD2={t2}; multi-submesh 288 -> {multiTris}; strip 96 -> {stripTris}; seam 128 -> {seamTris}.");
+      // Single-pass DecimateMulti should produce descending LOD1 & LOD2 matching single calls
+      RawMeshData[] multiPass = MeshDecimator.DecimateMulti(src, new[] { 0.40f, 0.15f }, new[] { "Grid_M1", "Grid_M2" });
+      assert(multiPass.Length == 2 && multiPass[0] != null && multiPass[1] != null, "DecimateMulti should return both LODs");
+      int m1 = multiPass[0].SubMeshIndices[0].Length / 3;
+      int m2 = multiPass[1].SubMeshIndices[0].Length / 3;
+      assert(m1 == t1 && m2 == t2, $"DecimateMulti progressive pass should match single-pass counts (got {m1}/{m2}, expected {t1}/{t2})");
+
+      // Heavy UV-seam fallback (Phase 2): aggressive reduction below interior-only limit should still reach target
+      RawMeshData seamLod2 = MeshDecimator.Decimate(seamMesh, 0.15f, "Seam_LOD2");
+      int seamTris2 = seamLod2.SubMeshIndices[0].Length / 3;
+      assert(seamLod2 != null && seamTris2 <= 32 && seamTris2 >= 12,
+        $"Phase 2 seam fallback should reach aggressive target ratio (got {seamTris2} tris from 128)");
+
+      Console.WriteLine($"MeshDecimator verified: 512 -> LOD1={t1}, LOD2={t2}; multi-submesh 288 -> {multiTris}; strip 96 -> {stripTris}; seam 128 -> {seamTris}/{seamTris2}.");
     }
 
     private static RawMeshData BuildDuplicatedUvSeamGrid(int divsX, int divsZ) {
