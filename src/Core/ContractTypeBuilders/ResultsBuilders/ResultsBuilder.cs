@@ -76,6 +76,7 @@ namespace MissionControl.ContractTypeBuilders {
         case "SetStat": BuildSetStatResult(result); break;
         case "SetTag": BuildSetTagResult(result); break;
         case "PilotTags": BuildPilotTagsResult(result); break;
+        case "MechTags": BuildMechTagsResult(result); break;
         case "SetAIPatrolRoute": BuildSetAIPatrolRouteResult(result); break;
         case "SetAIBehaviourTree": BuildSetAIBehaviourTreeResult(result); break;
         case "SwapTeams": BuildSwapTeamsResult(result); break;
@@ -651,6 +652,77 @@ namespace MissionControl.ContractTypeBuilders {
       result.Team = team;
       result.TargetTags = targetTags;
       result.PilotId = pilotId;
+      result.AliveOnly = aliveOnly;
+      result.Operation = operation;
+      result.Tag = tag;
+
+      results.Add(result);
+    }
+
+    private void BuildMechTagsResult(JObject resultObject) {
+      Main.LogDebug("[BuildMechTagsResult] Building 'MechTags' result");
+      string[] targetTags = ReadStringArray(resultObject, "TargetTags", "BuildMechTagsResult");
+      string mechDefId = resultObject.ContainsKey("MechDefId") ? resultObject["MechDefId"]?.ToString() ?? "" : "";
+      string regionGuid = resultObject.ContainsKey("RegionGuid") ? resultObject["RegionGuid"]?.ToString() ?? "" : "";
+
+      string team = "Player1";
+      if (resultObject.ContainsKey("Team")) {
+        string teamRaw = resultObject["Team"]?.ToString()?.Trim() ?? "";
+        team = string.IsNullOrEmpty(teamRaw) ? "Any" : teamRaw;
+      }
+
+      bool aliveOnly = true;
+      if (resultObject.ContainsKey("AliveOnly")) {
+        if (resultObject["AliveOnly"].Type == JTokenType.Boolean) {
+          aliveOnly = (bool)resultObject["AliveOnly"];
+        } else if (!bool.TryParse(resultObject["AliveOnly"].ToString(), out aliveOnly)) {
+          Main.Logger.LogWarning($"[BuildMechTagsResult] Invalid 'AliveOnly' value '{resultObject["AliveOnly"]}'. Defaulting to true.");
+          aliveOnly = true;
+        }
+      }
+
+      MechTargetType targetType = MechTargetType.EncounterTags;
+      if (resultObject.ContainsKey("TargetType")) {
+        string targetTypeRaw = resultObject["TargetType"]?.ToString() ?? "";
+        if (!Enum.TryParse(targetTypeRaw, true, out targetType) || !Enum.IsDefined(typeof(MechTargetType), targetType)) {
+          Main.Logger.LogError($"[BuildMechTagsResult] Invalid 'TargetType' value '{targetTypeRaw}'. Skipping result.");
+          return;
+        }
+      } else if (!string.IsNullOrEmpty(mechDefId) && targetTags.Length == 0) {
+        targetType = MechTargetType.MechDefId;
+      } else if (!string.IsNullOrEmpty(regionGuid) && targetTags.Length == 0) {
+        targetType = MechTargetType.Region;
+      }
+
+      EventUnitRole eventUnitRole = EventUnitRole.AffectedUnit;
+      if (resultObject.ContainsKey("EventUnitRole")) {
+        string eventUnitRoleRaw = resultObject["EventUnitRole"]?.ToString() ?? "";
+        if (!string.IsNullOrWhiteSpace(eventUnitRoleRaw)) {
+          if (!Enum.TryParse(eventUnitRoleRaw, true, out eventUnitRole) || !Enum.IsDefined(typeof(EventUnitRole), eventUnitRole)) {
+            Main.Logger.LogWarning($"[BuildMechTagsResult] Invalid 'EventUnitRole' value '{eventUnitRoleRaw}'. Defaulting to AffectedUnit.");
+            eventUnitRole = EventUnitRole.AffectedUnit;
+          }
+        }
+      }
+
+      TagOperation operation = TagOperation.Add;
+      if (resultObject.ContainsKey("Operation")) {
+        string operationRaw = resultObject["Operation"]?.ToString() ?? "";
+        if (!Enum.TryParse(operationRaw, true, out operation) || !Enum.IsDefined(typeof(TagOperation), operation)) {
+          Main.Logger.LogError($"[BuildMechTagsResult] Invalid 'Operation' value '{operationRaw}'. Skipping result.");
+          return;
+        }
+      }
+
+      string tag = resultObject.ContainsKey("Tag") ? resultObject["Tag"]?.ToString() ?? "" : "";
+
+      MechTagsResult result = ScriptableObject.CreateInstance<MechTagsResult>();
+      result.TargetType = targetType;
+      result.EventUnitRole = eventUnitRole;
+      result.RegionGuid = regionGuid;
+      result.Team = team;
+      result.TargetTags = targetTags;
+      result.MechDefId = mechDefId;
       result.AliveOnly = aliveOnly;
       result.Operation = operation;
       result.Tag = tag;
