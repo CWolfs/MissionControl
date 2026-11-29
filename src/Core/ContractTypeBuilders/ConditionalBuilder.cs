@@ -78,6 +78,8 @@ namespace MissionControl.ContractTypeBuilders {
         case "WhoKilled": BuildWhoKilledConditional(conditionalObject); break;
         case "LanceVisibleToPlayer": BuildLanceVisibleToPlayerConditional(conditionalObject); break;
         case "PlayerTonnage": BuildPlayerTonnageConditional(conditionalObject); break;
+        case "TonnageByTag": BuildTonnageByTagConditional(conditionalObject); break;
+        case "TagsOnUnitDefs": BuildTagsOnUnitDefsConditional(conditionalObject); break;
         default:
           Main.Logger.LogError($"[ChunkTypeBuilder.{contractTypeKey}] No valid conditional was built for '{type}'");
           break;
@@ -454,6 +456,105 @@ namespace MissionControl.ContractTypeBuilders {
       conditional.IncludeAllies = includeAllies;
 
       conditionalList.Add(new EncounterConditionalBox(conditional));
+    }
+
+    private void BuildTonnageByTagConditional(JObject conditionalObject) {
+      Main.LogDebug("[BuildTonnageByTagConditional] Building 'TonnageByTag' conditional");
+
+      string[] tags = ReadStringArray(conditionalObject, "Tags");
+      string operationRaw = conditionalObject.ContainsKey("Operation") ? conditionalObject["Operation"]?.ToString() : "GreaterThanOrEqualTo";
+      if (!Enum.TryParse(operationRaw, true, out TonnageOperation operation) || !Enum.IsDefined(typeof(TonnageOperation), operation)) {
+        Main.Logger.LogError($"[BuildTonnageByTagConditional] Invalid Operation '{operationRaw}'. Skipping conditional.");
+        return;
+      }
+
+      float tonnageValue = 0f;
+      if (conditionalObject.ContainsKey("TonnageValue") && conditionalObject["TonnageValue"].Type != JTokenType.Null) {
+        tonnageValue = (float)conditionalObject["TonnageValue"];
+      } else if (conditionalObject.ContainsKey("Tonnage") && conditionalObject["Tonnage"].Type != JTokenType.Null) {
+        tonnageValue = (float)conditionalObject["Tonnage"];
+      }
+
+      bool onlyAliveUnits = true;
+      if (conditionalObject.ContainsKey("OnlyAliveUnits") && conditionalObject["OnlyAliveUnits"].Type != JTokenType.Null) {
+        onlyAliveUnits = (bool)conditionalObject["OnlyAliveUnits"];
+      } else if (conditionalObject.ContainsKey("OnlyAlive") && conditionalObject["OnlyAlive"].Type != JTokenType.Null) {
+        onlyAliveUnits = (bool)conditionalObject["OnlyAlive"];
+      }
+
+      TonnageByTagConditional conditional = ScriptableObject.CreateInstance<TonnageByTagConditional>();
+      conditional.Tags = tags;
+      conditional.Operation = operation;
+      conditional.TonnageValue = tonnageValue;
+      conditional.OnlyAliveUnits = onlyAliveUnits;
+
+      conditionalList.Add(new EncounterConditionalBox(conditional));
+    }
+
+    private void BuildTagsOnUnitDefsConditional(JObject conditionalObject) {
+      Main.LogDebug("[BuildTagsOnUnitDefsConditional] Building 'TagsOnUnitDefs' conditional");
+
+      string lanceSpawnerGuid = conditionalObject.ContainsKey("LanceSpawnerGuid") && conditionalObject["LanceSpawnerGuid"].Type != JTokenType.Null
+        ? conditionalObject["LanceSpawnerGuid"].ToString().Trim()
+        : "";
+      string[] tags = ReadStringArray(conditionalObject, "Tags");
+      string[] unitDefTags = ReadStringArray(conditionalObject, "UnitDefTags");
+
+      UnitDefTagsTargetType targetType;
+      if (conditionalObject.ContainsKey("TargetType") && conditionalObject["TargetType"].Type != JTokenType.Null) {
+        string targetTypeRaw = conditionalObject["TargetType"].ToString();
+        if (!Enum.TryParse(targetTypeRaw, true, out targetType) || !Enum.IsDefined(typeof(UnitDefTagsTargetType), targetType)) {
+          Main.Logger.LogError($"[BuildTagsOnUnitDefsConditional] Invalid TargetType '{targetTypeRaw}'. Skipping conditional.");
+          return;
+        }
+      } else {
+        targetType = !string.IsNullOrEmpty(lanceSpawnerGuid) && tags.Length == 0
+          ? UnitDefTagsTargetType.LanceSpawner
+          : UnitDefTagsTargetType.Tags;
+      }
+
+      string matchModeRaw = conditionalObject.ContainsKey("MatchMode") && conditionalObject["MatchMode"].Type != JTokenType.Null
+        ? conditionalObject["MatchMode"].ToString()
+        : "All";
+      if (!Enum.TryParse(matchModeRaw, true, out TagMatchMode matchMode) || !Enum.IsDefined(typeof(TagMatchMode), matchMode)) {
+        Main.Logger.LogError($"[BuildTagsOnUnitDefsConditional] Invalid MatchMode '{matchModeRaw}'. Skipping conditional.");
+        return;
+      }
+
+      bool onlyAliveUnits = conditionalObject.ContainsKey("OnlyAliveUnits") && conditionalObject["OnlyAliveUnits"].Type != JTokenType.Null
+        ? (bool)conditionalObject["OnlyAliveUnits"]
+        : true;
+      bool requireAllUnitsToMatch = conditionalObject.ContainsKey("RequireAllUnitsToMatch") && conditionalObject["RequireAllUnitsToMatch"].Type != JTokenType.Null
+        ? (bool)conditionalObject["RequireAllUnitsToMatch"]
+        : false;
+
+      TagsOnUnitDefsConditional conditional = ScriptableObject.CreateInstance<TagsOnUnitDefsConditional>();
+      conditional.TargetType = targetType;
+      conditional.LanceSpawnerGuid = lanceSpawnerGuid;
+      conditional.Tags = tags;
+      conditional.OnlyAliveUnits = onlyAliveUnits;
+      conditional.MatchMode = matchMode;
+      conditional.RequireAllUnitsToMatch = requireAllUnitsToMatch;
+      conditional.UnitDefTags = unitDefTags;
+
+      conditionalList.Add(new EncounterConditionalBox(conditional));
+    }
+
+    private static string[] ReadStringArray(JObject obj, string propertyName) {
+      if (obj == null || !obj.ContainsKey(propertyName)) return Array.Empty<string>();
+      JToken token = obj[propertyName];
+      if (token is JArray array) {
+        return array
+          .Where(t => t.Type == JTokenType.String)
+          .Select(t => t.ToString().Trim())
+          .Where(s => !string.IsNullOrEmpty(s))
+          .ToArray();
+      }
+      if (token != null && token.Type == JTokenType.String) {
+        string single = token.ToString().Trim();
+        return string.IsNullOrEmpty(single) ? Array.Empty<string>() : new[] { single };
+      }
+      return Array.Empty<string>();
     }
   }
 }
