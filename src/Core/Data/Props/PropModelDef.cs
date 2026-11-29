@@ -119,6 +119,9 @@ namespace MissionControl.Data {
     public string ModelFilePath { get; set; }
 
     [JsonIgnore]
+    public string ModelDirectory { get; set; }
+
+    [JsonIgnore]
     public bool UsesFileForMesh {
       get {
         if (string.Equals(AssetSource, "File", StringComparison.OrdinalIgnoreCase)) return true;

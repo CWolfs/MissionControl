@@ -37,9 +37,9 @@ namespace MissionControl.Data {
       PropDecalDef newPropDecalDef = new PropDecalDef();
       newPropDecalDef.Key = Key;
       newPropDecalDef.Material = Material;
-      newPropDecalDef.Position = Position;
-      newPropDecalDef.Rotation = Rotation;
-      newPropDecalDef.Scale = Scale;
+      newPropDecalDef.Position = Position != null ? new VectorData(Position.Type, Position.Value) : new VectorData(VectorData.VectorType.Local, Vector3.zero);
+      newPropDecalDef.Rotation = Rotation != null ? new VectorData(Rotation.Type, Rotation.Value) : new VectorData(VectorData.VectorType.Local, Vector3.zero);
+      newPropDecalDef.Scale = Scale != null ? new VectorData(Scale.Type, Scale.Value) : new VectorData(VectorData.VectorType.Local, new Vector3(1, 1, 1));
       newPropDecalDef.SheetXCoordinate = SheetXCoordinate;
       newPropDecalDef.SheetYCoordinate = SheetYCoordinate;
       newPropDecalDef.Alpha = Alpha;

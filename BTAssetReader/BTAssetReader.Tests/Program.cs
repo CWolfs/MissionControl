@@ -344,6 +344,9 @@ f 1 4 3 2
           Assert(arena.ColMesh != null && arena.ColMesh.VertexCount > 1000, $"LZMA prop bundle should load COL mesh, got {arena?.ColMesh?.VertexCount}");
           Console.WriteLine($"Prop bundle verified: ArenaLargeOneSideOpenA LOD0={arena.Lod0Mesh.VertexCount} verts (7 submeshes), COL={arena.ColMesh.VertexCount} verts.");
         }
+        // 8h. QEM MeshDecimator (LOD1 / LOD2 generation)
+        MeshDecimatorTests.Run(Assert);
+
         Console.WriteLine($"Custom prop core verified: GLB/OBJ loaded, normalized to {finalHeight:F1}m, fractured into {chunksA.Count} chunks, auto-stump height={stumpHeight:F2}m.");
       } finally {
         try { Directory.Delete(tmpDir, true); } catch { }

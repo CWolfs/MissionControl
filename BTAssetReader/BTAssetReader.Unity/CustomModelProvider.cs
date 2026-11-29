@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using BTAssetReader.Core.CustomModels;
 using BTAssetReader.Core.Destruction;
@@ -36,6 +37,7 @@ namespace BTAssetReader.Unity {
     private readonly Dictionary<string, CustomUnityModelAsset> _models = new Dictionary<string, CustomUnityModelAsset>(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<SplitPieceAsset>> _proceduralSplits = new Dictionary<string, List<SplitPieceAsset>>(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Mesh> _autoStumpShells = new Dictionary<string, Mesh>(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Texture2D> _localTextures = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
 
     public CustomUnityModelAsset GetOrLoad(
       string cacheKey,
@@ -418,8 +420,85 @@ namespace BTAssetReader.Unity {
       }
     }
 
+    /// <summary>
+    /// Safely resolves a loose custom texture file inside <paramref name="modelDirectory"/>
+    /// (supporting both <c>local:textures/foo.png</c> and relative paths like <c>textures/foo.png</c>).
+    /// Normal maps are repacked to Unity DXT5nm (G=Y, A=X) and cached until <see cref="ClearAll"/>.
+    /// </summary>
+    public Texture2D LoadLocalTexture(string modelDirectory, string textureRef, string shaderPropertyName, Action<string> logWarning = null) {
+      if (string.IsNullOrEmpty(modelDirectory) || string.IsNullOrWhiteSpace(textureRef)) return null;
+      string raw = textureRef.Trim();
+      bool explicitLocal = raw.StartsWith("local:", StringComparison.OrdinalIgnoreCase);
+      string rel = explicitLocal ? raw.Substring(6).Trim() : raw;
+      if (string.IsNullOrEmpty(rel)) return null;
+
+      // Reject rooted paths and path-traversal attempts outside modelDirectory
+      if (Path.IsPathRooted(rel) || rel.IndexOf("..", StringComparison.Ordinal) >= 0) {
+        if (explicitLocal) logWarning?.Invoke($"[BTAssetReader.CustomModelProvider] Rejected unsafe local texture path '{textureRef}'.");
+        return null;
+      }
+
+      string fullPath;
+      try {
+        string rootFull = Path.GetFullPath(modelDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+        fullPath = Path.GetFullPath(Path.Combine(modelDirectory, rel.Replace('/', Path.DirectorySeparatorChar)));
+        if (!fullPath.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase)) {
+          if (explicitLocal) logWarning?.Invoke($"[BTAssetReader.CustomModelProvider] Rejected local texture outside model folder: '{textureRef}'.");
+          return null;
+        }
+      } catch {
+        return null;
+      }
+
+      if (!File.Exists(fullPath)) {
+        if (explicitLocal) logWarning?.Invoke($"[BTAssetReader.CustomModelProvider] Local texture not found: '{fullPath}'.");
+        return null;
+      }
+
+      string prop = shaderPropertyName ?? "";
+      bool isNormal = prop.Equals("_BumpMap", StringComparison.OrdinalIgnoreCase)
+        || prop.Equals("_DetailNormalMap", StringComparison.OrdinalIgnoreCase);
+      bool isLinear = isNormal
+        || prop.Equals("_MetallicGlossMap", StringComparison.OrdinalIgnoreCase)
+        || prop.Equals("_OcclusionMap", StringComparison.OrdinalIgnoreCase)
+        || prop.Equals("_SpecGlossMap", StringComparison.OrdinalIgnoreCase);
+
+      string kind = isNormal ? "normal" : (isLinear ? "linear" : "srgb");
+      string cacheKey = $"{fullPath}|{kind}";
+      if (_localTextures.TryGetValue(cacheKey, out Texture2D cached) && cached != null) {
+        return cached;
+      }
+
+      try {
+        byte[] bytes = File.ReadAllBytes(fullPath);
+        string texName = Path.GetFileNameWithoutExtension(fullPath);
+        Texture2D result;
+        if (isNormal) {
+          Texture2D rawNorm = DecodeImageTexture(null, bytes, $"{texName}_Raw", linear: true, markNonReadable: false, track: false, logWarning);
+          if (rawNorm == null) return null;
+          Texture2D packed = ConvertRgbNormalToUnityDxt5nm(null, rawNorm, texName);
+          if (packed != null) {
+            UnityEngine.Object.Destroy(rawNorm);
+            result = packed;
+          } else {
+            result = rawNorm;
+          }
+        } else {
+          result = DecodeImageTexture(null, bytes, texName, linear: isLinear, markNonReadable: true, track: false, logWarning);
+        }
+
+        if (result != null) {
+          _localTextures[cacheKey] = result;
+        }
+        return result;
+      } catch (Exception ex) {
+        logWarning?.Invoke($"[BTAssetReader.CustomModelProvider] Failed to load local texture '{fullPath}': {ex.Message}");
+        return null;
+      }
+    }
+
     private static T Track<T>(CustomUnityModelAsset asset, T obj) where T : UnityEngine.Object {
-      if (obj != null) asset.OwnedObjects.Add(obj);
+      if (asset != null && obj != null) asset.OwnedObjects.Add(obj);
       return obj;
     }
 
@@ -431,6 +510,7 @@ namespace BTAssetReader.Unity {
       _models.Clear();
       _proceduralSplits.Clear();
       _autoStumpShells.Clear();
+      _localTextures.Clear();
     }
 
     public void ClearAll() {
@@ -455,6 +535,11 @@ namespace BTAssetReader.Unity {
         if (shell != null) UnityEngine.Object.Destroy(shell);
       }
       _autoStumpShells.Clear();
+
+      foreach (var tex in _localTextures.Values) {
+        if (tex != null) UnityEngine.Object.Destroy(tex);
+      }
+      _localTextures.Clear();
     }
   }
 }

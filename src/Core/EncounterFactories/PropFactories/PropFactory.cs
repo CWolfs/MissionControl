@@ -570,10 +570,22 @@ namespace MissionControl.EncounterFactories {
             continue;
           }
 
-          // First look for Texture in bundle
-          Texture texture = bundleItem?.BundlePath != null ? AssetBundleLoader.GetAsset<Texture>(bundleItem.BundlePath, textureName) : null;
+          // 0. Check for a loose custom texture file inside the prop's model folder (local:textures/... or relative file)
+          Texture texture = null;
+          if (bundleItem is PropModelDef pmd && !string.IsNullOrEmpty(pmd.ModelDirectory)) {
+            texture = CustomModelProvider.Instance.LoadLocalTexture(
+              pmd.ModelDirectory,
+              textureName,
+              propertyName,
+              msg => Main.Logger.LogWarning(msg));
+          }
 
-          // Otherwise look for texture in game memory, then BattleTech_Data
+          // 1. Look for Texture in bundle
+          if (texture == null && bundleItem?.BundlePath != null) {
+            texture = AssetBundleLoader.GetAsset<Texture>(bundleItem.BundlePath, textureName);
+          }
+
+          // 2. Otherwise look for texture in game memory, then BattleTech_Data
           if (texture == null) texture = UnityGameInstance.Instance.Game.DataManager.TextureManager.GetLoadedTexture(textureName);
           if (texture == null) texture = GameAssetProvider.Instance.TryLoadTexture(textureName);
 
@@ -629,6 +641,16 @@ namespace MissionControl.EncounterFactories {
         return parsed;
       }
       return Color.white;
+    }
+
+    private static string BuildGeneratedMaterialCacheKey(IBundleItem bundleItem, PropMaterialDef propMaterialDef) {
+      string scope = bundleItem is PropModelDef pmd && !string.IsNullOrEmpty(pmd.Key)
+        ? $"{pmd.Key}|{pmd.ModelDirectory ?? ""}"
+        : (bundleItem?.BundlePath ?? "shared");
+      string propSig = propMaterialDef.MaterialProperties != null
+        ? propMaterialDef.MaterialProperties.ToString(Newtonsoft.Json.Formatting.None)
+        : "";
+      return $"{scope}|{propMaterialDef.Name ?? ""}|{propMaterialDef.Shader ?? ""}|{propSig}";
     }
 
     protected Material BuildMaterialForRenderer(Mesh mesh, IBundleItem bundleItem, PropMaterialDef materialDef) {
@@ -720,11 +742,12 @@ namespace MissionControl.EncounterFactories {
         if (!string.IsNullOrEmpty(propMaterialDef.Shader)) {
           Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Shader provided for PropMaterialDef '{propMaterialDef.Name}' so building Material with specific shader '{propMaterialDef.Shader}' and MaterialProperties '{propMaterialDef.MaterialProperties}'");
           Material material = null;
+          string matCacheKey = BuildGeneratedMaterialCacheKey(bundleItem, propMaterialDef);
 
           // Check for cached generated Material first
-          if (MissionControl.Instance.GeneratedMaterials.ContainsKey(propMaterialDef.Name)) {
+          if (MissionControl.Instance.GeneratedMaterials.TryGetValue(matCacheKey, out Material cachedMat) && cachedMat != null) {
             Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Using cached runtime generated material '{propMaterialDef.Name}'");
-            material = MissionControl.Instance.GeneratedMaterials[propMaterialDef.Name];
+            material = cachedMat;
           } else {
             Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Generating cached runtime generated material '{propMaterialDef.Name}'");
 
@@ -742,7 +765,7 @@ namespace MissionControl.EncounterFactories {
               JObject materialProperties = propMaterialDef.MaterialProperties;
               SetMaterialProperties(bundleItem, material, materialProperties);
 
-              MissionControl.Instance.GeneratedMaterials.Add(propMaterialDef.Name, material);
+              MissionControl.Instance.GeneratedMaterials[matCacheKey] = material;
             }
           }
 
@@ -750,11 +773,12 @@ namespace MissionControl.EncounterFactories {
         } else if (propMaterialDef.MaterialProperties != null) {
           Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Texture/properties provided for PropMaterialDef '{propMaterialDef.Name}' so building Material with default shader 'BattleTech Standard'");
           Material material = null;
+          string matCacheKey = BuildGeneratedMaterialCacheKey(bundleItem, propMaterialDef);
 
           // Check for cached generated Material first
-          if (MissionControl.Instance.GeneratedMaterials.ContainsKey(propMaterialDef.Name)) {
+          if (MissionControl.Instance.GeneratedMaterials.TryGetValue(matCacheKey, out Material cachedMat) && cachedMat != null) {
             Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Using cached runtime generated material '{propMaterialDef.Name}'");
-            material = MissionControl.Instance.GeneratedMaterials[propMaterialDef.Name];
+            material = cachedMat;
           } else {
             Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Generating cached runtime generated material '{propMaterialDef.Name}'");
 
@@ -769,7 +793,7 @@ namespace MissionControl.EncounterFactories {
               JObject materialProperties = propMaterialDef.MaterialProperties;
               SetMaterialProperties(bundleItem, material, materialProperties);
 
-              MissionControl.Instance.GeneratedMaterials.Add(propMaterialDef.Name, material);
+              MissionControl.Instance.GeneratedMaterials[matCacheKey] = material;
             }
           }
 

@@ -546,6 +546,7 @@ namespace MissionControl {
         Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef Scale: " + propModelDef.Scale.ToString());
 
         // Resolve custom file model (.glb / .obj) if present in the model directory
+        propModelDef.ModelDirectory = modelDirectory;
         propModelDef.ModelFilePath = BTAssetReader.Core.CustomModels.CustomModelLoader.FindModelFileInDirectory(modelDirectory, propModelDef.ModelFile);
         if (!string.IsNullOrEmpty(propModelDef.ModelFilePath)) {
           Main.Logger.Log("[DataManager.LoadPropModelData] Custom model file found for '" + propModelDef.Key + "': " + propModelDef.ModelFilePath);
