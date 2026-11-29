@@ -643,7 +643,7 @@ namespace MissionControl.ContractTypeBuilders {
         }
       }
 
-      string tag = resultObject.ContainsKey("Tag") ? resultObject["Tag"].ToString() : "";
+      string[] tags = ReadTagsWithLegacyFallback(resultObject, "BuildPilotTagsResult");
 
       PilotTagsResult result = ScriptableObject.CreateInstance<PilotTagsResult>();
       result.TargetType = targetType;
@@ -654,7 +654,7 @@ namespace MissionControl.ContractTypeBuilders {
       result.PilotId = pilotId;
       result.AliveOnly = aliveOnly;
       result.Operation = operation;
-      result.Tag = tag;
+      result.Tags = tags;
 
       results.Add(result);
     }
@@ -714,7 +714,7 @@ namespace MissionControl.ContractTypeBuilders {
         }
       }
 
-      string tag = resultObject.ContainsKey("Tag") ? resultObject["Tag"]?.ToString() ?? "" : "";
+      string[] tags = ReadTagsWithLegacyFallback(resultObject, "BuildMechTagsResult");
 
       MechTagsResult result = ScriptableObject.CreateInstance<MechTagsResult>();
       result.TargetType = targetType;
@@ -725,9 +725,36 @@ namespace MissionControl.ContractTypeBuilders {
       result.MechDefId = mechDefId;
       result.AliveOnly = aliveOnly;
       result.Operation = operation;
-      result.Tag = tag;
+      result.Tags = tags;
 
       results.Add(result);
+    }
+
+    private static string[] ReadTagsWithLegacyFallback(JObject resultObject, string caller) {
+      List<string> merged = new List<string>();
+      HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+      string[] arrayTags = ReadStringArray(resultObject, "Tags", caller);
+      for (int i = 0; i < arrayTags.Length; i++) {
+        string trimmed = arrayTags[i]?.Trim();
+        if (!string.IsNullOrEmpty(trimmed) && seen.Add(trimmed)) {
+          merged.Add(trimmed);
+        }
+      }
+
+      if (resultObject.ContainsKey("Tag")) {
+        JToken legacyToken = resultObject["Tag"];
+        if (legacyToken != null && legacyToken.Type == JTokenType.String) {
+          string legacyTag = legacyToken.ToString().Trim();
+          if (!string.IsNullOrEmpty(legacyTag) && seen.Add(legacyTag)) {
+            merged.Add(legacyTag);
+          }
+        } else if (legacyToken != null && legacyToken.Type != JTokenType.Null) {
+          Main.Logger.LogWarning($"[{caller}] Legacy 'Tag' field must be a string. Ignoring '{legacyToken}'.");
+        }
+      }
+
+      return merged.ToArray();
     }
 
     private static string[] ReadStringArray(JObject resultObject, string fieldName, string caller) {

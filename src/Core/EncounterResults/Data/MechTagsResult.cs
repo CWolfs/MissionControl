@@ -13,7 +13,7 @@ using System.Reflection;
 using MissionControl.Data;
 
 /**
-This result adds or removes a tag on one or more Mechs selected by triggering event, region, encounter tags, team, or MechDef ID.
+This result adds or removes one or more tags on Mechs selected by triggering event, region, encounter tags, team, or MechDef ID.
 */
 namespace MissionControl.Result {
   public class MechTagsResult : EncounterResult {
@@ -25,12 +25,12 @@ namespace MissionControl.Result {
     public string MechDefId { get; set; } = "";
     public bool AliveOnly { get; set; } = true;
     public TagOperation Operation { get; set; } = TagOperation.Add;
-    public string Tag { get; set; } = "";
+    public string[] Tags { get; set; } = Array.Empty<string>();
 
     public override void Trigger(MessageCenterMessage inMessage, string triggeringName) {
-      string tag = Tag?.Trim();
-      if (string.IsNullOrEmpty(tag)) {
-        Main.Logger.LogError("[MechTagsResult] No tag provided. Skipping.");
+      string[] validTags = SanitiseTags(Tags);
+      if (validTags.Length == 0) {
+        Main.Logger.LogError("[MechTagsResult] No valid tags provided. Skipping.");
         return;
       }
 
@@ -47,19 +47,19 @@ namespace MissionControl.Result {
 
       switch (TargetType) {
         case MechTargetType.TriggeringUnit:
-          matchedCount = ApplyToTriggeringUnit(inMessage, combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToTriggeringUnit(inMessage, combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         case MechTargetType.Region:
-          matchedCount = ApplyToRegion(combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToRegion(combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         case MechTargetType.EncounterTags:
-          matchedCount = ApplyToEncounterTags(combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToEncounterTags(combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         case MechTargetType.Team:
-          matchedCount = ApplyToTeam(combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToTeam(combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         case MechTargetType.MechDefId:
-          matchedCount = ApplyToMechDefId(combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToMechDefId(combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         default:
           Main.Logger.LogError($"[MechTagsResult] Unsupported TargetType '{TargetType}'. Skipping.");
@@ -71,7 +71,21 @@ namespace MissionControl.Result {
       }
     }
 
-    private int ApplyToTriggeringUnit(MessageCenterMessage inMessage, CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private static string[] SanitiseTags(string[] rawTags) {
+      if (rawTags == null || rawTags.Length == 0) return Array.Empty<string>();
+
+      List<string> cleaned = new List<string>(rawTags.Length);
+      HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+      for (int i = 0; i < rawTags.Length; i++) {
+        string trimmed = rawTags[i]?.Trim();
+        if (!string.IsNullOrEmpty(trimmed) && seen.Add(trimmed)) {
+          cleaned.Add(trimmed);
+        }
+      }
+      return cleaned.ToArray();
+    }
+
+    private int ApplyToTriggeringUnit(MessageCenterMessage inMessage, CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       if (inMessage == null) {
@@ -98,8 +112,8 @@ namespace MissionControl.Result {
         return 0;
       }
 
-      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' Role '{EventUnitRole}' Mech '{mech.DisplayName}' Operation '{Operation}' Tag '{tag}'");
-      return ApplyToMech(mech, combatState, simGame, tag, processedTagSets) ? 1 : 0;
+      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' Role '{EventUnitRole}' Mech '{mech.DisplayName}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
+      return ApplyToMech(mech, combatState, simGame, tags, processedTagSets) ? 1 : 0;
     }
 
     private AbstractActor ResolveActorFromMessage(MessageCenterMessage inMessage, CombatGameState combatState) {
@@ -136,7 +150,7 @@ namespace MissionControl.Result {
       return combatState.ItemRegistry.GetItemByGUID<AbstractActor>(guid);
     }
 
-    private int ApplyToRegion(CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private int ApplyToRegion(CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       if (string.IsNullOrEmpty(RegionGuid)) {
@@ -166,7 +180,7 @@ namespace MissionControl.Result {
       }
 
       EncounterLayerData layerData = ResolveGridLayerData(combatState.EncounterLayerData ?? MissionControl.Instance.EncounterLayerData);
-      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' RegionGuid '{RegionGuid}' Team '{Team}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tag '{tag}'");
+      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' RegionGuid '{RegionGuid}' Team '{Team}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
 
       int matchedCount = 0;
       foreach (AbstractActor actor in combatState.AllActors) {
@@ -184,7 +198,7 @@ namespace MissionControl.Result {
           continue;
         }
 
-        if (ApplyToMech(mech, combatState, simGame, tag, processedTagSets)) {
+        if (ApplyToMech(mech, combatState, simGame, tags, processedTagSets)) {
           matchedCount++;
         }
       }
@@ -209,7 +223,7 @@ namespace MissionControl.Result {
       return null;
     }
 
-    private int ApplyToEncounterTags(CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private int ApplyToEncounterTags(CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       string[] validTargetTags = TargetTags?.Select(t => t?.Trim()).Where(t => !string.IsNullOrEmpty(t)).ToArray() ?? Array.Empty<string>();
@@ -225,7 +239,7 @@ namespace MissionControl.Result {
         return 0;
       }
 
-      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' TargetTags '{string.Join(",", validTargetTags)}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tag '{tag}'");
+      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' TargetTags '{string.Join(",", validTargetTags)}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
       List<ICombatant> combatants = ObjectiveGameLogic.GetTaggedCombatants(combatState, new TagSet(validTargetTags));
       Main.LogDebug($"[MechTagsResult] Found '{combatants.Count}' tagged combatants");
 
@@ -238,7 +252,7 @@ namespace MissionControl.Result {
 
         if (AliveOnly && mech.IsDead) continue;
 
-        if (ApplyToMech(mech, combatState, simGame, tag, processedTagSets)) {
+        if (ApplyToMech(mech, combatState, simGame, tags, processedTagSets)) {
           matchedCount++;
         }
       }
@@ -246,7 +260,7 @@ namespace MissionControl.Result {
       return matchedCount;
     }
 
-    private int ApplyToTeam(CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private int ApplyToTeam(CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       if (combatState == null) {
@@ -262,7 +276,7 @@ namespace MissionControl.Result {
         return 0;
       }
 
-      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' Team '{Team}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tag '{tag}'");
+      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' Team '{Team}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
 
       int matchedCount = 0;
       foreach (AbstractActor actor in combatState.AllActors) {
@@ -275,7 +289,7 @@ namespace MissionControl.Result {
           continue;
         }
 
-        if (ApplyToMech(mech, combatState, simGame, tag, processedTagSets)) {
+        if (ApplyToMech(mech, combatState, simGame, tags, processedTagSets)) {
           matchedCount++;
         }
       }
@@ -283,7 +297,7 @@ namespace MissionControl.Result {
       return matchedCount;
     }
 
-    private int ApplyToMechDefId(CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private int ApplyToMechDefId(CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       string mechDefId = MechDefId?.Trim();
@@ -293,14 +307,14 @@ namespace MissionControl.Result {
         return 0;
       }
 
-      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' MechDefId '{mechDefId}' Operation '{Operation}' Tag '{tag}'");
+      Main.LogDebug($"[MechTagsResult] Triggering for TargetType '{TargetType}' MechDefId '{mechDefId}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
 
       int matchedCount = 0;
       if (combatState != null) {
         foreach (Mech mech in combatState.AllMechs) {
           if (mech?.MechDef?.MechTags == null) continue;
           if (string.Equals(mech.MechDef.Description?.Id, mechDefId, StringComparison.Ordinal)) {
-            if (ApplyToMech(mech, combatState, simGame, tag, processedTagSets)) {
+            if (ApplyToMech(mech, combatState, simGame, tags, processedTagSets)) {
               matchedCount++;
             }
           }
@@ -311,7 +325,7 @@ namespace MissionControl.Result {
         foreach (MechDef activeMech in simGame.ActiveMechs.Values) {
           if (activeMech?.MechTags == null) continue;
           if (string.Equals(activeMech.Description?.Id, mechDefId, StringComparison.Ordinal)) {
-            if (ApplyOperation(activeMech.MechTags, tag, processedTagSets, $"SimGame.ActiveMechs ({mechDefId})")) {
+            if (ApplyOperation(activeMech.MechTags, tags, processedTagSets, $"SimGame.ActiveMechs ({mechDefId})")) {
               matchedCount++;
             }
           }
@@ -332,7 +346,7 @@ namespace MissionControl.Result {
 
     private static readonly MethodInfo MemberwiseCloneMethod = AccessTools.Method(typeof(object), "MemberwiseClone");
 
-    private bool ApplyToMech(Mech mech, CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets) {
+    private bool ApplyToMech(Mech mech, CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets) {
       if (mech?.MechDef?.MechTags == null) {
         Main.Logger.LogWarning($"[MechTagsResult] Skipping Mech '{mech?.DisplayName ?? "null"}' with no MechDef or MechTags.");
         return false;
@@ -345,34 +359,37 @@ namespace MissionControl.Result {
         // Owned player bay Mech: preserve canonical GUID and live references so mid-contract save/reload
         // (SerializableReferenceContainer keys by MechDef.GUID with SimGameState dehydrated first) and
         // post-contract ResolveCompleteContract keep the updated MechTags.
-        bool applied = ApplyOperation(mech.MechDef.MechTags, tag, processedTagSets, label);
+        bool applied = ApplyOperation(mech.MechDef.MechTags, tags, processedTagSets, label);
         if (!ReferenceEquals(owningBayMechDef, mech.MechDef) && owningBayMechDef.MechTags != null) {
-          ApplyOperation(owningBayMechDef.MechTags, tag, processedTagSets, $"SimGame.ActiveMechs ({label})");
+          ApplyOperation(owningBayMechDef.MechTags, tags, processedTagSets, $"SimGame.ActiveMechs ({label})");
         }
         return applied;
       }
 
-      if (!WillModifyTagSet(mech.MechDef.MechTags, tag)) {
-        return ApplyOperation(mech.MechDef.MechTags, tag, processedTagSets, label);
+      if (!WillModifyAnyTag(mech.MechDef.MechTags, tags)) {
+        return ApplyOperation(mech.MechDef.MechTags, tags, processedTagSets, label);
       }
 
       if (NeedsIsolation(combatState, mech)) {
         IsolateSharedNpcMechDef(mech);
       }
 
-      return ApplyOperation(mech.MechDef.MechTags, tag, processedTagSets, label);
+      return ApplyOperation(mech.MechDef.MechTags, tags, processedTagSets, label);
     }
 
-    private bool WillModifyTagSet(TagSet mechTags, string tag) {
-      if (mechTags == null) return false;
-      switch (Operation) {
-        case TagOperation.Add:
-          return !mechTags.Contains(tag);
-        case TagOperation.Remove:
-          return FindStoredTag(mechTags, tag) != null;
-        default:
-          return false;
+    private bool WillModifyAnyTag(TagSet mechTags, string[] tags) {
+      if (mechTags == null || tags == null) return false;
+      for (int i = 0; i < tags.Length; i++) {
+        switch (Operation) {
+          case TagOperation.Add:
+            if (!mechTags.Contains(tags[i])) return true;
+            break;
+          case TagOperation.Remove:
+            if (FindStoredTag(mechTags, tags[i]) != null) return true;
+            break;
+        }
       }
+      return false;
     }
 
     private static string FindStoredTag(TagSet mechTags, string tag) {
@@ -437,7 +454,7 @@ namespace MissionControl.Result {
       mech.MechDef = isolated;
     }
 
-    private bool ApplyOperation(TagSet mechTags, string tag, List<TagSet> processedTagSets, string mechLabel) {
+    private bool ApplyOperation(TagSet mechTags, string[] tags, List<TagSet> processedTagSets, string mechLabel) {
       for (int i = 0; i < processedTagSets.Count; i++) {
         if (ReferenceEquals(processedTagSets[i], mechTags)) {
           return false;
@@ -448,28 +465,33 @@ namespace MissionControl.Result {
 
       switch (Operation) {
         case TagOperation.Add:
-          if (mechTags.Contains(tag)) {
-            Main.LogDebug($"[MechTagsResult] Mech '{mechLabel}' already has tag '{tag}'");
-          } else {
-            mechTags.Add(tag);
-            Main.LogDebug($"[MechTagsResult] Added tag '{tag}' to Mech '{mechLabel}'");
-          }
-          return true;
-        case TagOperation.Remove: {
-          // TagSet.Contains is case-insensitive while TagSet.Remove uses case-sensitive Array.IndexOf.
-          // Resolve the stored spelling so mixed-case removals actually remove the tag.
-          string storedTag = FindStoredTag(mechTags, tag);
-          if (storedTag != null) {
-            if (mechTags.Remove(storedTag)) {
-              Main.LogDebug($"[MechTagsResult] Removed tag '{storedTag}' from Mech '{mechLabel}'");
+          for (int i = 0; i < tags.Length; i++) {
+            string tag = tags[i];
+            if (mechTags.Contains(tag)) {
+              Main.LogDebug($"[MechTagsResult] Mech '{mechLabel}' already has tag '{tag}'");
             } else {
-              Main.Logger.LogWarning($"[MechTagsResult] Failed to remove tag '{storedTag}' from Mech '{mechLabel}'");
+              mechTags.Add(tag);
+              Main.LogDebug($"[MechTagsResult] Added tag '{tag}' to Mech '{mechLabel}'");
             }
-          } else {
-            Main.LogDebug($"[MechTagsResult] Mech '{mechLabel}' does not have tag '{tag}'");
           }
           return true;
-        }
+        case TagOperation.Remove:
+          // TagSet.Contains is case-insensitive while TagSet.Remove uses case-sensitive Array.IndexOf.
+          // Resolve the stored spelling so mixed-case removals actually remove each tag.
+          for (int i = 0; i < tags.Length; i++) {
+            string tag = tags[i];
+            string storedTag = FindStoredTag(mechTags, tag);
+            if (storedTag != null) {
+              if (mechTags.Remove(storedTag)) {
+                Main.LogDebug($"[MechTagsResult] Removed tag '{storedTag}' from Mech '{mechLabel}'");
+              } else {
+                Main.Logger.LogWarning($"[MechTagsResult] Failed to remove tag '{storedTag}' from Mech '{mechLabel}'");
+              }
+            } else {
+              Main.LogDebug($"[MechTagsResult] Mech '{mechLabel}' does not have tag '{tag}'");
+            }
+          }
+          return true;
         default:
           Main.Logger.LogWarning($"[MechTagsResult] Unsupported TagOperation '{Operation}'");
           return false;

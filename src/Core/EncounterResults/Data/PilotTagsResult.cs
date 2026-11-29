@@ -10,7 +10,7 @@ using System.Linq;
 using MissionControl.Data;
 
 /**
-This result adds or removes a tag on one or more pilots selected by triggering event, region, encounter tags, team, or pilot definition ID.
+This result adds or removes one or more tags on pilots selected by triggering event, region, encounter tags, team, or pilot definition ID.
 */
 namespace MissionControl.Result {
   public class PilotTagsResult : EncounterResult {
@@ -22,12 +22,12 @@ namespace MissionControl.Result {
     public string PilotId { get; set; } = "";
     public bool AliveOnly { get; set; } = false;
     public TagOperation Operation { get; set; } = TagOperation.Add;
-    public string Tag { get; set; } = "";
+    public string[] Tags { get; set; } = Array.Empty<string>();
 
     public override void Trigger(MessageCenterMessage inMessage, string triggeringName) {
-      string tag = Tag?.Trim();
-      if (string.IsNullOrEmpty(tag)) {
-        Main.Logger.LogError("[PilotTagsResult] No tag provided. Skipping.");
+      string[] validTags = SanitiseTags(Tags);
+      if (validTags.Length == 0) {
+        Main.Logger.LogError("[PilotTagsResult] No valid tags provided. Skipping.");
         return;
       }
 
@@ -44,19 +44,19 @@ namespace MissionControl.Result {
 
       switch (TargetType) {
         case PilotTargetType.TriggeringUnit:
-          matchedCount = ApplyToTriggeringUnit(inMessage, combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToTriggeringUnit(inMessage, combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         case PilotTargetType.Region:
-          matchedCount = ApplyToRegion(combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToRegion(combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         case PilotTargetType.EncounterTags:
-          matchedCount = ApplyToEncounterTags(combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToEncounterTags(combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         case PilotTargetType.Team:
-          matchedCount = ApplyToTeam(combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToTeam(combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         case PilotTargetType.PilotId:
-          matchedCount = ApplyToPilotId(combatState, simGame, tag, processedTagSets, out validationFailed);
+          matchedCount = ApplyToPilotId(combatState, simGame, validTags, processedTagSets, out validationFailed);
           break;
         default:
           Main.Logger.LogError($"[PilotTagsResult] Unsupported TargetType '{TargetType}'. Skipping.");
@@ -68,7 +68,21 @@ namespace MissionControl.Result {
       }
     }
 
-    private int ApplyToTriggeringUnit(MessageCenterMessage inMessage, CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private static string[] SanitiseTags(string[] rawTags) {
+      if (rawTags == null || rawTags.Length == 0) return Array.Empty<string>();
+
+      List<string> cleaned = new List<string>(rawTags.Length);
+      HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+      for (int i = 0; i < rawTags.Length; i++) {
+        string trimmed = rawTags[i]?.Trim();
+        if (!string.IsNullOrEmpty(trimmed) && seen.Add(trimmed)) {
+          cleaned.Add(trimmed);
+        }
+      }
+      return cleaned.ToArray();
+    }
+
+    private int ApplyToTriggeringUnit(MessageCenterMessage inMessage, CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       if (inMessage == null) {
@@ -90,8 +104,8 @@ namespace MissionControl.Result {
         return 0;
       }
 
-      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' Role '{EventUnitRole}' Actor '{actor.DisplayName}' Operation '{Operation}' Tag '{tag}'");
-      return ApplyToActor(actor, combatState, simGame, tag, processedTagSets) ? 1 : 0;
+      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' Role '{EventUnitRole}' Actor '{actor.DisplayName}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
+      return ApplyToActor(actor, combatState, simGame, tags, processedTagSets) ? 1 : 0;
     }
 
     private AbstractActor ResolveActorFromMessage(MessageCenterMessage inMessage, CombatGameState combatState) {
@@ -128,7 +142,7 @@ namespace MissionControl.Result {
       return combatState.ItemRegistry.GetItemByGUID<AbstractActor>(guid);
     }
 
-    private int ApplyToRegion(CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private int ApplyToRegion(CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       if (string.IsNullOrEmpty(RegionGuid)) {
@@ -157,8 +171,8 @@ namespace MissionControl.Result {
         return 0;
       }
 
-      EncounterLayerData layerData = combatState.EncounterLayerData ?? MissionControl.Instance.EncounterLayerData;
-      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' RegionGuid '{RegionGuid}' Team '{Team}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tag '{tag}'");
+      EncounterLayerData layerData = ResolveGridLayerData(combatState.EncounterLayerData ?? MissionControl.Instance.EncounterLayerData);
+      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' RegionGuid '{RegionGuid}' Team '{Team}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
 
       int matchedCount = 0;
       foreach (AbstractActor actor in combatState.AllActors) {
@@ -171,7 +185,7 @@ namespace MissionControl.Result {
           : actor.IsInRegion(RegionGuid);
         if (!isInRegion) continue;
 
-        if (ApplyToActor(actor, combatState, simGame, tag, processedTagSets)) {
+        if (ApplyToActor(actor, combatState, simGame, tags, processedTagSets)) {
           matchedCount++;
         }
       }
@@ -179,7 +193,24 @@ namespace MissionControl.Result {
       return matchedCount;
     }
 
-    private int ApplyToEncounterTags(CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private static EncounterLayerData ResolveGridLayerData(EncounterLayerData layerData) {
+      if (layerData == null) return null;
+      if (layerData.mapEncounterLayerDataCells != null) return layerData;
+
+      UnityEngine.Transform parent = layerData.gameObject != null ? layerData.gameObject.transform.parent : null;
+      if (parent != null) {
+        foreach (UnityEngine.Transform sibling in parent) {
+          EncounterLayerData siblingLayer = sibling.GetComponent<EncounterLayerData>();
+          if (siblingLayer != null && siblingLayer.mapEncounterLayerDataCells != null) {
+            return siblingLayer;
+          }
+        }
+      }
+
+      return null;
+    }
+
+    private int ApplyToEncounterTags(CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       string[] validTargetTags = TargetTags?.Select(t => t?.Trim()).Where(t => !string.IsNullOrEmpty(t)).ToArray() ?? Array.Empty<string>();
@@ -195,7 +226,7 @@ namespace MissionControl.Result {
         return 0;
       }
 
-      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' TargetTags '{string.Join(",", validTargetTags)}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tag '{tag}'");
+      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' TargetTags '{string.Join(",", validTargetTags)}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
       List<ICombatant> combatants = ObjectiveGameLogic.GetTaggedCombatants(combatState, new TagSet(validTargetTags));
       Main.LogDebug($"[PilotTagsResult] Found '{combatants.Count}' tagged combatants");
 
@@ -208,7 +239,7 @@ namespace MissionControl.Result {
 
         if (AliveOnly && actor.IsDead) continue;
 
-        if (ApplyToActor(actor, combatState, simGame, tag, processedTagSets)) {
+        if (ApplyToActor(actor, combatState, simGame, tags, processedTagSets)) {
           matchedCount++;
         }
       }
@@ -216,7 +247,7 @@ namespace MissionControl.Result {
       return matchedCount;
     }
 
-    private int ApplyToTeam(CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private int ApplyToTeam(CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       if (combatState == null) {
@@ -232,7 +263,7 @@ namespace MissionControl.Result {
         return 0;
       }
 
-      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' Team '{Team}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tag '{tag}'");
+      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' Team '{Team}' AliveOnly '{AliveOnly}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
 
       int matchedCount = 0;
       foreach (AbstractActor actor in combatState.AllActors) {
@@ -240,7 +271,7 @@ namespace MissionControl.Result {
         if (AliveOnly && actor.IsDead) continue;
         if (!string.IsNullOrEmpty(requiredTeamGuid) && actor.team?.GUID != requiredTeamGuid) continue;
 
-        if (ApplyToActor(actor, combatState, simGame, tag, processedTagSets)) {
+        if (ApplyToActor(actor, combatState, simGame, tags, processedTagSets)) {
           matchedCount++;
         }
       }
@@ -248,7 +279,7 @@ namespace MissionControl.Result {
       return matchedCount;
     }
 
-    private int ApplyToPilotId(CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets, out bool validationFailed) {
+    private int ApplyToPilotId(CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets, out bool validationFailed) {
       validationFailed = false;
 
       string pilotId = PilotId?.Trim();
@@ -258,7 +289,7 @@ namespace MissionControl.Result {
         return 0;
       }
 
-      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' PilotId '{pilotId}' Operation '{Operation}' Tag '{tag}'");
+      Main.LogDebug($"[PilotTagsResult] Triggering for TargetType '{TargetType}' PilotId '{pilotId}' Operation '{Operation}' Tags '{string.Join(",", tags)}'");
 
       int matchedCount = 0;
       if (combatState != null) {
@@ -267,8 +298,10 @@ namespace MissionControl.Result {
           if (pilot?.pilotDef?.PilotTags == null) continue;
 
           if (string.Equals(pilot.pilotDef.Description?.Id, pilotId, StringComparison.Ordinal)) {
-            EnsureIsolatedCombatPilotDef(pilot);
-            if (ApplyOperation(pilot.pilotDef.PilotTags, tag, processedTagSets, pilotId)) {
+            if (WillModifyAnyTag(pilot.pilotDef.PilotTags, tags)) {
+              EnsureIsolatedCombatPilotDef(pilot);
+            }
+            if (ApplyOperation(pilot.pilotDef.PilotTags, tags, processedTagSets, pilotId)) {
               matchedCount++;
             }
           }
@@ -276,7 +309,7 @@ namespace MissionControl.Result {
       }
 
       if (simGame != null) {
-        matchedCount += ApplyToSimGamePilotById(simGame, pilotId, tag, processedTagSets);
+        matchedCount += ApplyToSimGamePilotById(simGame, pilotId, tags, processedTagSets);
       }
 
       return matchedCount;
@@ -291,7 +324,7 @@ namespace MissionControl.Result {
       return TeamUtils.GetTeamGuid(trimmedTeam);
     }
 
-    private bool ApplyToActor(AbstractActor actor, CombatGameState combatState, SimGameState simGame, string tag, List<TagSet> processedTagSets) {
+    private bool ApplyToActor(AbstractActor actor, CombatGameState combatState, SimGameState simGame, string[] tags, List<TagSet> processedTagSets) {
       Pilot pilot = actor.GetPilot();
       if (pilot?.pilotDef?.PilotTags == null) {
         Main.Logger.LogWarning($"[PilotTagsResult] Skipping actor '{actor.DisplayName}' with no pilot or pilot tags.");
@@ -305,8 +338,10 @@ namespace MissionControl.Result {
           pilot.IsPlayerCharacter &&
           string.Equals(pilotId, simGame.Commander.pilotDef.Description?.Id, StringComparison.Ordinal);
 
-      EnsureIsolatedCombatPilotDef(pilot);
-      bool matched = ApplyOperation(pilot.pilotDef.PilotTags, tag, processedTagSets, pilotId ?? actor.DisplayName);
+      if (WillModifyAnyTag(pilot.pilotDef.PilotTags, tags)) {
+        EnsureIsolatedCombatPilotDef(pilot);
+      }
+      bool matched = ApplyOperation(pilot.pilotDef.PilotTags, tags, processedTagSets, pilotId ?? actor.DisplayName);
 
       // Deployed player pilots automatically persist their combat PilotTags back to SimGameState via
       // Contract.CompleteContract -> Pilot.ToPilotDef -> SimGameState.ResolveCompleteContract.
@@ -314,7 +349,7 @@ namespace MissionControl.Result {
       // so mid-combat EvaluateTagConditional(Scope: Commander) checks stay consistent without risking
       // writes to unrelated roster pilots sharing a definition ID.
       if (shouldMirrorCommander) {
-        ApplyOperation(simGame.Commander.pilotDef.PilotTags, tag, processedTagSets, $"SimGame.Commander ({pilotId})");
+        ApplyOperation(simGame.Commander.pilotDef.PilotTags, tags, processedTagSets, $"SimGame.Commander ({pilotId})");
       }
 
       return matched;
@@ -331,12 +366,12 @@ namespace MissionControl.Result {
       pilot.pilotDef = isolatedDef;
     }
 
-    private int ApplyToSimGamePilotById(SimGameState simGame, string pilotId, string tag, List<TagSet> processedTagSets) {
+    private int ApplyToSimGamePilotById(SimGameState simGame, string pilotId, string[] tags, List<TagSet> processedTagSets) {
       int matchedCount = 0;
 
       if (simGame.Commander?.pilotDef?.PilotTags != null &&
           string.Equals(simGame.Commander.pilotDef.Description?.Id, pilotId, StringComparison.Ordinal)) {
-        if (ApplyOperation(simGame.Commander.pilotDef.PilotTags, tag, processedTagSets, $"SimGame.Commander ({pilotId})")) {
+        if (ApplyOperation(simGame.Commander.pilotDef.PilotTags, tags, processedTagSets, $"SimGame.Commander ({pilotId})")) {
           matchedCount++;
         }
       }
@@ -345,7 +380,7 @@ namespace MissionControl.Result {
         foreach (Pilot rosterPilot in simGame.PilotRoster) {
           if (rosterPilot?.pilotDef?.PilotTags == null) continue;
           if (string.Equals(rosterPilot.pilotDef.Description?.Id, pilotId, StringComparison.Ordinal)) {
-            if (ApplyOperation(rosterPilot.pilotDef.PilotTags, tag, processedTagSets, $"SimGame.PilotRoster ({pilotId})")) {
+            if (ApplyOperation(rosterPilot.pilotDef.PilotTags, tags, processedTagSets, $"SimGame.PilotRoster ({pilotId})")) {
               matchedCount++;
             }
           }
@@ -355,7 +390,32 @@ namespace MissionControl.Result {
       return matchedCount;
     }
 
-    private bool ApplyOperation(TagSet pilotTags, string tag, List<TagSet> processedTagSets, string pilotLabel) {
+    private bool WillModifyAnyTag(TagSet pilotTags, string[] tags) {
+      if (pilotTags == null || tags == null) return false;
+      for (int i = 0; i < tags.Length; i++) {
+        switch (Operation) {
+          case TagOperation.Add:
+            if (!pilotTags.Contains(tags[i])) return true;
+            break;
+          case TagOperation.Remove:
+            if (FindStoredTag(pilotTags, tags[i]) != null) return true;
+            break;
+        }
+      }
+      return false;
+    }
+
+    private static string FindStoredTag(TagSet pilotTags, string tag) {
+      if (pilotTags == null || string.IsNullOrEmpty(tag)) return null;
+      foreach (string existing in pilotTags) {
+        if (string.Equals(existing, tag, StringComparison.OrdinalIgnoreCase)) {
+          return existing;
+        }
+      }
+      return null;
+    }
+
+    private bool ApplyOperation(TagSet pilotTags, string[] tags, List<TagSet> processedTagSets, string pilotLabel) {
       for (int i = 0; i < processedTagSets.Count; i++) {
         if (ReferenceEquals(processedTagSets[i], pilotTags)) {
           return false;
@@ -366,19 +426,31 @@ namespace MissionControl.Result {
 
       switch (Operation) {
         case TagOperation.Add:
-          if (pilotTags.Contains(tag)) {
-            Main.LogDebug($"[PilotTagsResult] Pilot '{pilotLabel}' already has tag '{tag}'");
-          } else {
-            pilotTags.Add(tag);
-            Main.LogDebug($"[PilotTagsResult] Added tag '{tag}' to pilot '{pilotLabel}'");
+          for (int i = 0; i < tags.Length; i++) {
+            string tag = tags[i];
+            if (pilotTags.Contains(tag)) {
+              Main.LogDebug($"[PilotTagsResult] Pilot '{pilotLabel}' already has tag '{tag}'");
+            } else {
+              pilotTags.Add(tag);
+              Main.LogDebug($"[PilotTagsResult] Added tag '{tag}' to pilot '{pilotLabel}'");
+            }
           }
           return true;
         case TagOperation.Remove:
-          if (pilotTags.Contains(tag)) {
-            pilotTags.Remove(tag);
-            Main.LogDebug($"[PilotTagsResult] Removed tag '{tag}' from pilot '{pilotLabel}'");
-          } else {
-            Main.LogDebug($"[PilotTagsResult] Pilot '{pilotLabel}' does not have tag '{tag}'");
+          // TagSet.Contains is case-insensitive while TagSet.Remove uses case-sensitive Array.IndexOf.
+          // Resolve the stored spelling so mixed-case removals actually remove each tag.
+          for (int i = 0; i < tags.Length; i++) {
+            string tag = tags[i];
+            string storedTag = FindStoredTag(pilotTags, tag);
+            if (storedTag != null) {
+              if (pilotTags.Remove(storedTag)) {
+                Main.LogDebug($"[PilotTagsResult] Removed tag '{storedTag}' from pilot '{pilotLabel}'");
+              } else {
+                Main.Logger.LogWarning($"[PilotTagsResult] Failed to remove tag '{storedTag}' from pilot '{pilotLabel}'");
+              }
+            } else {
+              Main.LogDebug($"[PilotTagsResult] Pilot '{pilotLabel}' does not have tag '{tag}'");
+            }
           }
           return true;
         default:
