@@ -8,6 +8,8 @@ using BattleTech;
 using MissionControl.Data;
 using MissionControl.EncounterFactories;
 
+using BTAssetReader.Unity;
+
 using Newtonsoft.Json.Linq;
 
 namespace MissionControl.ContractTypeBuilders {
@@ -26,6 +28,7 @@ namespace MissionControl.ContractTypeBuilders {
     private JObject position;
     private JObject rotation;
     private JObject scale;
+    private PropFoundationSpec foundation;
 
     public GameObject Parent { get; set; }
 
@@ -49,6 +52,7 @@ namespace MissionControl.ContractTypeBuilders {
       position = dropship.ContainsKey("Position") ? (JObject)dropship["Position"] : null;
       rotation = dropship.ContainsKey("Rotation") ? (JObject)dropship["Rotation"] : null;
       scale = dropship.ContainsKey("Scale") ? (JObject)dropship["Scale"] : null;
+      foundation = PropFoundationManager.ParseFoundation(dropship);
 
       Parent = parent;
     }
@@ -80,6 +84,10 @@ namespace MissionControl.ContractTypeBuilders {
 
       if (this.scale != null) {
         SetScale(dropshipGO, this.scale);
+      }
+
+      if (foundation != null && foundation.IsActive) {
+        PropFoundationManager.Register(dropshipGO, foundation, isCenterPivot: false);
       }
     }
   }

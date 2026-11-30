@@ -197,9 +197,15 @@ namespace MissionControl.EncounterFactories {
     }
 
     // Add to CameraFadeManager to allow for fading the building when the camera is too close
-    public void AddToCameraFadeGroup() {
+    public void AddToCameraFadeGroup(Renderer extraRenderer = null) {
       CameraFadeManager instance = CameraFadeManager.Instance;
       Renderer[] structureGroupRenderers = fadeStructureGroup.structureGroupRenderers;
+      if (extraRenderer != null) {
+        List<Renderer> combined = new List<Renderer>(structureGroupRenderers.Length + 1);
+        combined.AddRange(structureGroupRenderers);
+        combined.Add(extraRenderer);
+        structureGroupRenderers = combined.ToArray();
+      }
       CameraFadeManager.FadeGroup fadeGroup = instance.Add(fadeLODGroup, structureGroupRenderers);
 
       fadeStructureGroup.destructibleObject.AddChildrenToFadeManager(fadeGroup);

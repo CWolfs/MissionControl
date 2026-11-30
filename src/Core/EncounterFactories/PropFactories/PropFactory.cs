@@ -88,6 +88,26 @@ namespace MissionControl.EncounterFactories {
       placeholderMaterial = null;
     }
 
+    public static Material ResolveFoundationMaterial(string materialName) {
+      if (string.IsNullOrEmpty(materialName)) return placeholderMaterial;
+
+      if (matLookup != null && matLookup.TryGetValue(materialName, out Material cached) && cached != null) {
+        return cached;
+      }
+
+      Material loaded = GameAssetProvider.Instance.TryLoadMaterial(materialName);
+      if (loaded != null) {
+        if (matLookup != null) matLookup[materialName] = loaded;
+        return loaded;
+      }
+
+      return null;
+    }
+
+    public static Material GetPlaceholderMaterial() {
+      return placeholderMaterial;
+    }
+
     private GameObject CreateGameObject(GameObject parent, string name = null) {
       GameObject gameObject = new GameObject((name == null) ? "CustomName" : name);
       gameObject.transform.SetParent(parent.transform, false);

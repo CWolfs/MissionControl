@@ -3,6 +3,8 @@ using UnityEngine;
 using MissionControl.Data;
 using MissionControl.EncounterFactories;
 
+using BTAssetReader.Unity;
+
 using Newtonsoft.Json.Linq;
 
 using System;
@@ -23,6 +25,7 @@ namespace MissionControl.ContractTypeBuilders {
     private JObject position;
     private JObject rotation;
     private JObject scale;
+    private PropFoundationSpec foundation;
 
     public GameObject Parent { get; set; }
 
@@ -38,6 +41,7 @@ namespace MissionControl.ContractTypeBuilders {
       rotation = building.ContainsKey("Rotation") ? (JObject)building["Rotation"] : null;
       scale = building.ContainsKey("Scale") ? (JObject)building["Scale"] : null;
       tags = building.ContainsKey("Tags") ? building["Tags"].ToObject<List<string>>() : new List<string>();
+      foundation = PropFoundationManager.ParseFoundation(building);
 
       string teamRaw = building.ContainsKey("Team") ? building["Team"].ToString() : null;
       teamGUID = teamRaw != null ? TeamUtils.GetTeamGuid(teamRaw) : TeamUtils.WORLD_TEAM_ID;
@@ -71,7 +75,13 @@ namespace MissionControl.ContractTypeBuilders {
 
       BuildingFactory.SyncAllDestructionParents(facilityGo);
 
-      buildingFactory.AddToCameraFadeGroup();
+      if (foundation != null && foundation.IsActive) {
+        PropModelDef modelDef = propBuildingDef.GetPropModelDef();
+        bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: false) == MeshPivotMode.Center;
+        PropFoundationManager.Register(facilityGo, foundation, isCenterPivot, deferredFadeBuildingFactory: buildingFactory);
+      } else {
+        buildingFactory.AddToCameraFadeGroup();
+      }
     }
   }
 }

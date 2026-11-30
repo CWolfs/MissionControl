@@ -3,6 +3,8 @@ using UnityEngine;
 using MissionControl.Data;
 using MissionControl.EncounterFactories;
 
+using BTAssetReader.Unity;
+
 using Newtonsoft.Json.Linq;
 
 using System;
@@ -20,6 +22,7 @@ namespace MissionControl.ContractTypeBuilders {
     private JObject position;
     private JObject rotation;
     private JObject scale;
+    private PropFoundationSpec foundation;
 
     public GameObject Parent { get; set; }
 
@@ -34,6 +37,7 @@ namespace MissionControl.ContractTypeBuilders {
       rotation = structure.ContainsKey("Rotation") ? (JObject)structure["Rotation"] : null;
       scale = structure.ContainsKey("Scale") ? (JObject)structure["Scale"] : null;
       tags = structure.ContainsKey("Tags") ? structure["Tags"].ToObject<List<string>>() : new List<string>();
+      foundation = PropFoundationManager.ParseFoundation(structure);
 
       string teamRaw = structure.ContainsKey("Team") ? structure["Team"].ToString() : null;
       teamGUID = teamRaw != null ? TeamUtils.GetTeamGuid(teamRaw) : TeamUtils.WORLD_TEAM_ID;
@@ -63,6 +67,12 @@ namespace MissionControl.ContractTypeBuilders {
 
       if (this.scale != null) {
         SetScale(structureGo, this.scale);
+      }
+
+      if (foundation != null && foundation.IsActive) {
+        PropModelDef modelDef = propStructureDef.GetPropModelDef();
+        bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: false) == MeshPivotMode.Center;
+        PropFoundationManager.Register(structureGo, foundation, isCenterPivot);
       }
     }
   }

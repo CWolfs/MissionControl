@@ -36,7 +36,7 @@ dotnet build src/MissionControl.csproj
 
 ### Source layout (`src/`, `BTAssetReader/`, `tools/`)
 - `BTAssetReader/BTAssetReader.Core/` - Zero-dependency Unity 2018.4.2f1 (`SerializedFile` v17) binary reader & disk-cached index for reading vanilla meshes, materials, textures (`.resS`), shaders, and split/shell hierarchies directly from `BattleTech_Data/` (shared with `Designer`)
-- `BTAssetReader/BTAssetReader.Unity/` - Unity runtime reconstruction layer (`GameAssetProvider`, `RuntimeAssetCache`, `UnityMeshBuilder`, `UnityTextureBuilder`, `UnityMaterialBuilder`)
+- `BTAssetReader/BTAssetReader.Unity/` - Unity runtime reconstruction layer (`GameAssetProvider`, `RuntimeAssetCache`, `UnityMeshBuilder`, `UnityTextureBuilder`, `UnityMaterialBuilder`, plus shared procedural prop foundation & footprint utilities `PropFoundationTypes`, `PropFoundationMesh`)
 - `BTAssetReader/BTAssetReader.Tests/` - Offline verification runner validating binary decoding and every `GameData` `model.json` against `BattleTech_Data`
 - `tools/VanillaPropCatalogueGenerator/` - Offline CLI scanning classic maps (`level8`..`level83`) to auto-generate vanilla `props/` JSON definitions (`--include-urban` flag reserved for post-1.6)
 - `src/Main.cs` - Entry point, Harmony setup
@@ -74,6 +74,7 @@ first and then those mods - `EmotePortraitLoadPortraitPatch` uses it, so a castD
 - Vanilla buildings, structures, destructibles, shells, splits, materials, and textures are read directly from `BattleTech_Data/sharedassets*.assets` and `resources.assets` (plus `.resS`) at runtime via `BTAssetReader.Unity.GameAssetProvider` - no extracted vanilla AssetBundles are required (`AssetSource: "GameData"`).
 - Custom 3rd-party mod art continues to use `AssetSource: "Bundle"` / `IsMeshInBundle: true` with `*-bundle` files (see `props/models/Examples/` and `props/README.md`).
 - `BTAssetReader.Core.dll` and `BTAssetReader.Unity.dll` are copied alongside `MissionControl.dll` by `copy-assets.sh` and `Designer`'s CI workflow.
+- **Auto-Foundations on Props:** Optional `"Foundation": { "Style": "Concrete"|"DarkMetal"|"Industrial", "Shape": "Box"|"Octagon", "Margin": 0..15 }` on `Building`, `Structure`, `Dropship`, and `Destructible` props is parsed by the prop builders, queued on `PropFoundationManager`, and finalised immediately after `ContractTypeBuilder.BuildPropGroups()` (once all ancestor `PropGroup` scales are applied). Generates a visual-only `_MCFoundation` plinth with world-metre tiled UVs and vanilla materials, kept outside `DestructibleObject` so it remains beneath destroyed ruins.
 - **Post-1.6 TODO (Urban Warfare):** Multi-mesh modular Urban Warfare (`uTech`) skyscrapers and Houdini VAT collapse buildings (`level84`..`level93` / `sharedassets84..93.assets`) plus optional `RequiredContentPack` DLC gating are deferred until after v1.6.
 
 ### Initialization flow

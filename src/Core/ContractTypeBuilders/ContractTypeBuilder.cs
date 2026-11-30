@@ -73,7 +73,9 @@ namespace MissionControl.ContractTypeBuilders {
 
       EncounterDataManager.Instance.HandlePlotsAndMapMetadataUpdate();
 
+      PropFoundationManager.Clear();
       BuildPropGroups(); // This might need to go above the HandlePlotsAndMapMetadataUpdate() call
+      PropFoundationManager.FinaliseAll();
       BuildChunks();
       RunPostChunkBuildActions();
       BuildTriggers();

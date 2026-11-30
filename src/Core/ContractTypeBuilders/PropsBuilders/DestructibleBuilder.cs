@@ -3,6 +3,8 @@ using UnityEngine;
 using MissionControl.Data;
 using MissionControl.EncounterFactories;
 
+using BTAssetReader.Unity;
+
 using Newtonsoft.Json.Linq;
 
 using System.Collections.Generic;
@@ -92,6 +94,13 @@ namespace MissionControl.ContractTypeBuilders {
                 SetScale(buildingContainerGO, scale);
               }
 
+              PropFoundationSpec bldgFoundation = PropFoundationManager.ParseFoundation(prop);
+              if (bldgFoundation != null && bldgFoundation.IsActive) {
+                PropModelDef modelDef = propBuildingDef.GetPropModelDef();
+                bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: false) == MeshPivotMode.Center;
+                PropFoundationManager.Register(buildingContainerGO, bldgFoundation, isCenterPivot);
+              }
+
               break;
             }
             case "Destructible": {
@@ -124,6 +133,22 @@ namespace MissionControl.ContractTypeBuilders {
 
               if (scale != null) {
                 SetScale(destructibleGO, scale);
+              }
+
+              PropFoundationSpec flimsyFoundation = PropFoundationManager.ParseFoundation(prop);
+              if (flimsyFoundation != null && flimsyFoundation.IsActive) {
+                PropModelDef modelDef = propDestructibleDef.GetPropModelDef();
+                bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: true) == MeshPivotMode.Center;
+                if (PropFoundationMesh.TryMeasureLocalFootprint(destructibleGO, isCenterPivot, out PropLocalFootprint fp)) {
+                  // Sibling anchor stays on the ground even when the flimsy is crushed/hidden
+                  GameObject anchorGO = new GameObject($"FoundationAnchor_{destructibleName}");
+                  anchorGO.transform.SetParent(destructibleGroupGO.transform, false);
+                  anchorGO.transform.localPosition = destructibleGO.transform.localPosition;
+                  anchorGO.transform.localRotation = destructibleGO.transform.localRotation;
+                  anchorGO.transform.localScale = destructibleGO.transform.localScale;
+                  anchorGO.layer = destructibleGO.layer;
+                  PropFoundationManager.Register(anchorGO, flimsyFoundation, isCenterPivot, presetFootprint: fp);
+                }
               }
 
               break;
