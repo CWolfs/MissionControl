@@ -237,15 +237,40 @@ namespace BTAssetReader.Core.CustomModels {
       }
 
       var orderedMats = new List<CustomPbrMaterialData>(usedMatNames.Count);
-      foreach (string mn in usedMatNames) {
+      var matNameToBundleIdx = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+      var lod0SubMatIndices = new int[usedMatNames.Count];
+      for (int i = 0; i < usedMatNames.Count; i++) {
+        string mn = usedMatNames[i];
         if (mtlMaterials.TryGetValue(mn, out var m)) orderedMats.Add(m);
         else orderedMats.Add(new CustomPbrMaterialData { Name = mn });
+        if (!matNameToBundleIdx.ContainsKey(mn)) matNameToBundleIdx[mn] = i;
+        lod0SubMatIndices[i] = i;
+      }
+      lod0Mesh.SubMeshMaterialIndices = lod0SubMatIndices;
+
+      var companionMats = new List<CustomPbrMaterialData>();
+
+      int ResolveMatIndex(string mn) {
+        if (matNameToBundleIdx.TryGetValue(mn, out int existing)) return existing;
+        int newIdx = orderedMats.Count + companionMats.Count;
+        if (mtlMaterials.TryGetValue(mn, out var m)) companionMats.Add(m);
+        else companionMats.Add(new CustomPbrMaterialData { Name = mn });
+        matNameToBundleIdx[mn] = newIdx;
+        return newIdx;
+      }
+
+      void AssignSubMeshMaterials(RawMeshData mesh, List<string> usedNames) {
+        if (mesh == null || usedNames == null || usedNames.Count == 0) return;
+        var mapped = new int[usedNames.Count];
+        for (int i = 0; i < usedNames.Count; i++) mapped[i] = ResolveMatIndex(usedNames[i]);
+        mesh.SubMeshMaterialIndices = mapped;
       }
 
       var customSplits = new List<FracturePieceData>();
       foreach (var kv in splitBuilders) {
-        RawMeshData sm = kv.Value.ToRawMesh(kv.Key, out _);
+        RawMeshData sm = kv.Value.ToRawMesh(kv.Key, out List<string> splitMatNames);
         if (sm == null) continue;
+        AssignSubMeshMaterials(sm, splitMatNames);
         Float3 c = sm.LocalAabb.Center;
         for (int i = 0; i < sm.Vertices.Length; i++) {
           sm.Vertices[i] = new Float3(sm.Vertices[i].X - c.X, sm.Vertices[i].Y - c.Y, sm.Vertices[i].Z - c.Z);
@@ -260,18 +285,32 @@ namespace BTAssetReader.Core.CustomModels {
         });
       }
 
+      RawMeshData lod1Mesh = lod1.ToRawMesh($"{modelName}_LOD1", out List<string> lod1Mats, usedMatNames);
+      AssignSubMeshMaterials(lod1Mesh, lod1Mats);
+      RawMeshData lod2Mesh = lod2.ToRawMesh($"{modelName}_LOD2", out List<string> lod2Mats, usedMatNames);
+      AssignSubMeshMaterials(lod2Mesh, lod2Mats);
+      RawMeshData colMesh = col.ToRawMesh($"{modelName}_COL", out List<string> colMats);
+      AssignSubMeshMaterials(colMesh, colMats);
+      RawMeshData glassMesh = glass.ToRawMesh($"{modelName}_glass", out List<string> glassMats);
+      AssignSubMeshMaterials(glassMesh, glassMats);
+      RawMeshData shellMesh = shell.ToRawMesh($"{modelName}_shell", out List<string> shellMats);
+      AssignSubMeshMaterials(shellMesh, shellMats);
+      RawMeshData shellColMesh = shellCol.ToRawMesh($"{modelName}_shell_COL", out List<string> shellColMats);
+      AssignSubMeshMaterials(shellColMesh, shellColMats);
+
       return new CustomModelBundle {
         Name = modelName,
         SourceFilePath = filePath,
         Lod0Mesh = lod0Mesh,
-        Lod1Mesh = lod1.ToRawMesh($"{modelName}_LOD1", out _, usedMatNames),
-        Lod2Mesh = lod2.ToRawMesh($"{modelName}_LOD2", out _, usedMatNames),
-        ColMesh = col.ToRawMesh($"{modelName}_COL", out _),
-        GlassMesh = glass.ToRawMesh($"{modelName}_glass", out _),
-        ShellMesh = shell.ToRawMesh($"{modelName}_shell", out _),
-        ShellColMesh = shellCol.ToRawMesh($"{modelName}_shell_COL", out _),
+        Lod1Mesh = lod1Mesh,
+        Lod2Mesh = lod2Mesh,
+        ColMesh = colMesh,
+        GlassMesh = glassMesh,
+        ShellMesh = shellMesh,
+        ShellColMesh = shellColMesh,
         CustomSplits = customSplits,
-        Materials = orderedMats
+        Materials = orderedMats,
+        CompanionMaterials = companionMats
       };
     }
 

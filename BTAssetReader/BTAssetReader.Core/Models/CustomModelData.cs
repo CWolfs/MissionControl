@@ -116,7 +116,27 @@ namespace BTAssetReader.Core.Models {
     public RawMeshData ShellColMesh;
     public List<FracturePieceData> CustomSplits = new List<FracturePieceData>();
     public List<CustomPbrMaterialData> Materials = new List<CustomPbrMaterialData>();
+    /// <summary>
+    /// Materials referenced solely by companion meshes (_shell, _glass, _COL, _shell_COL, split_*)
+    /// and not by LOD0. Indexed at <c>Materials.Count + i</c> via <see cref="RawMeshData.SubMeshMaterialIndices"/>.
+    /// </summary>
+    public List<CustomPbrMaterialData> CompanionMaterials = new List<CustomPbrMaterialData>();
     public List<PropLightData> Lights = new List<PropLightData>();
+
+    /// <summary>
+    /// Resolves a unified material index across <see cref="Materials"/> (0..Materials.Count-1)
+    /// and <see cref="CompanionMaterials"/> (Materials.Count+).
+    /// </summary>
+    public CustomPbrMaterialData GetMaterial(int index) {
+      if (index < 0) return null;
+      int lod0Count = Materials?.Count ?? 0;
+      if (index < lod0Count) return Materials[index];
+      int compIdx = index - lod0Count;
+      if (CompanionMaterials != null && compIdx < CompanionMaterials.Count) {
+        return CompanionMaterials[compIdx];
+      }
+      return null;
+    }
 
     /// <summary>
     /// Creates a copy whose mesh geometry and light positions can be normalised in-place without
@@ -134,7 +154,8 @@ namespace BTAssetReader.Core.Models {
         GlassMesh = CloneMesh(GlassMesh),
         ShellMesh = CloneMesh(ShellMesh),
         ShellColMesh = CloneMesh(ShellColMesh),
-        Materials = Materials != null ? new List<CustomPbrMaterialData>(Materials) : new List<CustomPbrMaterialData>()
+        Materials = Materials != null ? new List<CustomPbrMaterialData>(Materials) : new List<CustomPbrMaterialData>(),
+        CompanionMaterials = CompanionMaterials != null ? new List<CustomPbrMaterialData>(CompanionMaterials) : new List<CustomPbrMaterialData>()
       };
       if (CustomSplits != null) {
         foreach (var fp in CustomSplits) {
@@ -173,13 +194,14 @@ namespace BTAssetReader.Core.Models {
         IndexFormat = src.IndexFormat,
         SubMeshes = src.SubMeshes != null ? (RawSubMesh[])src.SubMeshes.Clone() : null,
         SubMeshIndices = subIndices,
+        SubMeshMaterialIndices = src.SubMeshMaterialIndices != null ? (int[])src.SubMeshMaterialIndices.Clone() : null,
         Vertices = src.Vertices != null ? (Float3[])src.Vertices.Clone() : null,
         Normals = src.Normals != null ? (Float3[])src.Normals.Clone() : null,
         Tangents = src.Tangents != null ? (Float4[])src.Tangents.Clone() : null,
-        Colors = src.Colors,
+        Colors = src.Colors != null ? (ColorRgba32[])src.Colors.Clone() : null,
         Uv0 = src.Uv0 != null ? (Float2[])src.Uv0.Clone() : null,
-        Uv1 = src.Uv1,
-        Uv2 = src.Uv2,
+        Uv1 = src.Uv1 != null ? (Float2[])src.Uv1.Clone() : null,
+        Uv2 = src.Uv2 != null ? (Float2[])src.Uv2.Clone() : null,
         LocalAabb = src.LocalAabb,
         MeshCompression = src.MeshCompression,
         OriginalIsReadable = src.OriginalIsReadable,

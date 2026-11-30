@@ -19,7 +19,9 @@ namespace BTAssetReader.Unity {
     public Mesh GlassMesh;
     public Mesh ShellMesh;
     public Mesh ShellColMesh;
+    public int[] ShellSubMeshMaterialIndices;
     public Material[] EmbeddedMaterials;
+    public Material[] CompanionEmbeddedMaterials;
     public List<SplitPieceAsset> CustomSplits;
     public List<PropLightData> EmbeddedLights;
     public readonly List<UnityEngine.Object> OwnedObjects = new List<UnityEngine.Object>();
@@ -72,6 +74,9 @@ namespace BTAssetReader.Unity {
         asset.GlassMesh = Track(asset, UnityMeshBuilder.Build(bundle.GlassMesh, makeReadable, MeshPivotMode.Original));
         asset.ShellMesh = Track(asset, UnityMeshBuilder.Build(bundle.ShellMesh, makeReadable, MeshPivotMode.Original));
         asset.ShellColMesh = Track(asset, UnityMeshBuilder.Build(bundle.ShellColMesh, makeReadable, MeshPivotMode.Original));
+        asset.ShellSubMeshMaterialIndices = bundle.ShellMesh?.SubMeshMaterialIndices != null
+          ? (int[])bundle.ShellMesh.SubMeshMaterialIndices.Clone()
+          : null;
 
         if (bundle.ColMesh != null) {
           asset.ColMesh = Track(asset, UnityMeshBuilder.Build(bundle.ColMesh, makeReadable, MeshPivotMode.Original));
@@ -89,6 +94,14 @@ namespace BTAssetReader.Unity {
           asset.EmbeddedMaterials[i] = BuildBattleTechPbrMaterial(asset, bundle.Materials[i], logWarning);
         }
 
+        int compMatCount = bundle.CompanionMaterials?.Count ?? 0;
+        if (compMatCount > 0) {
+          asset.CompanionEmbeddedMaterials = new Material[compMatCount];
+          for (int i = 0; i < compMatCount; i++) {
+            asset.CompanionEmbeddedMaterials[i] = BuildBattleTechPbrMaterial(asset, bundle.CompanionMaterials[i], logWarning);
+          }
+        }
+
         // Convert artist-authored split_* nodes if present in the .glb/.obj
         if (bundle.CustomSplits != null && bundle.CustomSplits.Count > 0) {
           asset.CustomSplits = new List<SplitPieceAsset>(bundle.CustomSplits.Count);
@@ -102,6 +115,9 @@ namespace BTAssetReader.Unity {
               LocalScale = Vector3.one,
               Mesh = pm,
               Materials = null, // Let BuildingFactory apply the prop's configured outerMaterials (including overrides/vanilla replacements)
+              SubMeshMaterialIndices = piece.Mesh.SubMeshMaterialIndices != null
+                ? (int[])piece.Mesh.SubMeshMaterialIndices.Clone()
+                : null,
               BoxCollider = new RawBoxColliderData {
                 Enabled = true,
                 Center = piece.LocalBounds.Center,

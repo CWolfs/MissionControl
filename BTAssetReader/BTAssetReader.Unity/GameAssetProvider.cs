@@ -12,6 +12,7 @@ namespace BTAssetReader.Unity {
     public Vector3 LocalScale;
     public Mesh Mesh;
     public Material[] Materials;
+    public int[] SubMeshMaterialIndices;
     public RawBoxColliderData BoxCollider;
     public Mesh MeshColliderMesh;
     public bool MeshColliderConvex;

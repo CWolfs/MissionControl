@@ -290,6 +290,43 @@ f 1 4 3 2
         Assert(webpBundle.Materials[0].BaseColorImageMime == "image/webp",
           $"EXT_texture_webp mime should be image/webp, got '{webpBundle.Materials[0].BaseColorImageMime}'");
 
+        // 8b3. GLB with COLOR_0 (VEC4 ubyte + VEC3 float), TEXCOORD_1/2, OOB index filtering, and multi-material companion tracking
+        string richGlbPath = Path.Combine(tmpDir, "rich_companions.glb");
+        WriteRichCompanionTestGlb(richGlbPath);
+        CustomModelBundle richBundle = CustomModelLoader.Load(richGlbPath);
+        Assert(richBundle != null && richBundle.Lod0Mesh != null, "Rich GLB should load LOD0");
+        Assert(richBundle.Materials.Count == 2 && richBundle.Materials[0].Name == "Brick" && richBundle.Materials[1].Name == "Steel",
+          $"Rich GLB Materials should contain only LOD0 materials [Brick, Steel], got {richBundle?.Materials?.Count}");
+        Assert(richBundle.CompanionMaterials.Count == 1 && richBundle.CompanionMaterials[0].Name == "Rubble",
+          $"Rich GLB CompanionMaterials should contain [Rubble], got {richBundle?.CompanionMaterials?.Count}");
+        Assert(richBundle.Lod0Mesh.Colors != null && richBundle.Lod0Mesh.Colors.Length == 6,
+          $"Rich GLB should load COLOR_0 for all 6 LOD0 vertices, got {richBundle.Lod0Mesh.Colors?.Length}");
+        Assert(richBundle.Lod0Mesh.Colors[0].R == 200 && richBundle.Lod0Mesh.Colors[0].G == 100 && richBundle.Lod0Mesh.Colors[0].B == 50 && richBundle.Lod0Mesh.Colors[0].A == 128,
+          "Rich GLB should preserve VEC4 ubyte COLOR_0 on Roof");
+        Assert(richBundle.Lod0Mesh.Colors[3].R == 255 && richBundle.Lod0Mesh.Colors[3].G == 128 && richBundle.Lod0Mesh.Colors[3].B == 0 && richBundle.Lod0Mesh.Colors[3].A == 255,
+          $"Rich GLB should convert VEC3 float COLOR_0 with alpha=255 on Annex, got ({richBundle.Lod0Mesh.Colors[3].R},{richBundle.Lod0Mesh.Colors[3].G},{richBundle.Lod0Mesh.Colors[3].B},{richBundle.Lod0Mesh.Colors[3].A})");
+        Assert(richBundle.Lod0Mesh.Uv1 != null && richBundle.Lod0Mesh.Uv1.Length == 6 && Math.Abs(richBundle.Lod0Mesh.Uv1[0].X - 0.25f) < 1e-4f && Math.Abs(richBundle.Lod0Mesh.Uv1[0].Y - 0.7f) < 1e-4f,
+          "Rich GLB should load and V-flip TEXCOORD_1");
+        Assert(richBundle.Lod0Mesh.Uv2 != null && richBundle.Lod0Mesh.Uv2.Length == 6 && Math.Abs(richBundle.Lod0Mesh.Uv2[3].X - 0.6f) < 1e-4f && Math.Abs(richBundle.Lod0Mesh.Uv2[3].Y - 0.2f) < 1e-4f,
+          "Rich GLB should load and V-flip TEXCOORD_2 with lazy backfill");
+        Assert(richBundle.Lod0Mesh.SubMeshIndices[1].Length == 3,
+          $"Out-of-range primitive-local triangle should be skipped cleanly, got {richBundle.Lod0Mesh.SubMeshIndices[1].Length} indices");
+        Assert(richBundle.ShellMesh != null && richBundle.ShellMesh.SubMeshMaterialIndices != null && richBundle.ShellMesh.SubMeshMaterialIndices.Length == 2
+          && richBundle.ShellMesh.SubMeshMaterialIndices[0] == 1 && richBundle.ShellMesh.SubMeshMaterialIndices[1] == 2,
+          "ShellMesh should map Annex_shell -> Steel (1) and RubbleCap_shell -> Rubble (2)");
+        Assert(richBundle.GetMaterial(richBundle.ShellMesh.SubMeshMaterialIndices[0])?.Name == "Steel"
+          && richBundle.GetMaterial(richBundle.ShellMesh.SubMeshMaterialIndices[1])?.Name == "Rubble",
+          "CustomModelBundle.GetMaterial should resolve both LOD0 and companion-only materials");
+        Assert(richBundle.CustomSplits.Count == 1 && richBundle.CustomSplits[0].Mesh.SubMeshMaterialIndices != null
+          && richBundle.CustomSplits[0].Mesh.SubMeshMaterialIndices[0] == 1,
+          "Custom split piece should preserve source material index (Steel = 1)");
+        CustomModelBundle clonedRich = richBundle.CloneForNormalization();
+        Assert(clonedRich.CompanionMaterials.Count == 1 && clonedRich.ShellMesh.SubMeshMaterialIndices[0] == 1
+          && clonedRich.Lod0Mesh.Colors != null && !ReferenceEquals(clonedRich.Lod0Mesh.Colors, richBundle.Lod0Mesh.Colors)
+          && clonedRich.Lod0Mesh.Uv1 != null && !ReferenceEquals(clonedRich.Lod0Mesh.Uv1, richBundle.Lod0Mesh.Uv1)
+          && clonedRich.Lod0Mesh.Uv2 != null && !ReferenceEquals(clonedRich.Lod0Mesh.Uv2, richBundle.Lod0Mesh.Uv2),
+          "CloneForNormalization should deep-copy SubMeshMaterialIndices, CompanionMaterials, Colors, Uv1, and Uv2");
+
         // 8c. MeshNormaliser: rotate 90 X, TargetHeight = 12m, PivotMode = Bottom
         MeshNormaliser.Normalize(glbBundle, new MeshTransformSettings {
           RotationOffset = new Float3(90f, 0f, 0f),
@@ -488,6 +525,102 @@ f 1 4 3 2
         ""accessors"": [
           {{ ""bufferView"": 0, ""componentType"": 5126, ""count"": 3, ""type"": ""VEC3"" }},
           {{ ""bufferView"": 1, ""componentType"": 5123, ""count"": 3, ""type"": ""SCALAR"" }}
+        ]
+      }}";
+
+      byte[] jsonBytes = System.Text.Encoding.UTF8.GetBytes(json);
+      int jsonPad = (4 - (jsonBytes.Length % 4)) % 4;
+      int jsonChunkLen = jsonBytes.Length + jsonPad;
+      int totalLen = 12 + 8 + jsonChunkLen + 8 + binBytes.Length;
+
+      using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write))
+      using (var bw = new BinaryWriter(fs)) {
+        bw.Write(0x46546C67u);
+        bw.Write(2u);
+        bw.Write((uint)totalLen);
+        bw.Write((uint)jsonChunkLen);
+        bw.Write(0x4E4F534Au);
+        bw.Write(jsonBytes);
+        for (int i = 0; i < jsonPad; i++) bw.Write((byte)' ');
+        bw.Write((uint)binBytes.Length);
+        bw.Write(0x004E4942u);
+        bw.Write(binBytes);
+      }
+    }
+
+    private static void WriteRichCompanionTestGlb(string path) {
+      float[] posA = { 0, 0, 0,  1, 0, 0,  0, 1, 0 };
+      float[] posB = { 2, 0, 0,  3, 0, 0,  2, 1, 0 };
+      byte[] colUbyte = { 200, 100, 50, 128,  200, 100, 50, 128,  200, 100, 50, 128 };
+      float[] colFloat3 = { 1f, 0.5f, 0f,  1f, 0.5f, 0f,  1f, 0.5f, 0f };
+      float[] uv0 = { 0f, 0f,  1f, 0f,  0f, 1f };
+      float[] uv1 = { 0.25f, 0.3f,  0.5f, 0.3f,  0.25f, 0.8f };
+      float[] uv2 = { 0.6f, 0.8f,  0.9f, 0.8f,  0.6f, 0.1f };
+      ushort[] idxGood = { 0, 1, 2 };
+      ushort[] idxWithOob = { 0, 1, 2,  0, 1, 99 };
+
+      int offPosA, offPosB, offColUbyte, offColFloat3, offUv0, offUv1, offUv2, offIdxGood, offIdxOob;
+      byte[] binBytes;
+      using (var ms = new MemoryStream())
+      using (var bw = new BinaryWriter(ms)) {
+        void Pad4() { while (ms.Length % 4 != 0) bw.Write((byte)0); }
+        offPosA = (int)ms.Length; foreach (float f in posA) bw.Write(f); Pad4();
+        offPosB = (int)ms.Length; foreach (float f in posB) bw.Write(f); Pad4();
+        offColUbyte = (int)ms.Length; bw.Write(colUbyte); Pad4();
+        offColFloat3 = (int)ms.Length; foreach (float f in colFloat3) bw.Write(f); Pad4();
+        offUv0 = (int)ms.Length; foreach (float f in uv0) bw.Write(f); Pad4();
+        offUv1 = (int)ms.Length; foreach (float f in uv1) bw.Write(f); Pad4();
+        offUv2 = (int)ms.Length; foreach (float f in uv2) bw.Write(f); Pad4();
+        offIdxGood = (int)ms.Length; foreach (ushort u in idxGood) bw.Write(u); Pad4();
+        offIdxOob = (int)ms.Length; foreach (ushort u in idxWithOob) bw.Write(u); Pad4();
+        binBytes = ms.ToArray();
+      }
+
+      string json = $@"{{
+        ""asset"": {{ ""version"": ""2.0"" }},
+        ""scenes"": [{{ ""nodes"": [0, 1, 2, 3, 4] }}],
+        ""scene"": 0,
+        ""nodes"": [
+          {{ ""name"": ""Roof"", ""mesh"": 0 }},
+          {{ ""name"": ""Annex"", ""mesh"": 1 }},
+          {{ ""name"": ""Annex_shell"", ""mesh"": 2 }},
+          {{ ""name"": ""RubbleCap_shell"", ""mesh"": 3 }},
+          {{ ""name"": ""split_0"", ""mesh"": 4 }}
+        ],
+        ""materials"": [
+          {{ ""name"": ""Brick"", ""pbrMetallicRoughness"": {{ ""baseColorFactor"": [0.7, 0.2, 0.2, 1.0] }} }},
+          {{ ""name"": ""Steel"", ""pbrMetallicRoughness"": {{ ""baseColorFactor"": [0.5, 0.5, 0.6, 1.0] }} }},
+          {{ ""name"": ""Rubble"", ""pbrMetallicRoughness"": {{ ""baseColorFactor"": [0.3, 0.3, 0.3, 1.0] }} }}
+        ],
+        ""meshes"": [
+          {{ ""name"": ""Roof"", ""primitives"": [{{ ""attributes"": {{ ""POSITION"": 0, ""COLOR_0"": 2, ""TEXCOORD_0"": 4, ""TEXCOORD_1"": 5 }}, ""indices"": 7, ""material"": 0 }}] }},
+          {{ ""name"": ""Annex"", ""primitives"": [{{ ""attributes"": {{ ""POSITION"": 1, ""COLOR_0"": 3, ""TEXCOORD_0"": 4, ""TEXCOORD_2"": 6 }}, ""indices"": 8, ""material"": 1 }}] }},
+          {{ ""name"": ""Annex_shell"", ""primitives"": [{{ ""attributes"": {{ ""POSITION"": 1, ""TEXCOORD_0"": 4 }}, ""indices"": 7, ""material"": 1 }}] }},
+          {{ ""name"": ""RubbleCap_shell"", ""primitives"": [{{ ""attributes"": {{ ""POSITION"": 0, ""TEXCOORD_0"": 4 }}, ""indices"": 7, ""material"": 2 }}] }},
+          {{ ""name"": ""split_0"", ""primitives"": [{{ ""attributes"": {{ ""POSITION"": 1, ""TEXCOORD_0"": 4 }}, ""indices"": 7, ""material"": 1 }}] }}
+        ],
+        ""buffers"": [{{ ""byteLength"": {binBytes.Length} }}],
+        ""bufferViews"": [
+          {{ ""buffer"": 0, ""byteOffset"": {offPosA}, ""byteLength"": {posA.Length * 4} }},
+          {{ ""buffer"": 0, ""byteOffset"": {offPosB}, ""byteLength"": {posB.Length * 4} }},
+          {{ ""buffer"": 0, ""byteOffset"": {offColUbyte}, ""byteLength"": {colUbyte.Length} }},
+          {{ ""buffer"": 0, ""byteOffset"": {offColFloat3}, ""byteLength"": {colFloat3.Length * 4} }},
+          {{ ""buffer"": 0, ""byteOffset"": {offUv0}, ""byteLength"": {uv0.Length * 4} }},
+          {{ ""buffer"": 0, ""byteOffset"": {offUv1}, ""byteLength"": {uv1.Length * 4} }},
+          {{ ""buffer"": 0, ""byteOffset"": {offUv2}, ""byteLength"": {uv2.Length * 4} }},
+          {{ ""buffer"": 0, ""byteOffset"": {offIdxGood}, ""byteLength"": {idxGood.Length * 2} }},
+          {{ ""buffer"": 0, ""byteOffset"": {offIdxOob}, ""byteLength"": {idxWithOob.Length * 2} }}
+        ],
+        ""accessors"": [
+          {{ ""bufferView"": 0, ""componentType"": 5126, ""count"": 3, ""type"": ""VEC3"" }},
+          {{ ""bufferView"": 1, ""componentType"": 5126, ""count"": 3, ""type"": ""VEC3"" }},
+          {{ ""bufferView"": 2, ""componentType"": 5121, ""normalized"": true, ""count"": 3, ""type"": ""VEC4"" }},
+          {{ ""bufferView"": 3, ""componentType"": 5126, ""count"": 3, ""type"": ""VEC3"" }},
+          {{ ""bufferView"": 4, ""componentType"": 5126, ""count"": 3, ""type"": ""VEC2"" }},
+          {{ ""bufferView"": 5, ""componentType"": 5126, ""count"": 3, ""type"": ""VEC2"" }},
+          {{ ""bufferView"": 6, ""componentType"": 5126, ""count"": 3, ""type"": ""VEC2"" }},
+          {{ ""bufferView"": 7, ""componentType"": 5123, ""count"": 3, ""type"": ""SCALAR"" }},
+          {{ ""bufferView"": 8, ""componentType"": 5123, ""count"": 6, ""type"": ""SCALAR"" }}
         ]
       }}";
 

@@ -20,7 +20,10 @@ namespace BTAssetReader.Core.CustomModels {
       public readonly List<Float3> Vertices = new List<Float3>();
       public readonly List<Float3> Normals = new List<Float3>();
       public readonly List<Float4> Tangents = new List<Float4>();
+      public List<ColorRgba32> Colors;
       public readonly List<Float2> Uv0 = new List<Float2>();
+      public List<Float2> Uv1;
+      public List<Float2> Uv2;
       public readonly List<int> VertexPartIds = new List<int>();
       public readonly List<ModelPartInfo> Parts = new List<ModelPartInfo>();
       private readonly Dictionary<string, int> _partNameCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
@@ -29,7 +32,10 @@ namespace BTAssetReader.Core.CustomModels {
       public readonly List<int> MaterialOrder = new List<int>();
       public bool HasNormals = false;
       public bool HasTangents = false;
+      public bool HasColors = false;
       public bool HasUv0 = false;
+      public bool HasUv1 = false;
+      public bool HasUv2 = false;
 
       public int BeginPart(string rawName) {
         string baseName = string.IsNullOrWhiteSpace(rawName) ? $"Part_{Parts.Count + 1}" : rawName.Trim();
@@ -45,20 +51,56 @@ namespace BTAssetReader.Core.CustomModels {
         Float3[] pos,
         Float3[] norm,
         Float4[] tang,
-        Float2[] uv,
+        ColorRgba32[] colors,
+        Float2[] uv0,
+        Float2[] uv1,
+        Float2[] uv2,
         int[] indices,
         int materialIndex,
         Mat4 worldMatrix) {
         if (pos == null || pos.Length == 0 || indices == null || indices.Length < 3) return;
 
+        // Require at least one in-bounds triangle before appending vertices or registering a material slot
+        bool anyValidTri = false;
+        for (int i = 0; i + 2 < indices.Length; i += 3) {
+          if ((uint)indices[i] < (uint)pos.Length &&
+              (uint)indices[i + 1] < (uint)pos.Length &&
+              (uint)indices[i + 2] < (uint)pos.Length) {
+            anyValidTri = true;
+            break;
+          }
+        }
+        if (!anyValidTri) return;
+
         int baseVertex = Vertices.Count;
         bool hasN = norm != null && norm.Length == pos.Length;
         bool hasT = tang != null && tang.Length == pos.Length;
-        bool hasU = uv != null && uv.Length == pos.Length;
+        bool hasC = colors != null && colors.Length == pos.Length;
+        bool hasU0 = uv0 != null && uv0.Length == pos.Length;
+        bool hasU1 = uv1 != null && uv1.Length == pos.Length;
+        bool hasU2 = uv2 != null && uv2.Length == pos.Length;
 
         if (hasN) HasNormals = true;
         if (hasT) HasTangents = true;
-        if (hasU) HasUv0 = true;
+        if (hasU0) HasUv0 = true;
+
+        // Lazily allocate optional channels (COLOR_0, TEXCOORD_1, TEXCOORD_2) so large scans without them pay zero memory
+        if (hasC && !HasColors) {
+          HasColors = true;
+          Colors = new List<ColorRgba32>(baseVertex + pos.Length);
+          var white = new ColorRgba32(255, 255, 255, 255);
+          for (int k = 0; k < baseVertex; k++) Colors.Add(white);
+        }
+        if (hasU1 && !HasUv1) {
+          HasUv1 = true;
+          Uv1 = new List<Float2>(baseVertex + pos.Length);
+          for (int k = 0; k < baseVertex; k++) Uv1.Add(new Float2(0f, 0f));
+        }
+        if (hasU2 && !HasUv2) {
+          HasUv2 = true;
+          Uv2 = new List<Float2>(baseVertex + pos.Length);
+          for (int k = 0; k < baseVertex; k++) Uv2.Add(new Float2(0f, 0f));
+        }
 
         // Converting glTF (right-handed CCW, dot(cross(e1,e2), n) > 0) to Unity (left-handed CW, dot(cross(e1,e2), n) > 0)
         // via X negation (det = -1) negates dot(cross, n), so we MUST reverse triangle winding for positive-det transforms.
@@ -88,11 +130,23 @@ namespace BTAssetReader.Core.CustomModels {
             Tangents.Add(new Float4(1f, 0f, 0f, 1f));
           }
 
-          if (hasU) {
+          if (HasColors) {
+            Colors.Add(hasC ? colors[i] : new ColorRgba32(255, 255, 255, 255));
+          }
+
+          if (hasU0) {
             // glTF UV origin is top-left; Unity UV origin is bottom-left
-            Uv0.Add(new Float2(uv[i].X, 1f - uv[i].Y));
+            Uv0.Add(new Float2(uv0[i].X, 1f - uv0[i].Y));
           } else {
             Uv0.Add(new Float2(0f, 0f));
+          }
+
+          if (HasUv1) {
+            Uv1.Add(hasU1 ? new Float2(uv1[i].X, 1f - uv1[i].Y) : new Float2(0f, 0f));
+          }
+
+          if (HasUv2) {
+            Uv2.Add(hasU2 ? new Float2(uv2[i].X, 1f - uv2[i].Y) : new Float2(0f, 0f));
           }
         }
 
@@ -102,10 +156,13 @@ namespace BTAssetReader.Core.CustomModels {
           MaterialOrder.Add(materialIndex);
         }
 
+        int addedTris = 0;
         for (int i = 0; i + 2 < indices.Length; i += 3) {
-          int a = baseVertex + indices[i];
-          int b = baseVertex + indices[i + 1];
-          int c = baseVertex + indices[i + 2];
+          int i0 = indices[i], i1 = indices[i + 1], i2 = indices[i + 2];
+          if ((uint)i0 >= (uint)pos.Length || (uint)i1 >= (uint)pos.Length || (uint)i2 >= (uint)pos.Length) continue;
+          int a = baseVertex + i0;
+          int b = baseVertex + i1;
+          int c = baseVertex + i2;
           if (flipWinding) {
             triList.Add(a);
             triList.Add(c);
@@ -115,9 +172,10 @@ namespace BTAssetReader.Core.CustomModels {
             triList.Add(b);
             triList.Add(c);
           }
+          addedTris++;
         }
         if (_currentPartId >= 0 && _currentPartId < Parts.Count) {
-          Parts[_currentPartId].TriangleCount += indices.Length / 3;
+          Parts[_currentPartId].TriangleCount += addedTris;
         }
       }
 
@@ -151,7 +209,10 @@ namespace BTAssetReader.Core.CustomModels {
           Vertices = Vertices.ToArray(),
           Normals = HasNormals ? Normals.ToArray() : null,
           Tangents = HasTangents ? Tangents.ToArray() : null,
+          Colors = HasColors ? Colors.ToArray() : null,
           Uv0 = HasUv0 ? Uv0.ToArray() : null,
+          Uv1 = HasUv1 ? Uv1.ToArray() : null,
+          Uv2 = HasUv2 ? Uv2.ToArray() : null,
           SubMeshes = subMeshes,
           SubMeshIndices = subIndices,
           OriginalIsReadable = true,
@@ -347,7 +408,7 @@ namespace BTAssetReader.Core.CustomModels {
       var glassAcc = new MeshSlotAccumulator();
       var shellAcc = new MeshSlotAccumulator();
       var shellColAcc = new MeshSlotAccumulator();
-      var splitPieces = new List<FracturePieceData>();
+      var splitEntries = new List<(FracturePieceData Piece, List<int> RawMats)>();
       var extractedLights = new List<PropLightData>();
 
       void TraverseNode(int nodeIdx, Mat4 parentWorld, string parentPartHint) {
@@ -385,7 +446,7 @@ namespace BTAssetReader.Core.CustomModels {
           if (slot == "Split") {
             var splitAcc = new MeshSlotAccumulator();
             AppendGltfMesh(meshDict, accessors, bufferViews, buffers, world, splitAcc);
-            RawMeshData splitMesh = splitAcc.ToRawMesh(tagName, out _);
+            RawMeshData splitMesh = splitAcc.ToRawMesh(tagName, out List<int> splitRawMats);
             if (splitMesh != null) {
               Float3 centroid = splitMesh.LocalAabb.Center;
               // Re-centre split piece around its own centroid so RigidBody pivots naturally
@@ -396,13 +457,13 @@ namespace BTAssetReader.Core.CustomModels {
                   splitMesh.Vertices[vi].Z - centroid.Z);
               }
               MeshNormaliser.RecalculateBounds(splitMesh);
-              splitPieces.Add(new FracturePieceData {
+              splitEntries.Add((new FracturePieceData {
                 Name = tagName,
                 Centroid = centroid,
                 Mesh = splitMesh,
                 LocalBounds = splitMesh.LocalAabb,
                 EstimatedMass = EstimateMass(splitMesh.LocalAabb)
-              });
+              }, splitRawMats));
             }
           } else {
             MeshSlotAccumulator target = slot switch {
@@ -442,26 +503,84 @@ namespace BTAssetReader.Core.CustomModels {
 
       // Reorder bundle Materials to match LOD0 submesh order 1:1
       var orderedMaterials = new List<CustomPbrMaterialData>(usedMatIndices.Count);
-      foreach (int matIdx in usedMatIndices) {
-        if (matIdx >= 0 && matIdx < parsedMaterials.Count) {
-          orderedMaterials.Add(parsedMaterials[matIdx]);
-        } else {
-          orderedMaterials.Add(parsedMaterials[0]);
+      var rawToBundleMat = new Dictionary<int, int>();
+      var lod0SubMatIndices = new int[usedMatIndices.Count];
+      for (int i = 0; i < usedMatIndices.Count; i++) {
+        int rawMatIdx = usedMatIndices[i];
+        CustomPbrMaterialData mat = (rawMatIdx >= 0 && rawMatIdx < parsedMaterials.Count)
+          ? parsedMaterials[rawMatIdx]
+          : parsedMaterials[0];
+        orderedMaterials.Add(mat);
+        if (!rawToBundleMat.ContainsKey(rawMatIdx)) {
+          rawToBundleMat[rawMatIdx] = i;
         }
+        lod0SubMatIndices[i] = i;
+      }
+      lod0Mesh.SubMeshMaterialIndices = lod0SubMatIndices;
+
+      var companionMaterials = new List<CustomPbrMaterialData>();
+
+      int ResolveBundleMaterialIndex(int rawMatIdx) {
+        if (rawToBundleMat.TryGetValue(rawMatIdx, out int existing)) return existing;
+        int clamped = (rawMatIdx >= 0 && rawMatIdx < parsedMaterials.Count) ? rawMatIdx : 0;
+        if (rawToBundleMat.TryGetValue(clamped, out int existingClamped)) {
+          rawToBundleMat[rawMatIdx] = existingClamped;
+          return existingClamped;
+        }
+        int newIdx = orderedMaterials.Count + companionMaterials.Count;
+        companionMaterials.Add(parsedMaterials[clamped]);
+        rawToBundleMat[clamped] = newIdx;
+        rawToBundleMat[rawMatIdx] = newIdx;
+        return newIdx;
+      }
+
+      void AssignSubMeshMaterialIndices(RawMeshData mesh, List<int> rawUsedMats) {
+        if (mesh == null || rawUsedMats == null || rawUsedMats.Count == 0) return;
+        var mapped = new int[rawUsedMats.Count];
+        for (int i = 0; i < rawUsedMats.Count; i++) {
+          mapped[i] = ResolveBundleMaterialIndex(rawUsedMats[i]);
+        }
+        mesh.SubMeshMaterialIndices = mapped;
+      }
+
+      RawMeshData lod1Mesh = lod1Acc.ToRawMesh($"{modelName}_LOD1", out List<int> lod1RawMats, usedMatIndices);
+      AssignSubMeshMaterialIndices(lod1Mesh, lod1RawMats);
+
+      RawMeshData lod2Mesh = lod2Acc.ToRawMesh($"{modelName}_LOD2", out List<int> lod2RawMats, usedMatIndices);
+      AssignSubMeshMaterialIndices(lod2Mesh, lod2RawMats);
+
+      RawMeshData colMesh = colAcc.ToRawMesh($"{modelName}_COL", out List<int> colRawMats);
+      AssignSubMeshMaterialIndices(colMesh, colRawMats);
+
+      RawMeshData glassMesh = glassAcc.ToRawMesh($"{modelName}_glass", out List<int> glassRawMats);
+      AssignSubMeshMaterialIndices(glassMesh, glassRawMats);
+
+      RawMeshData shellMesh = shellAcc.ToRawMesh($"{modelName}_shell", out List<int> shellRawMats);
+      AssignSubMeshMaterialIndices(shellMesh, shellRawMats);
+
+      RawMeshData shellColMesh = shellColAcc.ToRawMesh($"{modelName}_shell_COL", out List<int> shellColRawMats);
+      AssignSubMeshMaterialIndices(shellColMesh, shellColRawMats);
+
+      var splitPieces = new List<FracturePieceData>(splitEntries.Count);
+      for (int i = 0; i < splitEntries.Count; i++) {
+        var (piece, rawMats) = splitEntries[i];
+        AssignSubMeshMaterialIndices(piece.Mesh, rawMats);
+        splitPieces.Add(piece);
       }
 
       var bundle = new CustomModelBundle {
         Name = modelName,
         SourceFilePath = filePath,
         Lod0Mesh = lod0Mesh,
-        Lod1Mesh = lod1Acc.ToRawMesh($"{modelName}_LOD1", out _, usedMatIndices),
-        Lod2Mesh = lod2Acc.ToRawMesh($"{modelName}_LOD2", out _, usedMatIndices),
-        ColMesh = colAcc.ToRawMesh($"{modelName}_COL", out _),
-        GlassMesh = glassAcc.ToRawMesh($"{modelName}_glass", out _),
-        ShellMesh = shellAcc.ToRawMesh($"{modelName}_shell", out _),
-        ShellColMesh = shellColAcc.ToRawMesh($"{modelName}_shell_COL", out _),
+        Lod1Mesh = lod1Mesh,
+        Lod2Mesh = lod2Mesh,
+        ColMesh = colMesh,
+        GlassMesh = glassMesh,
+        ShellMesh = shellMesh,
+        ShellColMesh = shellColMesh,
         CustomSplits = splitPieces,
         Materials = orderedMaterials,
+        CompanionMaterials = companionMaterials,
         Lights = extractedLights
       };
 
@@ -527,8 +646,17 @@ namespace BTAssetReader.Core.CustomModels {
         int tangAcc = MiniJson.GetInt(attrs, "TANGENT", -1);
         Float4[] tangents = tangAcc >= 0 ? ReadVec4Accessor(tangAcc, accessors, bufferViews, buffers) : null;
 
+        int colAcc = MiniJson.GetInt(attrs, "COLOR_0", -1);
+        ColorRgba32[] colors = colAcc >= 0 ? ReadColorAccessor(colAcc, accessors, bufferViews, buffers) : null;
+
         int uvAcc = MiniJson.GetInt(attrs, "TEXCOORD_0", -1);
         Float2[] uvs = uvAcc >= 0 ? ReadVec2Accessor(uvAcc, accessors, bufferViews, buffers) : null;
+
+        int uv1Acc = MiniJson.GetInt(attrs, "TEXCOORD_1", -1);
+        Float2[] uv1 = uv1Acc >= 0 ? ReadVec2Accessor(uv1Acc, accessors, bufferViews, buffers) : null;
+
+        int uv2Acc = MiniJson.GetInt(attrs, "TEXCOORD_2", -1);
+        Float2[] uv2 = uv2Acc >= 0 ? ReadVec2Accessor(uv2Acc, accessors, bufferViews, buffers) : null;
 
         int idxAcc = MiniJson.GetInt(prim, "indices", -1);
         int[] indices;
@@ -540,7 +668,7 @@ namespace BTAssetReader.Core.CustomModels {
         }
 
         int matIdx = MiniJson.GetInt(prim, "material", 0);
-        target.AddPrimitive(positions, normals, tangents, uvs, indices, matIdx, world);
+        target.AddPrimitive(positions, normals, tangents, colors, uvs, uv1, uv2, indices, matIdx, world);
       }
     }
 
@@ -682,7 +810,40 @@ namespace BTAssetReader.Core.CustomModels {
       stride = MiniJson.GetInt(bv, "byteStride", 0);
       count = MiniJson.GetInt(acc, "count", 0);
       componentType = MiniJson.GetInt(acc, "componentType", 5126);
-      return count > 0;
+      return count > 0 && offset >= 0;
+    }
+
+    private static ColorRgba32[] ReadColorAccessor(int accIdx, List<object> accessors, List<object> bufferViews, byte[][] buffers) {
+      if (accIdx < 0 || accIdx >= accessors.Count) return null;
+      var acc = MiniJson.AsDict(accessors[accIdx]);
+      if (acc == null) return null;
+      string accType = MiniJson.GetString(acc, "type", "");
+      int numComps = accType == "VEC4" ? 4 : (accType == "VEC3" ? 3 : 0);
+      if (numComps == 0) return null;
+
+      if (!TryGetAccessorSpan(accIdx, accessors, bufferViews, buffers, out byte[] buf, out int off, out int stride, out int count, out int compType)) return null;
+      int elemSize = ComponentByteSize(compType);
+      int step = stride > 0 ? stride : elemSize * numComps;
+      var result = new ColorRgba32[count];
+      for (int i = 0; i < count; i++) {
+        int p = off + i * step;
+        if (p + elemSize * numComps > buf.Length) break;
+        byte r = ReadColorChannelByte(buf, p, compType);
+        byte g = ReadColorChannelByte(buf, p + elemSize, compType);
+        byte b = ReadColorChannelByte(buf, p + elemSize * 2, compType);
+        byte a = numComps == 4 ? ReadColorChannelByte(buf, p + elemSize * 3, compType) : (byte)255;
+        result[i] = new ColorRgba32(r, g, b, a);
+      }
+      return result;
+    }
+
+    private static byte ReadColorChannelByte(byte[] buf, int p, int compType) {
+      if (compType == 5121) return buf[p];
+      if (compType == 5123) return (byte)(((uint)BitConverter.ToUInt16(buf, p) * 255u + 32767u) / 65535u);
+      float f = ReadComponentFloat(buf, p, compType);
+      if (float.IsNaN(f) || f <= 0f) return 0;
+      if (f >= 1f) return 255;
+      return (byte)Math.Round(f * 255f);
     }
 
     private static Float2[] ReadVec2Accessor(int accIdx, List<object> accessors, List<object> bufferViews, byte[][] buffers) {

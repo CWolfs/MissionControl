@@ -402,7 +402,7 @@ namespace MissionControl.EncounterFactories {
       // SPLIT
       bool builtSplits = false;
       if (fileAsset != null && fileAsset.CustomSplits != null && fileAsset.CustomSplits.Count > 0 && !string.Equals(propModelDef.SplitMode, "None", StringComparison.OrdinalIgnoreCase)) {
-        InstantiateSplitPieces(buildingGO, propModelDef, fileAsset.CustomSplits, outerMaterials);
+        InstantiateSplitPieces(buildingGO, propModelDef, fileAsset.CustomSplits, outerMaterials, fileAsset.CompanionEmbeddedMaterials);
         builtSplits = true;
       } else if (propModelDef.HasCustomSplits && propModelDef.UsesBundleForMesh && !string.IsNullOrEmpty(propModelDef.BundlePath)) {
         LoadAssetBundle(propModelDef);
@@ -502,7 +502,15 @@ namespace MissionControl.EncounterFactories {
           Main.Logger.Log("[BuildingFactory.CreateGenericStaticDestruct] Shell Mesh is " + shellMesh.name);
         }
 
-        AttachShellMesh(shellMesh, shellCOLMesh, propModelDef, outerMaterials, interiorRubbleMaterial, isAutoStump: false);
+        AttachShellMesh(
+          shellMesh,
+          shellCOLMesh,
+          propModelDef,
+          outerMaterials,
+          interiorRubbleMaterial,
+          isAutoStump: false,
+          shellSubMeshMaterialIndices: hasFileCustomShell ? fileAsset.ShellSubMeshMaterialIndices : null,
+          companionEmbeddedMaterials: hasFileCustomShell ? fileAsset.CompanionEmbeddedMaterials : null);
         usedCustomOrAutoStumpShell = true;
       } else if (wantAutoStump) {
         BTAssetReader.Core.Models.RawMeshData rawSource = fileAsset?.RawLod0Mesh ?? CustomModelProvider.ExtractRawMeshFromUnityMesh(buildingLOD0Mesh);
@@ -547,7 +555,7 @@ namespace MissionControl.EncounterFactories {
       }
     }
 
-    private void InstantiateSplitPieces(GameObject buildingGO, PropModelDef propModelDef, List<SplitPieceAsset> pieces, Material[] fallbackOuterMaterials) {
+    private void InstantiateSplitPieces(GameObject buildingGO, PropModelDef propModelDef, List<SplitPieceAsset> pieces, Material[] fallbackOuterMaterials, Material[] companionEmbeddedMaterials = null) {
       destructSplit = CreateGameObject(buildingGO, $"{buildingGO.name}_{GenericStaticDestructName}_split");
       destructSplit.layer = 8;
 
@@ -568,6 +576,8 @@ namespace MissionControl.EncounterFactories {
             safeMats[mi] = piece.Materials[mi] ?? placeholderMaterial;
           }
           pmr.sharedMaterials = safeMats;
+        } else if (piece.SubMeshMaterialIndices != null && piece.SubMeshMaterialIndices.Length > 0 && piece.Mesh != null && fallbackOuterMaterials != null && fallbackOuterMaterials.Length > 0) {
+          pmr.sharedMaterials = ResolveIndexedMaterials(piece.Mesh.subMeshCount, piece.SubMeshMaterialIndices, fallbackOuterMaterials, companionEmbeddedMaterials, fallbackOuterMaterials[0]);
         } else {
           pmr.sharedMaterials = fallbackOuterMaterials;
         }
@@ -597,7 +607,15 @@ namespace MissionControl.EncounterFactories {
       }
     }
 
-    private void AttachShellMesh(Mesh shellMesh, Mesh shellCOLMesh, PropModelDef propModelDef, Material[] outerMaterials, Material interiorRubbleMaterial, bool isAutoStump = false) {
+    private void AttachShellMesh(
+      Mesh shellMesh,
+      Mesh shellCOLMesh,
+      PropModelDef propModelDef,
+      Material[] outerMaterials,
+      Material interiorRubbleMaterial,
+      bool isAutoStump = false,
+      int[] shellSubMeshMaterialIndices = null,
+      Material[] companionEmbeddedMaterials = null) {
       GameObject shellGO = new GameObject(shellMesh.name);
       shellGO.transform.SetParent(destructShell.transform, false);
       shellGO.transform.localPosition = Vector3.zero;
@@ -632,15 +650,29 @@ namespace MissionControl.EncounterFactories {
           mr.materials = BuildMaterialsForRenderer(shellMesh, propModelDef, propModelDef.CustomShellMaterials, placeholderMaterial);
         }
       } else if (outerMaterials != null && outerMaterials.Length > 0 && shellMesh.subMeshCount > 0) {
-        Material[] shellMats = new Material[shellMesh.subMeshCount];
-        for (int s = 0; s < shellMesh.subMeshCount; s++) {
-          if (s < outerMaterials.Length) shellMats[s] = outerMaterials[s];
-          else shellMats[s] = interiorRubbleMaterial ?? outerMaterials[0];
-        }
-        mr.materials = shellMats;
+        mr.materials = ResolveIndexedMaterials(shellMesh.subMeshCount, shellSubMeshMaterialIndices, outerMaterials, companionEmbeddedMaterials, interiorRubbleMaterial ?? outerMaterials[0]);
       } else {
         SetShellMaterials(shellGO);
       }
+    }
+
+    private Material[] ResolveIndexedMaterials(int subMeshCount, int[] subMeshMaterialIndices, Material[] outerMaterials, Material[] companionEmbeddedMaterials, Material fallbackMaterial) {
+      Material[] resolved = new Material[subMeshCount];
+      Material safeFallback = fallbackMaterial ?? placeholderMaterial;
+      int outerLen = outerMaterials?.Length ?? 0;
+      for (int s = 0; s < subMeshCount; s++) {
+        int matIdx = (subMeshMaterialIndices != null && s < subMeshMaterialIndices.Length)
+          ? subMeshMaterialIndices[s]
+          : s;
+        if (matIdx >= 0 && matIdx < outerLen) {
+          resolved[s] = outerMaterials[matIdx] ?? safeFallback;
+        } else if (companionEmbeddedMaterials != null && matIdx >= outerLen && (matIdx - outerLen) < companionEmbeddedMaterials.Length) {
+          resolved[s] = companionEmbeddedMaterials[matIdx - outerLen] ?? safeFallback;
+        } else {
+          resolved[s] = safeFallback;
+        }
+      }
+      return resolved;
     }
 
     private Material ResolveInteriorRubbleMaterial(PropModelDef propModelDef, Material[] outerMaterials) {

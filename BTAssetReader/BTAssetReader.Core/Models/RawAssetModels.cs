@@ -77,6 +77,12 @@ namespace BTAssetReader.Core.Models {
     public int IndexFormat; // 0 = UInt16, 1 = UInt32
     public RawSubMesh[] SubMeshes;
     public int[][] SubMeshIndices;
+    /// <summary>
+    /// Optional mapping from each submesh index (0..SubMeshIndices.Length-1) to its material index
+    /// in the owning <see cref="CustomModelBundle"/> (0..Materials.Count-1 for LOD0 materials,
+    /// Materials.Count+ for <see cref="CustomModelBundle.CompanionMaterials"/>). Null means identity (s -&gt; s).
+    /// </summary>
+    public int[] SubMeshMaterialIndices;
     public Float3[] Vertices;
     public Float3[] Normals;
     public Float4[] Tangents;
