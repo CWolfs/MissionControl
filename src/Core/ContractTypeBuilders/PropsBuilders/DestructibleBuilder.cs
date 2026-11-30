@@ -135,6 +135,8 @@ namespace MissionControl.ContractTypeBuilders {
                 SetScale(destructibleGO, scale);
               }
 
+              DestructibleFactory.UpdateLargePieceCollapse(destructibleGO, propDestructibleDef);
+
               PropFoundationSpec flimsyFoundation = PropFoundationManager.ParseFoundation(prop);
               if (flimsyFoundation != null && flimsyFoundation.IsActive) {
                 PropModelDef modelDef = propDestructibleDef.GetPropModelDef();

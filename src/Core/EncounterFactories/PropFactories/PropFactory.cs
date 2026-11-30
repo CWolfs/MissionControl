@@ -66,6 +66,7 @@ namespace MissionControl.EncounterFactories {
 
     /** This is called at the start of a custom contract type build to optimise asset grabs */
     public static void RebuildStaticAssets() {
+      DestructibleFactory.ClearPendingLargePieceDefs();
       allGameMeshes = Resources.FindObjectsOfTypeAll<Mesh>();
       allGameMaterials = Resources.FindObjectsOfTypeAll<Material>();
       allDamageAssetGroups = Resources.FindObjectsOfTypeAll<DamageAssetGroup>();
@@ -86,6 +87,7 @@ namespace MissionControl.EncounterFactories {
       allDamageAssetGroups = null;
       matLookup = null;
       placeholderMaterial = null;
+      DestructibleFactory.ClearPendingLargePieceDefs();
     }
 
     public static Material ResolveFoundationMaterial(string materialName) {
@@ -425,14 +427,17 @@ namespace MissionControl.EncounterFactories {
         Mesh bundleMesh = AssetBundleLoader.GetAsset<Mesh>(propModelDef.BundlePath, meshName);
         if (bundleMesh != null) {
           bundleMesh.name = bundleMesh.name.Replace("(Clone)", "");
-          return pivotMode != MeshPivotMode.Original ? ApplyMeshPivotMode(bundleMesh, pivotMode) : bundleMesh;
+          bool canUseBundleMesh = (!makeReadable || bundleMesh.isReadable) && (pivotMode == MeshPivotMode.Original || bundleMesh.isReadable);
+          if (canUseBundleMesh || string.Equals(propModelDef.AssetSource, "Bundle", StringComparison.OrdinalIgnoreCase)) {
+            return pivotMode != MeshPivotMode.Original ? ApplyMeshPivotMode(bundleMesh, pivotMode) : bundleMesh;
+          }
         }
       }
 
       // 3. Active scene memory (zero-I/O fast path when no specific PathId override is set)
       if (pathId == 0) {
         Mesh sceneMesh = FindSceneMesh(meshName);
-        if (sceneMesh != null) {
+        if (sceneMesh != null && (!makeReadable || sceneMesh.isReadable) && (pivotMode == MeshPivotMode.Original || sceneMesh.isReadable)) {
           return pivotMode != MeshPivotMode.Original ? ApplyMeshPivotMode(sceneMesh, pivotMode) : sceneMesh;
         }
       }
@@ -456,13 +461,13 @@ namespace MissionControl.EncounterFactories {
     protected void CreateColAndLODs(GameObject buildingGO, PropModelDef propModelDef) {
       bool isFlimsyBase = false;
 
-      buildingCOLMesh = ResolveMesh(propModelDef, $"{propModelDef.MeshName}_COL", "COL", isFlimsyBase: false);
+      buildingCOLMesh = ResolveMesh(propModelDef, $"{propModelDef.MeshName}_COL", "COL", isFlimsyBase: false, makeReadable: true);
       buildingLOD0Mesh = ResolveMesh(propModelDef, $"{propModelDef.MeshName}_LOD0", "LOD0", isFlimsyBase: false);
       buildingLOD1Mesh = ResolveMesh(propModelDef, $"{propModelDef.MeshName}_LOD1", "LOD1", isFlimsyBase: false);
       buildingLOD2Mesh = ResolveMesh(propModelDef, $"{propModelDef.MeshName}_LOD2", "LOD2", isFlimsyBase: false);
 
       if (buildingCOLMesh == null && buildingLOD0Mesh == null) {
-        Mesh flimsyStyledMesh = ResolveMesh(propModelDef, propModelDef.MeshName, "Flimsy", isFlimsyBase: true);
+        Mesh flimsyStyledMesh = ResolveMesh(propModelDef, propModelDef.MeshName, "Flimsy", isFlimsyBase: true, makeReadable: true);
         if (flimsyStyledMesh != null) {
           Main.Logger.Log($"[PropFactory.CreateColAndLODs] Found a flimsy base for '{propModelDef.Key}' so using that for COL, LOD0, LOD1, LOD2");
           buildingCOLMesh = flimsyStyledMesh;
@@ -473,7 +478,9 @@ namespace MissionControl.EncounterFactories {
         }
       } else if (buildingCOLMesh == null && buildingLOD0Mesh != null) {
         Main.Logger.LogWarning($"[PropFactory.CreateColAndLODs] No dedicated _COL mesh for '{propModelDef.Key}'; using LOD0 mesh as collider fallback");
-        buildingCOLMesh = buildingLOD0Mesh;
+        buildingCOLMesh = buildingLOD0Mesh.isReadable
+          ? buildingLOD0Mesh
+          : (ResolveMesh(propModelDef, $"{propModelDef.MeshName}_LOD0", "LOD0", isFlimsyBase: false, makeReadable: true) ?? buildingLOD0Mesh);
       }
 
       if (buildingCOLMesh == null || buildingLOD0Mesh == null) {
@@ -482,10 +489,17 @@ namespace MissionControl.EncounterFactories {
       }
 
       GameObject buildingCOLGO = CreateGameObject(buildingGO, $"{buildingGO.name}_COL");
-      MeshCollider buildingCOLCollider = buildingCOLGO.AddComponent<MeshCollider>();
-      buildingCOLCollider.sharedMesh = buildingCOLMesh;
-      if (propModelDef.GetColliderMode() == BTAssetReader.Core.Models.CoreColliderMode.Convex) {
-        buildingCOLCollider.convex = true;
+      if (buildingCOLMesh.isReadable) {
+        MeshCollider buildingCOLCollider = buildingCOLGO.AddComponent<MeshCollider>();
+        buildingCOLCollider.sharedMesh = buildingCOLMesh;
+        if (propModelDef.GetColliderMode() == BTAssetReader.Core.Models.CoreColliderMode.Convex) {
+          buildingCOLCollider.convex = true;
+        }
+      } else {
+        Main.Logger.LogWarning($"[PropFactory.CreateColAndLODs] Collider mesh '{buildingCOLMesh.name}' for '{propModelDef.Key}' is not readable; falling back to bounds BoxCollider so selection and physics still work");
+        BoxCollider fallbackBox = buildingCOLGO.AddComponent<BoxCollider>();
+        fallbackBox.center = buildingCOLMesh.bounds.center;
+        fallbackBox.size = buildingCOLMesh.bounds.size;
       }
       buildingCOLGO.layer = 12; // so raycasts can hit it for highlight effect and selection
       // ApplyScale(buildingCOLGO);

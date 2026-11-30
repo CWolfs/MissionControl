@@ -222,7 +222,7 @@ namespace BTAssetReader.Unity {
           Mesh colMesh = null;
           bool colConvex = false;
           if (node.MeshCollider != null && !node.MeshCollider.MeshRef.IsNull) {
-            colMesh = LoadMeshByRef(node.MeshCollider.MeshRef, makeReadable: false, pivotMode: MeshPivotMode.Original);
+            colMesh = LoadMeshByRef(node.MeshCollider.MeshRef, makeReadable: true, pivotMode: MeshPivotMode.Original);
             colConvex = node.MeshCollider.Convex;
           }
 

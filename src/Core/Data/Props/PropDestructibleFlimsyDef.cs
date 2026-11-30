@@ -28,6 +28,9 @@ namespace MissionControl.Data {
     [JsonProperty("Mass")]
     public float Mass { get; set; } = 1000;
 
+    [JsonProperty("IsLargePiece")]
+    public bool? IsLargePiece { get; set; } = null;
+
     public PropModelDef GetPropModelDef() {
       if (DataManager.Instance.ModelDefs.ContainsKey(Key)) {
         return DataManager.Instance.ModelDefs[Key];
@@ -49,6 +52,7 @@ namespace MissionControl.Data {
       newPropDestructibleFlimsyDef.Position = Position;
       newPropDestructibleFlimsyDef.Rotation = Rotation;
       newPropDestructibleFlimsyDef.Mass = Mass;
+      newPropDestructibleFlimsyDef.IsLargePiece = IsLargePiece;
       return newPropDestructibleFlimsyDef;
     }
   }

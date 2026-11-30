@@ -100,7 +100,7 @@ namespace MissionControl.EncounterFactories {
       destructibleObject.flimsyDestructType = propModelDef.FlimsyDestructibleType;
       destructibleObject.structMaterial = propModelDef.DestructibleMaterial;
       destructibleObject.dependentPersistentFX = new List<GameObject>();
-      destructibleObject.pieceSize = DestructibleObject.PieceSize.small; // TODO: Expose this
+      destructibleObject.pieceSize = ResolvePieceSize(propModelDef.DestructibleSize);
 
       if (!AttachFlimsyMesh(flimsyGO, propFlimsyDef)) {
         flimsyGO.transform.SetParent(null, false);
@@ -108,6 +108,7 @@ namespace MissionControl.EncounterFactories {
         return null;
       }
       CalculateBounds(mf, boxCollider);
+      ConfigureLargePieceCollapse(destructibleObject, boxCollider, propModelDef, propFlimsyDef, propModelDef.Scale.Value);
       GameObject lightsParentGO = CreatePropLights(flimsyGO, propModelDef);
       if (lightsParentGO != null) {
         destructibleObject.dependentPersistentFX.Add(lightsParentGO);
@@ -143,6 +144,83 @@ namespace MissionControl.EncounterFactories {
       flimsyLOD0MR.materials = materials;
       flimsyLOD0MF.mesh = flimsyLOD0Mesh;
       return true;
+    }
+
+    private static readonly Dictionary<DestructibleObject, PropDestructibleFlimsyDef> pendingLargePieceDefs = new Dictionary<DestructibleObject, PropDestructibleFlimsyDef>();
+
+    public static void ClearPendingLargePieceDefs() {
+      pendingLargePieceDefs.Clear();
+    }
+
+    public static void UpdateLargePieceCollapse(GameObject destructibleGO, PropDestructibleFlimsyDef propFlimsyDef) {
+      if (destructibleGO == null || propFlimsyDef == null) return;
+      PropModelDef propModelDef = propFlimsyDef.GetPropModelDef();
+      if (propModelDef == null) return;
+
+      DestructibleObject[] children = destructibleGO.GetComponentsInChildren<DestructibleObject>(true);
+      foreach (DestructibleObject child in children) {
+        if (child == null || child.destructType != DestructibleObject.DestructType.flimsyChild) continue;
+        BoxCollider boxCollider = child.GetComponent<BoxCollider>();
+        if (boxCollider == null) continue;
+        pendingLargePieceDefs[child] = propFlimsyDef;
+        ConfigureLargePieceCollapse(child, boxCollider, propModelDef, propFlimsyDef, child.transform.lossyScale);
+      }
+    }
+
+    public static void RefreshLargePieceCollapseInHierarchy(GameObject root) {
+      if (root == null || pendingLargePieceDefs.Count == 0) return;
+
+      DestructibleObject[] children = root.GetComponentsInChildren<DestructibleObject>(true);
+      foreach (DestructibleObject child in children) {
+        if (child == null || !pendingLargePieceDefs.TryGetValue(child, out PropDestructibleFlimsyDef propFlimsyDef)) continue;
+        PropModelDef propModelDef = propFlimsyDef?.GetPropModelDef();
+        BoxCollider boxCollider = child.GetComponent<BoxCollider>();
+        if (propModelDef == null || boxCollider == null) continue;
+        ConfigureLargePieceCollapse(child, boxCollider, propModelDef, propFlimsyDef, child.transform.lossyScale);
+      }
+    }
+
+    public static DestructibleObject.PieceSize ResolvePieceSize(DestructibleObject.DestructibleSize size) {
+      switch (size) {
+        case DestructibleObject.DestructibleSize.medium: return DestructibleObject.PieceSize.medium;
+        case DestructibleObject.DestructibleSize.large: return DestructibleObject.PieceSize.large;
+        case DestructibleObject.DestructibleSize.huge: return DestructibleObject.PieceSize.huge;
+        default: return DestructibleObject.PieceSize.small;
+      }
+    }
+
+    // Bulky single-mesh flimsies (bunkers, huts, large containers, foundations) look floaty if launched intact as a rigidbody.
+    // Marking them as isLargePiece routes SimpleFlimsyCollapse through vanilla's instant-disable + pooled debris burst VFX.
+    private static void ConfigureLargePieceCollapse(
+      DestructibleObject destructibleObject,
+      BoxCollider boxCollider,
+      PropModelDef propModelDef,
+      PropDestructibleFlimsyDef propFlimsyDef,
+      Vector3 effectiveScale) {
+      if (destructibleObject == null || boxCollider == null) return;
+
+      Vector3 worldSize = new Vector3(
+        Mathf.Abs(boxCollider.size.x * effectiveScale.x),
+        Mathf.Abs(boxCollider.size.y * effectiveScale.y),
+        Mathf.Abs(boxCollider.size.z * effectiveScale.z));
+      float volume = worldSize.x * worldSize.y * worldSize.z;
+      float footprint = worldSize.x * worldSize.z;
+
+      bool isLarge = propFlimsyDef.IsLargePiece.HasValue
+        ? propFlimsyDef.IsLargePiece.Value
+        : (volume >= 100f && footprint >= 25f);
+
+      destructibleObject.isLargePiece = isLarge;
+
+      DestructibleObject.PieceSize pieceSize = ResolvePieceSize(propModelDef.DestructibleSize);
+      if (isLarge) {
+        if (volume >= 1000f && pieceSize < DestructibleObject.PieceSize.large) {
+          pieceSize = DestructibleObject.PieceSize.large;
+        } else if (volume >= 200f && pieceSize < DestructibleObject.PieceSize.medium) {
+          pieceSize = DestructibleObject.PieceSize.medium;
+        }
+      }
+      destructibleObject.pieceSize = pieceSize;
     }
   }
 }

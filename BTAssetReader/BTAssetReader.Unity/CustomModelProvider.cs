@@ -202,7 +202,7 @@ namespace BTAssetReader.Unity {
       RawMeshData rawShell = AutoStumpShellGenerator.Generate(rawSource, stumpHeight, seed);
       if (rawShell == null) return null;
 
-      Mesh shellMesh = UnityMeshBuilder.Build(rawShell, makeReadable: false, pivotMode: MeshPivotMode.Original);
+      Mesh shellMesh = UnityMeshBuilder.Build(rawShell, makeReadable: true, pivotMode: MeshPivotMode.Original);
       if (shellMesh != null) {
         _autoStumpShells[key] = shellMesh;
       }

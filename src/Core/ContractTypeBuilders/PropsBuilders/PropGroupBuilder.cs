@@ -52,6 +52,7 @@ namespace MissionControl.ContractTypeBuilders {
 
       if (this.scale != null) {
         SetScale(propGroupGO, this.scale);
+        DestructibleFactory.RefreshLargePieceCollapseInHierarchy(propGroupGO);
       }
 
       BuildingFactory.SyncAllDestructionParents(propGroupGO);

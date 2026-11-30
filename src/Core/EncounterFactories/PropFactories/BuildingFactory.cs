@@ -326,7 +326,10 @@ namespace MissionControl.EncounterFactories {
       destructibleObject.structMaterial = propModelDef.DestructibleMaterial;
       destructibleObject.destructType = DestructibleObject.DestructType.flimsyChild;
       destructibleObject.dependentPersistentFX = new List<GameObject>();
-      destructibleObject.pieceSize = DestructibleObject.PieceSize.small; // TODO: Expose this
+      destructibleObject.pieceSize = DestructibleFactory.ResolvePieceSize(propModelDef.DestructibleSize);
+      if (propFlimsyDef.IsLargePiece.HasValue) {
+        destructibleObject.isLargePiece = propFlimsyDef.IsLargePiece.Value;
+      }
 
       if (!AttachFlimsyMesh(flimsyGO, propFlimsyDef)) {
         flimsyGO.transform.SetParent(null, false);
@@ -451,7 +454,8 @@ namespace MissionControl.EncounterFactories {
       if (!builtSplits && !string.Equals(propModelDef.SplitMode, "None", StringComparison.OrdinalIgnoreCase)) {
         // Procedural plane-sliced solid chunks (shared with Designer-Prop-Studio).
         // When an auto-stump shell keeps the bottom slice, clip the flying chunks above the same cut line so the base never doubles up.
-        BTAssetReader.Core.Models.RawMeshData rawSource = fileAsset?.RawLod0Mesh ?? CustomModelProvider.ExtractRawMeshFromUnityMesh(buildingLOD0Mesh);
+        Mesh readableLod0 = ResolveReadableLod0Mesh(propModelDef);
+        BTAssetReader.Core.Models.RawMeshData rawSource = fileAsset?.RawLod0Mesh ?? CustomModelProvider.ExtractRawMeshFromUnityMesh(readableLod0);
         if (rawSource != null) {
           int count = propModelDef.FractureCount > 1 ? propModelDef.FractureCount : 8;
           List<SplitPieceAsset> proceduralPieces = CustomModelProvider.Instance.GetOrBuildProceduralSplits(
@@ -499,7 +503,7 @@ namespace MissionControl.EncounterFactories {
         Main.Logger.Log("[BuildingFactory.CreateGenericStaticDestruct] CustomShell has been set for " + PropBuildingDef.Key);
 
         Mesh shellMesh = hasFileCustomShell ? fileAsset.ShellMesh : ResolveMesh(propModelDef, $"{propModelDef.MeshName}_shell", "Shell", isFlimsyBase: false);
-        Mesh shellCOLMesh = hasFileCustomShell ? (fileAsset.ShellColMesh ?? fileAsset.ShellMesh) : ResolveMesh(propModelDef, $"{propModelDef.MeshName}_shell_COL", "ShellCOL", isFlimsyBase: false);
+        Mesh shellCOLMesh = hasFileCustomShell ? (fileAsset.ShellColMesh ?? fileAsset.ShellMesh) : ResolveMesh(propModelDef, $"{propModelDef.MeshName}_shell_COL", "ShellCOL", isFlimsyBase: false, makeReadable: true);
 
         if (shellMesh == null) {
           Main.Logger.LogError($"[BuildingFactory.CreateGenericStaticDestruct] Shell Mesh is null for {propModelDef.Key}");
@@ -519,7 +523,8 @@ namespace MissionControl.EncounterFactories {
           companionEmbeddedMaterials: hasFileCustomShell ? fileAsset.CompanionEmbeddedMaterials : null);
         usedCustomOrAutoStumpShell = true;
       } else if (wantAutoStump) {
-        BTAssetReader.Core.Models.RawMeshData rawSource = fileAsset?.RawLod0Mesh ?? CustomModelProvider.ExtractRawMeshFromUnityMesh(buildingLOD0Mesh);
+        Mesh readableLod0 = ResolveReadableLod0Mesh(propModelDef);
+        BTAssetReader.Core.Models.RawMeshData rawSource = fileAsset?.RawLod0Mesh ?? CustomModelProvider.ExtractRawMeshFromUnityMesh(readableLod0);
         Mesh stumpMesh = rawSource != null
           ? CustomModelProvider.Instance.GetOrBuildAutoStumpShell(propModelDef.Key, rawSource, propModelDef.StumpHeight, propModelDef.FractureSeed)
           : null;
@@ -561,6 +566,12 @@ namespace MissionControl.EncounterFactories {
       }
     }
 
+    private Mesh ResolveReadableLod0Mesh(PropModelDef propModelDef) {
+      if (buildingLOD0Mesh != null && buildingLOD0Mesh.isReadable) return buildingLOD0Mesh;
+      return ResolveMesh(propModelDef, $"{propModelDef.MeshName}_LOD0", "LOD0", isFlimsyBase: false, makeReadable: true)
+        ?? ResolveMesh(propModelDef, propModelDef.MeshName, "Flimsy", isFlimsyBase: true, makeReadable: true);
+    }
+
     private void InstantiateSplitPieces(GameObject buildingGO, PropModelDef propModelDef, List<SplitPieceAsset> pieces, Material[] fallbackOuterMaterials, Material[] companionEmbeddedMaterials = null) {
       destructSplit = CreateGameObject(buildingGO, $"{buildingGO.name}_{GenericStaticDestructName}_split");
       destructSplit.layer = 8;
@@ -588,7 +599,7 @@ namespace MissionControl.EncounterFactories {
           pmr.sharedMaterials = fallbackOuterMaterials;
         }
 
-        if (piece.MeshColliderMesh != null) {
+        if (piece.MeshColliderMesh != null && piece.MeshColliderMesh.isReadable) {
           MeshCollider mc = pieceGO.AddComponent<MeshCollider>();
           mc.sharedMesh = piece.MeshColliderMesh;
           mc.convex = piece.MeshColliderConvex;
@@ -632,8 +643,15 @@ namespace MissionControl.EncounterFactories {
       MeshRenderer mr = shellGO.AddComponent<MeshRenderer>();
 
       if (shellCOLMesh != null) {
-        MeshCollider shellCollider = shellGO.AddComponent<MeshCollider>();
-        shellCollider.sharedMesh = shellCOLMesh;
+        if (shellCOLMesh.isReadable) {
+          MeshCollider shellCollider = shellGO.AddComponent<MeshCollider>();
+          shellCollider.sharedMesh = shellCOLMesh;
+        } else {
+          Main.Logger.LogWarning($"[BuildingFactory.AttachShellMesh] Shell collider mesh '{shellCOLMesh.name}' for '{propModelDef.Key}' is not readable; falling back to bounds BoxCollider");
+          BoxCollider fallbackBox = shellGO.AddComponent<BoxCollider>();
+          fallbackBox.center = shellCOLMesh.bounds.center;
+          fallbackBox.size = shellCOLMesh.bounds.size;
+        }
       }
 
       if (propModelDef.CustomShellMaterials != null && propModelDef.CustomShellMaterials.Count > 0) {
