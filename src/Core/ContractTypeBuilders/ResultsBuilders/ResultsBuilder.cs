@@ -86,6 +86,7 @@ namespace MissionControl.ContractTypeBuilders {
         case "AnimateDropship": BuildAnimateDropshipResult(result); break;
         case "Artillery": BuildArtilleryResult(result); break;
         case "ArtilleryByTag": BuildArtilleryByTagResult(result); break;
+        case "MoveRegionToUnit": BuildMoveRegionToUnitResult(result); break;
         default:
           Main.Logger.LogError($"[ResultsBuilder.{contractTypeBuilder.ContractTypeKey}] No valid result was built for '{type}'");
           break;
@@ -917,6 +918,42 @@ namespace MissionControl.ContractTypeBuilders {
       result.SplashRange = splashRange;
       result.SplashRequiresTags = splashRequiresTags;
       result.VFXScale = vfxScale;
+
+      results.Add(result);
+    }
+
+    private void BuildMoveRegionToUnitResult(JObject resultObject) {
+      Main.LogDebug("[BuildMoveRegionToUnitResult] Building 'MoveRegionToUnit' result");
+      string regionGuid = resultObject.ContainsKey("RegionGuid") ? resultObject["RegionGuid"].ToString() : "";
+
+      string targetTypeStr = resultObject.ContainsKey("TargetType") ? resultObject["TargetType"].ToString() : "EncounterTags";
+      if (!Enum.TryParse(targetTypeStr, true, out MoveRegionTargetType targetType)) {
+        Main.Logger.LogWarning($"[BuildMoveRegionToUnitResult] Invalid TargetType '{targetTypeStr}', defaulting to EncounterTags.");
+        targetType = MoveRegionTargetType.EncounterTags;
+      }
+
+      string[] targetTags = resultObject.ContainsKey("TargetTags") ? resultObject["TargetTags"].ToObject<string[]>() : Array.Empty<string>();
+      bool mustMatchAllTags = !resultObject.ContainsKey("MustMatchAllTags") || (bool)resultObject["MustMatchAllTags"];
+      string team = resultObject.ContainsKey("Team") ? resultObject["Team"].ToString() : "Player1";
+
+      string selectionModeStr = resultObject.ContainsKey("SelectionMode") ? resultObject["SelectionMode"].ToString() : "Random";
+      if (!Enum.TryParse(selectionModeStr, true, out MoveRegionSelectionMode selectionMode)) {
+        Main.Logger.LogWarning($"[BuildMoveRegionToUnitResult] Invalid SelectionMode '{selectionModeStr}', defaulting to Random.");
+        selectionMode = MoveRegionSelectionMode.Random;
+      }
+
+      bool aliveOnly = !resultObject.ContainsKey("AliveOnly") || (bool)resultObject["AliveOnly"];
+      float offsetRadius = resultObject.ContainsKey("OffsetRadius") ? Mathf.Max(0f, (float)resultObject["OffsetRadius"]) : 0f;
+
+      MoveRegionToUnitResult result = ScriptableObject.CreateInstance<MoveRegionToUnitResult>();
+      result.RegionGuid = regionGuid;
+      result.TargetType = targetType;
+      result.TargetTags = targetTags ?? Array.Empty<string>();
+      result.MustMatchAllTags = mustMatchAllTags;
+      result.Team = team;
+      result.SelectionMode = selectionMode;
+      result.AliveOnly = aliveOnly;
+      result.OffsetRadius = offsetRadius;
 
       results.Add(result);
     }
