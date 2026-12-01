@@ -136,6 +136,29 @@ namespace BTAssetReader.Unity {
       }
     }
 
+    public bool TryGetCachedProceduralSplits(
+      string cacheKey,
+      int fractureCount,
+      int fractureSeed,
+      float excludeBelowStumpFraction,
+      out List<SplitPieceAsset> cached) {
+      string key = $"{cacheKey}|{fractureCount}|{fractureSeed}|{excludeBelowStumpFraction:F2}";
+      if (_proceduralSplits.TryGetValue(key, out cached) && cached != null && cached.Count > 0 && cached[0].Mesh != null) {
+        return true;
+      }
+      cached = null;
+      return false;
+    }
+
+    public bool TryGetCachedAutoStumpShell(string cacheKey, float stumpHeight, int seed, out Mesh cached) {
+      string key = $"{cacheKey}|{stumpHeight:F2}|{seed}";
+      if (_autoStumpShells.TryGetValue(key, out cached) && cached != null) {
+        return true;
+      }
+      cached = null;
+      return false;
+    }
+
     public List<SplitPieceAsset> GetOrBuildProceduralSplits(
       string cacheKey,
       RawMeshData rawSource,

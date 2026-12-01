@@ -100,7 +100,7 @@ namespace MissionControl.EncounterFactories {
       obstructionGameLogic.encounterObjectGuid = obstructionGuid;
 
       // Track the custom buildings to bypass the min 8 cell hit count for buildings to be added to the proper building list of a MapEncounterLayerDataCell
-      MissionControl.Instance.CustomBuildingGuids.Add(obstructionGuid);
+      MissionControl.Instance.RegisterCustomBuildingGuid(obstructionGuid);
 
       obstructionGameLogic.overrideBuildingName = CustomName;
       obstructionGameLogic.overrideStructurePoints = CustomStructurePoints;
@@ -232,7 +232,7 @@ namespace MissionControl.EncounterFactories {
       buildingGlassMesh = ResolveMesh(propModelDef, $"{propModelDef.MeshName}_glass", "Glass", isFlimsyBase: false);
       if (buildingGlassMesh == null) return null;
 
-      Main.Logger.Log("[PropFactory.CreateGlass] Glass Mesh is " + buildingGlassMesh.name);
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug("[PropFactory.CreateGlass] Glass Mesh is " + buildingGlassMesh.name);
 
       glassParentGO = CreateGameObject(buildingGroupGO, "_glass");
       glassParentGO.transform.localRotation = Quaternion.identity;
@@ -266,7 +266,7 @@ namespace MissionControl.EncounterFactories {
     }
 
     private void CreateDecal(GameObject decalParentGO, PropDecalDef propDecalDef) {
-      Main.Logger.Log("[BuildingFactory.CreateDecal] About to create decal " + propDecalDef.Key);
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug("[BuildingFactory.CreateDecal] About to create decal " + propDecalDef.Key);
       GameObject decalGO = CreateGameObject(decalParentGO, propDecalDef.Key);
       decalGO.SetActive(false);
 
@@ -306,7 +306,7 @@ namespace MissionControl.EncounterFactories {
     private void CreateFlimsy(GameObject flimsyParentGO, PropDestructibleFlimsyDef propFlimsyDef) {
       PropModelDef propModelDef = propFlimsyDef.GetPropModelDef();
 
-      Main.Logger.Log("[BuildingFactory.CreateFlimsy] About to create flimsy " + propFlimsyDef.Key);
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug("[BuildingFactory.CreateFlimsy] About to create flimsy " + propFlimsyDef.Key);
       GameObject flimsyGO = CreateGameObject(flimsyParentGO, propFlimsyDef.Key);
       flimsyGO.SetActive(false);
 
@@ -396,8 +396,8 @@ namespace MissionControl.EncounterFactories {
       MeshRenderer flimsyLOD0MR = flimsyGO.GetComponent<MeshRenderer>();
 
       Material[] materials = BuildMaterialsForRenderer(flimsyLOD0Mesh, propModelDef, propModelDef.Materials, placeholderMaterial);
-      flimsyLOD0MR.materials = materials;
-      flimsyLOD0MF.mesh = flimsyLOD0Mesh;
+      flimsyLOD0MR.sharedMaterials = materials;
+      flimsyLOD0MF.sharedMesh = flimsyLOD0Mesh;
       return true;
     }
 
@@ -405,8 +405,20 @@ namespace MissionControl.EncounterFactories {
       PropModelDef propModelDef = PropBuildingDef.GetPropModelDef();
 
       CustomUnityModelAsset fileAsset = propModelDef.UsesFileForMesh ? ResolveCustomFileModel(propModelDef, makeReadable: true) : null;
-      Material[] outerMaterials = BuildMaterialsForRenderer(buildingLOD0Mesh, propModelDef, propModelDef.Materials, placeholderMaterial);
+      Material[] outerMaterials = lastBuiltOuterMaterials ?? BuildMaterialsForRenderer(buildingLOD0Mesh, propModelDef, propModelDef.Materials, placeholderMaterial);
       Material interiorRubbleMaterial = ResolveInteriorRubbleMaterial(propModelDef, outerMaterials);
+      BTAssetReader.Core.Models.RawMeshData cachedExtractedRawSource = null;
+      bool triedExtractRawSource = false;
+
+      BTAssetReader.Core.Models.RawMeshData GetOrExtractRawSource() {
+        if (fileAsset?.RawLod0Mesh != null) return fileAsset.RawLod0Mesh;
+        if (!triedExtractRawSource) {
+          triedExtractRawSource = true;
+          Mesh readableLod0 = ResolveReadableLod0Mesh(propModelDef);
+          cachedExtractedRawSource = CustomModelProvider.ExtractRawMeshFromUnityMesh(readableLod0);
+        }
+        return cachedExtractedRawSource;
+      }
 
       // SPLIT
       bool builtSplits = false;
@@ -425,7 +437,7 @@ namespace MissionControl.EncounterFactories {
           foreach (Transform splitPiece in destructSplit.transform) {
             MeshRenderer splitRenderer = splitPiece.GetComponent<MeshRenderer>();
             if (splitRenderer != null) {
-              splitRenderer.materials = outerMaterials;
+              splitRenderer.sharedMaterials = outerMaterials;
             }
           }
           builtSplits = true;
@@ -454,23 +466,26 @@ namespace MissionControl.EncounterFactories {
       if (!builtSplits && !string.Equals(propModelDef.SplitMode, "None", StringComparison.OrdinalIgnoreCase)) {
         // Procedural plane-sliced solid chunks (shared with Designer-Prop-Studio).
         // When an auto-stump shell keeps the bottom slice, clip the flying chunks above the same cut line so the base never doubles up.
-        Mesh readableLod0 = ResolveReadableLod0Mesh(propModelDef);
-        BTAssetReader.Core.Models.RawMeshData rawSource = fileAsset?.RawLod0Mesh ?? CustomModelProvider.ExtractRawMeshFromUnityMesh(readableLod0);
-        if (rawSource != null) {
-          int count = propModelDef.FractureCount > 1 ? propModelDef.FractureCount : 8;
-          List<SplitPieceAsset> proceduralPieces = CustomModelProvider.Instance.GetOrBuildProceduralSplits(
-            propModelDef.Key,
-            rawSource,
-            count,
-            propModelDef.FractureSeed,
-            outerMaterials,
-            interiorRubbleMaterial,
-            excludeBelowStumpFraction: wantAutoStump ? propModelDef.StumpHeight : 0f);
-
-          if (proceduralPieces != null && proceduralPieces.Count > 0) {
-            InstantiateSplitPieces(buildingGO, propModelDef, proceduralPieces, outerMaterials);
-            builtSplits = true;
+        int count = propModelDef.FractureCount > 1 ? propModelDef.FractureCount : 8;
+        float excludeFrac = wantAutoStump ? propModelDef.StumpHeight : 0f;
+        List<SplitPieceAsset> proceduralPieces;
+        if (!CustomModelProvider.Instance.TryGetCachedProceduralSplits(propModelDef.Key, count, propModelDef.FractureSeed, excludeFrac, out proceduralPieces)) {
+          BTAssetReader.Core.Models.RawMeshData rawSource = GetOrExtractRawSource();
+          if (rawSource != null) {
+            proceduralPieces = CustomModelProvider.Instance.GetOrBuildProceduralSplits(
+              propModelDef.Key,
+              rawSource,
+              count,
+              propModelDef.FractureSeed,
+              outerMaterials,
+              interiorRubbleMaterial,
+              excludeBelowStumpFraction: excludeFrac);
           }
+        }
+
+        if (proceduralPieces != null && proceduralPieces.Count > 0) {
+          InstantiateSplitPieces(buildingGO, propModelDef, proceduralPieces, outerMaterials);
+          builtSplits = true;
         }
       }
 
@@ -486,7 +501,7 @@ namespace MissionControl.EncounterFactories {
           splitPiece.transform.localRotation = Quaternion.identity;
           splitPiece.layer = 8;
 
-          splitPiece.GetComponent<MeshRenderer>().materials = outerMaterials;
+          splitPiece.GetComponent<MeshRenderer>().sharedMaterials = outerMaterials;
         }
       }
 
@@ -500,7 +515,7 @@ namespace MissionControl.EncounterFactories {
       usedCustomOrAutoStumpShell = false;
 
       if (propModelDef.HasCustomShell || hasFileCustomShell) {
-        Main.Logger.Log("[BuildingFactory.CreateGenericStaticDestruct] CustomShell has been set for " + PropBuildingDef.Key);
+        if (Main.Settings.DebugMode) Main.Logger.LogDebug("[BuildingFactory.CreateGenericStaticDestruct] CustomShell has been set for " + PropBuildingDef.Key);
 
         Mesh shellMesh = hasFileCustomShell ? fileAsset.ShellMesh : ResolveMesh(propModelDef, $"{propModelDef.MeshName}_shell", "Shell", isFlimsyBase: false);
         Mesh shellCOLMesh = hasFileCustomShell ? (fileAsset.ShellColMesh ?? fileAsset.ShellMesh) : ResolveMesh(propModelDef, $"{propModelDef.MeshName}_shell_COL", "ShellCOL", isFlimsyBase: false, makeReadable: true);
@@ -508,8 +523,8 @@ namespace MissionControl.EncounterFactories {
         if (shellMesh == null) {
           Main.Logger.LogError($"[BuildingFactory.CreateGenericStaticDestruct] Shell Mesh is null for {propModelDef.Key}");
           throw new Exception($"[BuildingFactory.CreateGenericStaticDestruct] Model '{propModelDef.Key}' is missing a custom shell mesh even though it's set to use one");
-        } else {
-          Main.Logger.Log("[BuildingFactory.CreateGenericStaticDestruct] Shell Mesh is " + shellMesh.name);
+        } else if (Main.Settings.DebugMode) {
+          Main.Logger.LogDebug("[BuildingFactory.CreateGenericStaticDestruct] Shell Mesh is " + shellMesh.name);
         }
 
         AttachShellMesh(
@@ -523,11 +538,13 @@ namespace MissionControl.EncounterFactories {
           companionEmbeddedMaterials: hasFileCustomShell ? fileAsset.CompanionEmbeddedMaterials : null);
         usedCustomOrAutoStumpShell = true;
       } else if (wantAutoStump) {
-        Mesh readableLod0 = ResolveReadableLod0Mesh(propModelDef);
-        BTAssetReader.Core.Models.RawMeshData rawSource = fileAsset?.RawLod0Mesh ?? CustomModelProvider.ExtractRawMeshFromUnityMesh(readableLod0);
-        Mesh stumpMesh = rawSource != null
-          ? CustomModelProvider.Instance.GetOrBuildAutoStumpShell(propModelDef.Key, rawSource, propModelDef.StumpHeight, propModelDef.FractureSeed)
-          : null;
+        Mesh stumpMesh;
+        if (!CustomModelProvider.Instance.TryGetCachedAutoStumpShell(propModelDef.Key, propModelDef.StumpHeight, propModelDef.FractureSeed, out stumpMesh)) {
+          BTAssetReader.Core.Models.RawMeshData rawSource = GetOrExtractRawSource();
+          stumpMesh = rawSource != null
+            ? CustomModelProvider.Instance.GetOrBuildAutoStumpShell(propModelDef.Key, rawSource, propModelDef.StumpHeight, propModelDef.FractureSeed)
+            : null;
+        }
 
         if (stumpMesh != null) {
           AttachShellMesh(stumpMesh, stumpMesh, propModelDef, outerMaterials, interiorRubbleMaterial, isAutoStump: true);
@@ -670,11 +687,11 @@ namespace MissionControl.EncounterFactories {
           for (int s = 0; s < shellMesh.subMeshCount; s++) shellMats[s] = singleShellMat;
           mr.materials = shellMats;
         } else {
-          Main.Logger.Log("[BuildingFactory.CreateGenericStaticDestruct] Shell Materials are specified");
-          mr.materials = BuildMaterialsForRenderer(shellMesh, propModelDef, propModelDef.CustomShellMaterials, placeholderMaterial);
+          if (Main.Settings.DebugMode) Main.Logger.LogDebug("[BuildingFactory.CreateGenericStaticDestruct] Shell Materials are specified");
+          mr.sharedMaterials = BuildMaterialsForRenderer(shellMesh, propModelDef, propModelDef.CustomShellMaterials, placeholderMaterial);
         }
       } else if (outerMaterials != null && outerMaterials.Length > 0 && shellMesh.subMeshCount > 0) {
-        mr.materials = ResolveIndexedMaterials(shellMesh.subMeshCount, shellSubMeshMaterialIndices, outerMaterials, companionEmbeddedMaterials, interiorRubbleMaterial ?? outerMaterials[0]);
+        mr.sharedMaterials = ResolveIndexedMaterials(shellMesh.subMeshCount, shellSubMeshMaterialIndices, outerMaterials, companionEmbeddedMaterials, interiorRubbleMaterial ?? outerMaterials[0]);
       } else {
         SetShellMaterials(shellGO);
       }
@@ -738,7 +755,7 @@ namespace MissionControl.EncounterFactories {
       PropModelDef propModelDef = PropBuildingDef.GetPropModelDef();
 
       // Setup materials (prefer explicit CustomShellMaterials, otherwise skip $embedded custom UVs on generic rubble prefabs)
-      Mesh mesh = shell.GetComponent<MeshFilter>().mesh;
+      Mesh mesh = shell.GetComponent<MeshFilter>().sharedMesh;
       MeshRenderer mr = shell.GetComponent<MeshRenderer>();
 
       Material[] shellMaterials;

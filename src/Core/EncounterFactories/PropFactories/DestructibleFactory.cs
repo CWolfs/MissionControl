@@ -30,7 +30,7 @@ namespace MissionControl.EncounterFactories {
     }
 
     public GameObject CreateDestructibleFlimsyGroup(string name, GameObject parent) {
-      Main.Logger.Log("[BuildingFactory.CreateFlimsyGroup] About to create flimsy group " + name);
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug("[BuildingFactory.CreateFlimsyGroup] About to create flimsy group " + name);
       this.destructibleFlimsyGroupGO = CreateGameObject(parent, $"DestructibleFlimsyGroup_{name}");
       destructibleFlimsyGroupGO.SetActive(false);
 
@@ -80,7 +80,7 @@ namespace MissionControl.EncounterFactories {
     private GameObject CreateDestructibleFlimsy(GameObject flimsyParentGO, PropDestructibleFlimsyDef propFlimsyDef) {
       PropModelDef propModelDef = propFlimsyDef.GetPropModelDef();
 
-      Main.Logger.Log("[BuildingFactory.CreateFlimsy] About to create flimsy " + propFlimsyDef.Key);
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug("[BuildingFactory.CreateFlimsy] About to create flimsy " + propFlimsyDef.Key);
       GameObject flimsyGO = CreateGameObject(flimsyParentGO, $"Destructible_{propFlimsyDef.Key}");
       flimsyGO.SetActive(false);
 
@@ -141,8 +141,8 @@ namespace MissionControl.EncounterFactories {
       MeshRenderer flimsyLOD0MR = flimsyGO.GetComponent<MeshRenderer>();
 
       Material[] materials = BuildMaterialsForRenderer(flimsyLOD0Mesh, propModelDef, propModelDef.Materials, placeholderMaterial);
-      flimsyLOD0MR.materials = materials;
-      flimsyLOD0MF.mesh = flimsyLOD0Mesh;
+      flimsyLOD0MR.sharedMaterials = materials;
+      flimsyLOD0MF.sharedMesh = flimsyLOD0Mesh;
       return true;
     }
 

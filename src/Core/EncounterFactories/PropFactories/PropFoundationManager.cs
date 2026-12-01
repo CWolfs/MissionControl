@@ -15,6 +15,9 @@ namespace MissionControl.EncounterFactories {
     }
 
     private static readonly List<PendingFoundation> pending = new List<PendingFoundation>();
+    private static Terrain[] activeTerrainsSnapshot;
+    private static Terrain activeTerrainSnapshot;
+    private static bool hasTerrainSnapshot;
 
     public static void Clear() {
       pending.Clear();
@@ -66,6 +69,10 @@ namespace MissionControl.EncounterFactories {
     public static void FinaliseAll() {
       if (pending.Count == 0) return;
 
+      activeTerrainsSnapshot = Terrain.activeTerrains;
+      activeTerrainSnapshot = Terrain.activeTerrain;
+      hasTerrainSnapshot = true;
+
       try {
         for (int i = 0; i < pending.Count; i++) {
           PendingFoundation item = pending[i];
@@ -101,11 +108,14 @@ namespace MissionControl.EncounterFactories {
         }
       } finally {
         pending.Clear();
+        activeTerrainsSnapshot = null;
+        activeTerrainSnapshot = null;
+        hasTerrainSnapshot = false;
       }
     }
 
     public static bool TrySampleTerrainHeight(float worldX, float worldZ, out float worldY) {
-      Terrain[] terrains = Terrain.activeTerrains;
+      Terrain[] terrains = hasTerrainSnapshot ? activeTerrainsSnapshot : Terrain.activeTerrains;
       if (terrains != null && terrains.Length > 0) {
         for (int i = 0; i < terrains.Length; i++) {
           Terrain t = terrains[i];
@@ -113,7 +123,8 @@ namespace MissionControl.EncounterFactories {
         }
       }
 
-      if (TrySampleSingleTerrain(Terrain.activeTerrain, worldX, worldZ, out worldY)) return true;
+      Terrain activeTerrain = hasTerrainSnapshot ? activeTerrainSnapshot : Terrain.activeTerrain;
+      if (TrySampleSingleTerrain(activeTerrain, worldX, worldZ, out worldY)) return true;
 
       worldY = 0f;
       return false;

@@ -50,7 +50,7 @@ namespace MissionControl.ContractTypeBuilders {
     }
 
     public override void Build() {
-      Main.Logger.Log($"[BuildingBuilder.Build] Building '{buildingKey}' Building");
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[BuildingBuilder.Build] Building '{buildingKey}' Building");
       if (!DataManager.Instance.BuildingDefs.ContainsKey(buildingKey)) {
         Main.Logger.LogError($"[BuildingBuilder.Build] PropBuildingDef '{buildingKey}' does not exist");
         return;

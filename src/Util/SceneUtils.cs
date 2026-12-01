@@ -184,31 +184,35 @@ public static class SceneUtils {
 
   public static List<MapEncounterLayerDataCell> GetMapEncounterLayerDataCellsWithinCollider(GameObject regionGo) {
     MeshCollider collider = regionGo.GetComponent<MeshCollider>();
-    RegionGameLogic regionGameLogic = regionGo.GetComponent<RegionGameLogic>();
     List<MapEncounterLayerDataCell> cells = new List<MapEncounterLayerDataCell>();
-    Vector3 colliderExtents = collider.bounds.extents;
-    Vector3 colliderCenter = collider.bounds.center;
+    if (collider == null) return cells;
 
+    Bounds bounds = collider.bounds;
     EncounterLayerData encounterLayerData = MissionControl.MissionControl.Instance.EncounterLayerData;
-    int cellX = encounterLayerData.GetXIndex(colliderCenter.x);
-    int cellZ = encounterLayerData.GetZIndex(colliderCenter.z);
+    if (encounterLayerData == null || encounterLayerData.mapEncounterLayerDataCells == null) return cells;
 
-    // Add center
-    MapEncounterLayerDataCell layerDataCell = GetOrCreateEncounterLayerDataCell(cellX, cellZ);
-    cells.Add(layerDataCell);
+    int minX = encounterLayerData.GetXIndex(bounds.min.x);
+    int maxX = encounterLayerData.GetXIndex(bounds.max.x);
+    int minZ = encounterLayerData.GetZIndex(bounds.min.z);
+    int maxZ = encounterLayerData.GetZIndex(bounds.max.z);
 
-    float bottom = colliderCenter.x - colliderExtents.x;
-    float top = colliderCenter.x + colliderExtents.x;
-    float left = colliderCenter.z - colliderExtents.z;
-    float right = colliderCenter.z + colliderExtents.z;
+    if (minX > maxX) { int tmp = minX; minX = maxX; maxX = tmp; }
+    if (minZ > maxZ) { int tmp = minZ; minZ = maxZ; maxZ = tmp; }
 
-    for (float i = bottom; i <= top; i += 0.5f) {
-      for (float j = left; j <= right; j += 0.5f) {
-        cellX = encounterLayerData.GetXIndex(i);
-        cellZ = encounterLayerData.GetZIndex(j);
+    int gridZ = encounterLayerData.mapEncounterLayerDataCells.GetLength(0);
+    int gridX = encounterLayerData.mapEncounterLayerDataCells.GetLength(1);
+    if (gridZ == 0 || gridX == 0) return cells;
 
-        layerDataCell = GetOrCreateEncounterLayerDataCell(cellX, cellZ);
+    if (maxX < 0 || minX >= gridX || maxZ < 0 || minZ >= gridZ) return cells;
 
+    minX = Mathf.Clamp(minX, 0, gridX - 1);
+    maxX = Mathf.Clamp(maxX, 0, gridX - 1);
+    minZ = Mathf.Clamp(minZ, 0, gridZ - 1);
+    maxZ = Mathf.Clamp(maxZ, 0, gridZ - 1);
+
+    for (int z = minZ; z <= maxZ; z++) {
+      for (int x = minX; x <= maxX; x++) {
+        MapEncounterLayerDataCell layerDataCell = GetOrCreateEncounterLayerDataCell(x, z);
         if (layerDataCell != null) cells.Add(layerDataCell);
       }
     }

@@ -34,6 +34,8 @@ namespace BTAssetReader.Unity {
 
     private GameAssetIndex _index;
     private readonly RuntimeAssetCache _cache = new RuntimeAssetCache();
+    private readonly Dictionary<string, AssetRef> _splitRootCache = new Dictionary<string, AssetRef>(StringComparer.Ordinal);
+    private readonly Dictionary<AssetRef, RawGameObjectNode> _splitHierarchyCache = new Dictionary<AssetRef, RawGameObjectNode>();
     private string _dataDir;
     private string _cacheFilePath;
     private Action<string> _log;
@@ -164,40 +166,49 @@ namespace BTAssetReader.Unity {
     public List<SplitPieceAsset> TryLoadSplitPrefab(string splitPrefabName, string meshBaseName, string sourceAssetFile = null, Func<string, Material> sceneMaterialLookup = null) {
       EnsureIndex();
 
-      AssetRef rootRef = default;
-      if (!string.IsNullOrEmpty(splitPrefabName)) {
-        rootRef = _index.FindGameObject(splitPrefabName, sourceAssetFile);
-      }
-
-      if (rootRef.IsNull && !string.IsNullOrEmpty(meshBaseName)) {
-        // Common vanilla naming conventions in sharedassets*.assets
-        string[] candidates = new[] {
-          $"{meshBaseName}_generic_static_destruct_split",
-          $"envPrfDeco_{meshBaseName}_generic_static_destruct_split",
-          $"envPrfComp_{meshBaseName}_generic_static_destruct_split",
-          $"envPrfBldn_{meshBaseName}_generic_static_destruct_split",
-          $"envPrfStct_{meshBaseName}_generic_static_destruct_split",
-          $"{meshBaseName}_split"
-        };
-        foreach (string c in candidates) {
-          rootRef = _index.FindGameObject(c, sourceAssetFile);
-          if (!rootRef.IsNull) break;
+      string lookupKey = $"{splitPrefabName ?? ""}|{meshBaseName ?? ""}|{sourceAssetFile ?? ""}";
+      AssetRef rootRef;
+      if (!_splitRootCache.TryGetValue(lookupKey, out rootRef)) {
+        rootRef = default;
+        if (!string.IsNullOrEmpty(splitPrefabName)) {
+          rootRef = _index.FindGameObject(splitPrefabName, sourceAssetFile);
         }
 
-        if (rootRef.IsNull) {
-          string suffix = $"_{meshBaseName}_generic_static_destruct_split";
-          foreach (var kv in _index.GameObjectsByName) {
-            if (kv.Key.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) {
-              rootRef = _index.FindGameObject(kv.Key, sourceAssetFile);
-              if (!rootRef.IsNull) break;
+        if (rootRef.IsNull && !string.IsNullOrEmpty(meshBaseName)) {
+          // Common vanilla naming conventions in sharedassets*.assets
+          string[] candidates = new[] {
+            $"{meshBaseName}_generic_static_destruct_split",
+            $"envPrfDeco_{meshBaseName}_generic_static_destruct_split",
+            $"envPrfComp_{meshBaseName}_generic_static_destruct_split",
+            $"envPrfBldn_{meshBaseName}_generic_static_destruct_split",
+            $"envPrfStct_{meshBaseName}_generic_static_destruct_split",
+            $"{meshBaseName}_split"
+          };
+          foreach (string c in candidates) {
+            rootRef = _index.FindGameObject(c, sourceAssetFile);
+            if (!rootRef.IsNull) break;
+          }
+
+          if (rootRef.IsNull) {
+            string suffix = $"_{meshBaseName}_generic_static_destruct_split";
+            foreach (var kv in _index.GameObjectsByName) {
+              if (kv.Key.EndsWith(suffix, StringComparison.OrdinalIgnoreCase)) {
+                rootRef = _index.FindGameObject(kv.Key, sourceAssetFile);
+                if (!rootRef.IsNull) break;
+              }
             }
           }
         }
+
+        _splitRootCache[lookupKey] = rootRef;
       }
 
       if (rootRef.IsNull) return null;
 
-      RawGameObjectNode root = _index.DecodeHierarchy(rootRef);
+      if (!_splitHierarchyCache.TryGetValue(rootRef, out RawGameObjectNode root)) {
+        root = _index.DecodeHierarchy(rootRef);
+        _splitHierarchyCache[rootRef] = root;
+      }
       if (root == null) return null;
 
       var pieces = new List<SplitPieceAsset>();
@@ -253,6 +264,8 @@ namespace BTAssetReader.Unity {
     }
 
     public void UnloadAll() {
+      _splitHierarchyCache.Clear();
+      _splitRootCache.Clear();
       _cache.UnloadAll();
       CustomModelProvider.Instance.ClearAll();
       UnityMaterialBuilder.ReleaseFallbackShaderBundle();

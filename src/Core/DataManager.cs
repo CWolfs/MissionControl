@@ -301,8 +301,9 @@ namespace MissionControl {
     private void LoadCustomContractTypeBuilds(string path) {
       if (!Directory.Exists(path)) return;
       foreach (string directory in Directory.GetDirectories(path)) {
-        if (File.Exists($"{directory}/common.jsonc")) {
-          string contractTypeBuildCommonSource = File.ReadAllText($"{directory}/common.jsonc");
+        string rootCommonPath = Path.GetFullPath(Path.Combine(directory, "common.jsonc"));
+        if (File.Exists(rootCommonPath)) {
+          string contractTypeBuildCommonSource = File.ReadAllText(rootCommonPath);
           JObject contractTypeCommonBuild = JsonConvert.DeserializeObject<JObject>(contractTypeBuildCommonSource, serialiserSettings);
           string contractTypeName = (string)contractTypeCommonBuild["Key"];
           Main.LogDebug($"[DataManager.LoadCustomContractTypeBuilds] Loading contract type build '{contractTypeName}'");
@@ -325,9 +326,10 @@ namespace MissionControl {
           AvailableCustomContractTypeBuilds.Add(contractTypeName, contractTypeMapBuilds);
 
           foreach (string file in Directory.GetFiles(directory, "*.json*", SearchOption.AllDirectories)) {
-            string contractTypeBuildMapSource = File.ReadAllText(file);
-            JObject contractTypeMapBuild = JsonConvert.DeserializeObject<JObject>(contractTypeBuildMapSource, serialiserSettings);
             string fileName = Path.GetFileNameWithoutExtension(file);
+            JObject contractTypeMapBuild = string.Equals(Path.GetFullPath(file), rootCommonPath, StringComparison.OrdinalIgnoreCase)
+              ? contractTypeCommonBuild
+              : JsonConvert.DeserializeObject<JObject>(File.ReadAllText(file), serialiserSettings);
 
             if (fileName == "common" || contractTypeMapBuild.ContainsKey("EncounterLayerId")) {
               string encounterLayerId = (fileName == "common") ? fileName : (string)contractTypeMapBuild["EncounterLayerId"];
@@ -452,7 +454,12 @@ namespace MissionControl {
     }
 
     public void LoadPropData(string propsPath) {
-      Main.Logger.Log("[LoadPropData] Starting");
+      int modelsBefore = ModelDefs.Count;
+      int decalsBefore = DecalDefs.Count;
+      int destructiblesBefore = DestructibleDefs.Count;
+      int dropshipsBefore = DropshipDefs.Count;
+      int buildingsBefore = BuildingDefs.Count;
+      int structuresBefore = StructureDefs.Count;
 
       if (Directory.Exists($"{propsPath}/models")) {
         LoadPropModelDefs($"{propsPath}/models");
@@ -477,79 +484,48 @@ namespace MissionControl {
       if (Directory.Exists($"{propsPath}/structures")) {
         LoadPropStructureDefs($"{propsPath}/structures");
       }
+
+      Main.Logger.Log(
+        $"[LoadPropData] Loaded from '{propsPath}': " +
+        $"{ModelDefs.Count - modelsBefore} models, {BuildingDefs.Count - buildingsBefore} buildings, " +
+        $"{StructureDefs.Count - structuresBefore} structures, {DestructibleDefs.Count - destructiblesBefore} destructibles, " +
+        $"{DropshipDefs.Count - dropshipsBefore} dropships, {DecalDefs.Count - decalsBefore} decals"
+      );
     }
 
     private void LoadPropModelDefs(string modelsPath) {
+      bool debugMode = Main.Settings.DebugMode;
       foreach (string modelDirectory in DirectoryUtils.GetAllDirectories(modelsPath)) {
-        // Main.Logger.Log("[DataManager.LoadPropModelData] Loading model directory data " + modelDirectory);
         if (!File.Exists($"{modelDirectory}/model.json")) continue;
 
         string modelSource = File.ReadAllText($"{modelDirectory}/model.json");
 
         PropModelDef propModelDef = JsonConvert.DeserializeObject<PropModelDef>(modelSource, serialiserSettings);
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef: " + propModelDef.Key);
 
         // If the propModelDef.BundleOverride exists then look through all directories in the modelsPath for the bundle file
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef BundleOverride: " + propModelDef.BundleOverride);
         if (propModelDef.BundleOverride != null) {
           string bundleOverrideFile = Directory.GetFiles(modelsPath, propModelDef.BundleOverride, SearchOption.AllDirectories).FirstOrDefault();
           if (bundleOverrideFile != null) {
-            Main.Logger.Log("[DataManager.LoadPropModelData] Bundle override found for '" + propModelDef.Key + "' with path " + bundleOverrideFile);
+            if (debugMode) Main.Logger.LogDebug("[DataManager.LoadPropModelData] Bundle override found for '" + propModelDef.Key + "' with path " + bundleOverrideFile);
             propModelDef.BundlePath = bundleOverrideFile;
           }
         } else {
           string bundleFile = Directory.GetFiles(modelDirectory, "*-bundle").FirstOrDefault();
           if (bundleFile != null) {
-            Main.Logger.Log("[DataManager.LoadPropModelData] Bundle exists for  " + propModelDef.Key);
+            if (debugMode) Main.Logger.LogDebug("[DataManager.LoadPropModelData] Bundle exists for " + propModelDef.Key);
             propModelDef.BundlePath = bundleFile;
           }
         }
 
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef MeshName: " + propModelDef.MeshName);
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef Materials: " + propModelDef.Materials.Count);
-
-        for (int i = 0; i < propModelDef.Materials.Count; i++) {
-          PropMaterialDef propMatDef = propModelDef.Materials[i];
-          Main.Logger.Log($"[DataManager.LoadPropModelData] Loaded PropModelDef Materials[{i}].Name: " + propMatDef.Name);
-          Main.Logger.Log($"[DataManager.LoadPropModelData] Loaded PropModelDef Materials[{i}].Shader: " + propMatDef.Shader);
-          Main.Logger.Log($"[DataManager.LoadPropModelData] Loaded PropModelDef Materials[{i}].MaterialProperties: " + propMatDef.MaterialProperties);
+        if (debugMode) {
+          Main.Logger.LogDebug($"[DataManager.LoadPropModelData] Loaded PropModelDef: {propModelDef.Key} (Mesh: {propModelDef.MeshName}, Materials: {propModelDef.Materials.Count}, Splits: {propModelDef.HasCustomSplits}, Shell: {propModelDef.HasCustomShell})");
         }
-
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef IsMeshInBundle: " + propModelDef.IsMeshInBundle);
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef HasCustomSplits: " + propModelDef.HasCustomSplits);
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef HasCustomShell: " + propModelDef.HasCustomShell);
-
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef Materials: " + propModelDef.Materials.Count);
-
-        for (int i = 0; i < propModelDef.CustomSplitMaterials.Count; i++) {
-          PropMaterialDef propMatDef = propModelDef.CustomSplitMaterials[i];
-          Main.Logger.Log($"[DataManager.LoadPropModelData] Loaded PropModelDef CustomSplitMaterials[{i}].Name: " + propMatDef.Name);
-          Main.Logger.Log($"[DataManager.LoadPropModelData] Loaded PropModelDef CustomSplitMaterials[{i}].Shader: " + propMatDef.Shader);
-          Main.Logger.Log($"[DataManager.LoadPropModelData] Loaded PropModelDef CustomSplitMaterials[{i}].MaterialProperties: " + propMatDef.MaterialProperties);
-        }
-
-        for (int i = 0; i < propModelDef.CustomShellMaterials.Count; i++) {
-          PropMaterialDef propMatDef = propModelDef.CustomShellMaterials[i];
-          Main.Logger.Log($"[DataManager.LoadPropModelData] Loaded PropModelDef CustomShellMaterials[{i}].Name: " + propMatDef.Name);
-          Main.Logger.Log($"[DataManager.LoadPropModelData] Loaded PropModelDef CustomShellMaterials[{i}].Shader: " + propMatDef.Shader);
-          Main.Logger.Log($"[DataManager.LoadPropModelData] Loaded PropModelDef CustomShellMaterials[{i}].MaterialProperties: " + propMatDef.MaterialProperties);
-        }
-
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef DestructibleSize: " + propModelDef.DestructibleSize.ToString());
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef DestructibleMaterial: " + propModelDef.DestructibleMaterial.ToString());
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef FlimsyDestructibleType: " + propModelDef.FlimsyDestructibleType.ToString());
-
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef BundlePath: " + propModelDef.BundlePath);
-
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef MeshOffsets: " + propModelDef.MeshOffsets.Count);
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef CompleteBundleName: " + propModelDef.CompleteBundleName);
-        Main.Logger.Log("[DataManager.LoadPropModelData] Loaded PropModelDef Scale: " + propModelDef.Scale.ToString());
 
         // Resolve custom file model (.glb / .obj) if present in the model directory
         propModelDef.ModelDirectory = modelDirectory;
         propModelDef.ModelFilePath = BTAssetReader.Core.CustomModels.CustomModelLoader.FindModelFileInDirectory(modelDirectory, propModelDef.ModelFile);
-        if (!string.IsNullOrEmpty(propModelDef.ModelFilePath)) {
-          Main.Logger.Log("[DataManager.LoadPropModelData] Custom model file found for '" + propModelDef.Key + "': " + propModelDef.ModelFilePath);
+        if (!string.IsNullOrEmpty(propModelDef.ModelFilePath) && debugMode) {
+          Main.Logger.LogDebug("[DataManager.LoadPropModelData] Custom model file found for '" + propModelDef.Key + "': " + propModelDef.ModelFilePath);
         }
 
         if (propModelDef.UsesBundleForMesh && propModelDef.BundlePath == null) {
@@ -562,93 +538,89 @@ namespace MissionControl {
         if (!ModelDefs.ContainsKey(propModelDef.Key)) {
           ModelDefs.Add(propModelDef.Key, propModelDef);
         } else {
-          Main.Logger.Log($"[DataManager.LoadPropModelDefs] A PropModelDef of key '{propModelDef.Key}' already exists. Model keys must be unique.");
+          Main.Logger.LogWarning($"[DataManager.LoadPropModelDefs] A PropModelDef of key '{propModelDef.Key}' already exists. Model keys must be unique.");
         }
       }
     }
 
     private void LoadPropDropshipDefs(string dropshipsPath) {
+      bool debugMode = Main.Settings.DebugMode;
       foreach (string dropshipDefPaths in Directory.GetFiles(dropshipsPath, "*.json", SearchOption.AllDirectories)) {
         string dropshipSource = File.ReadAllText(dropshipDefPaths);
         PropDropshipDef propDropshipDef = JsonConvert.DeserializeObject<PropDropshipDef>(dropshipSource, serialiserSettings);
-        Main.Logger.Log("[DataManager.LoadPropDropshipDefs] Loaded LoadPropDropshipDefs: " + propDropshipDef.Key);
-        Main.Logger.Log("[DataManager.LoadPropDropshipDefs] Loaded PropDropshipDef MainModelKey: " + propDropshipDef.MainModelKey);
-        Main.Logger.Log("[DataManager.LoadPropDropshipDefs] Loaded PropDropshipDef Destructibles Count: " + propDropshipDef.DestructibleFlimsyModels.Count);
+        if (debugMode) Main.Logger.LogDebug($"[DataManager.LoadPropDropshipDefs] Loaded '{propDropshipDef.Key}' (MainModel: {propDropshipDef.MainModelKey}, Destructibles: {propDropshipDef.DestructibleFlimsyModels.Count})");
 
         if (!DropshipDefs.ContainsKey(propDropshipDef.Key)) {
           DropshipDefs.Add(propDropshipDef.Key, propDropshipDef);
         } else {
-          Main.Logger.Log($"[DataManager.LoadPropDropshipDefs] A PropDropshipDef of key '{propDropshipDef.Key}' already exists. Dropship keys must be unique.");
+          Main.Logger.LogWarning($"[DataManager.LoadPropDropshipDefs] A PropDropshipDef of key '{propDropshipDef.Key}' already exists. Dropship keys must be unique.");
         }
       }
     }
 
     private void LoadPropBuildingDefs(string buildingsPath) {
+      bool debugMode = Main.Settings.DebugMode;
       foreach (string buildingDefPaths in Directory.GetFiles(buildingsPath, "*.json", SearchOption.AllDirectories)) {
         string buildingSource = File.ReadAllText(buildingDefPaths);
         PropBuildingDef propBuildingDef = JsonConvert.DeserializeObject<PropBuildingDef>(buildingSource, serialiserSettings);
-        Main.Logger.Log("[DataManager.LoadPropBuildingDefs] Loaded LoadPropBuildingDefs: " + propBuildingDef.Key);
-        Main.Logger.Log("[DataManager.LoadPropBuildingDefs] Loaded PropBuildingDef MainModelKey: " + propBuildingDef.MainModelKey);
-        Main.Logger.Log("[DataManager.LoadPropBuildingDefs] Loaded PropBuildingDef Destructibles Count: " + propBuildingDef.DestructibleFlimsyModels.Count);
+        if (debugMode) Main.Logger.LogDebug($"[DataManager.LoadPropBuildingDefs] Loaded '{propBuildingDef.Key}' (MainModel: {propBuildingDef.MainModelKey}, Destructibles: {propBuildingDef.DestructibleFlimsyModels.Count})");
 
         if (!BuildingDefs.ContainsKey(propBuildingDef.Key)) {
           BuildingDefs.Add(propBuildingDef.Key, propBuildingDef);
         } else {
-          Main.Logger.Log($"[DataManager.LoadPropBuildingDefs] A PropBuildingDef of key '{propBuildingDef.Key}' already exists. Building keys must be unique.");
+          Main.Logger.LogWarning($"[DataManager.LoadPropBuildingDefs] A PropBuildingDef of key '{propBuildingDef.Key}' already exists. Building keys must be unique.");
         }
       }
     }
 
     private void LoadPropStructureDefs(string structuresPath) {
+      bool debugMode = Main.Settings.DebugMode;
       foreach (string structureDefPaths in Directory.GetFiles(structuresPath, "*.json", SearchOption.AllDirectories)) {
         string structureSource = File.ReadAllText(structureDefPaths);
         PropStructureDef propStructureDef = JsonConvert.DeserializeObject<PropStructureDef>(structureSource, serialiserSettings);
-        Main.Logger.Log("[DataManager.LoadPropStructureDefs] Loaded LoadPropStructureDefs: " + propStructureDef.Key);
-        Main.Logger.Log("[DataManager.LoadPropStructureDefs] Loaded LoadPropStructureDef MainModelKey: " + propStructureDef.MainModelKey);
-        Main.Logger.Log("[DataManager.LoadPropStructureDefs] Loaded LoadPropStructureDef Destructibles Count: " + propStructureDef.DestructibleFlimsyModels.Count);
+        if (debugMode) Main.Logger.LogDebug($"[DataManager.LoadPropStructureDefs] Loaded '{propStructureDef.Key}' (MainModel: {propStructureDef.MainModelKey}, Destructibles: {propStructureDef.DestructibleFlimsyModels.Count})");
 
         if (!StructureDefs.ContainsKey(propStructureDef.Key)) {
           StructureDefs.Add(propStructureDef.Key, propStructureDef);
         } else {
-          Main.Logger.Log($"[DataManager.LoadPropStructureDefs] A PropStructureDef of key '{propStructureDef.Key}' already exists. Structure keys must be unique.");
+          Main.Logger.LogWarning($"[DataManager.LoadPropStructureDefs] A PropStructureDef of key '{propStructureDef.Key}' already exists. Structure keys must be unique.");
         }
       }
     }
 
     private void LoadPropDestructibleDefs(string destructiblesPath) {
+      bool debugMode = Main.Settings.DebugMode;
       foreach (string destructibleDefPaths in Directory.GetFiles(destructiblesPath, "*.json", SearchOption.AllDirectories)) {
         string destructibleSource = File.ReadAllText(destructibleDefPaths);
         PropDestructibleFlimsyDef propDestructibleDef = JsonConvert.DeserializeObject<PropDestructibleFlimsyDef>(destructibleSource, serialiserSettings);
-        Main.Logger.Log("[DataManager.LoadPropDestructibleDefs] Loaded LoadPropDestructibleDefs Key: " + propDestructibleDef.Key);
-        Main.Logger.Log("[DataManager.LoadPropDestructibleDefs] Loaded LoadPropDestructibleDefs Model: " + propDestructibleDef.ModelKey);
-        Main.Logger.Log("[DataManager.LoadPropDestructibleDefs] Loaded LoadPropDestructibleDefs Mass: " + propDestructibleDef.Mass);
+        if (debugMode) Main.Logger.LogDebug($"[DataManager.LoadPropDestructibleDefs] Loaded '{propDestructibleDef.Key}' (Model: {propDestructibleDef.ModelKey}, Mass: {propDestructibleDef.Mass})");
 
         if (!DestructibleDefs.ContainsKey(propDestructibleDef.Key)) {
           DestructibleDefs.Add(propDestructibleDef.Key, propDestructibleDef);
         } else {
-          Main.Logger.Log($"[DataManager.LoadPropDestructibleDefs] A PropDestructibleDef of key '{propDestructibleDef.Key}' already exists. Destructible keys must be unique.");
+          Main.Logger.LogWarning($"[DataManager.LoadPropDestructibleDefs] A PropDestructibleDef of key '{propDestructibleDef.Key}' already exists. Destructible keys must be unique.");
         }
       }
     }
 
     private void LoadPropDecalDefs(string decalsPath) {
+      bool debugMode = Main.Settings.DebugMode;
       foreach (string decalDefPath in Directory.GetFiles(decalsPath, "*.json", SearchOption.AllDirectories)) {
         string decalSource = File.ReadAllText(decalDefPath);
         PropDecalDef propDecalDef = JsonConvert.DeserializeObject<PropDecalDef>(decalSource, serialiserSettings);
-        Main.Logger.Log("[DataManager.LoadPropDecalDefs] Loaded LoadPropDecalDefs Key: " + propDecalDef.Key);
-        Main.Logger.Log("[DataManager.LoadPropDecalDefs] Loaded LoadPropDecalDefs Material: " + propDecalDef.Material.Name);
+        if (debugMode) Main.Logger.LogDebug($"[DataManager.LoadPropDecalDefs] Loaded '{propDecalDef.Key}' (Material: {propDecalDef.Material.Name})");
 
         // Get bundle path
         string bundleFile = Directory.GetFiles(Path.GetDirectoryName(decalDefPath), "*-bundle").FirstOrDefault();
         if (bundleFile != null) {
-          Main.Logger.Log("[DataManager.LoadPropDecalDefs] Bundle exists for  " + propDecalDef.Key);
+          if (debugMode) Main.Logger.LogDebug("[DataManager.LoadPropDecalDefs] Bundle exists for " + propDecalDef.Key);
           propDecalDef.BundlePath = bundleFile;
         }
 
         if (!DecalDefs.ContainsKey(propDecalDef.Key)) {
           DecalDefs.Add(propDecalDef.Key, propDecalDef);
         } else {
-          Main.Logger.Log($"[DataManager.LoadPropDecalDefs] A PropDecalDef of key '{propDecalDef.Key}' already exists. Decal keys must be unique.");
+          Main.Logger.LogWarning($"[DataManager.LoadPropDecalDefs] A PropDecalDef of key '{propDecalDef.Key}' already exists. Decal keys must be unique.");
         }
       }
     }

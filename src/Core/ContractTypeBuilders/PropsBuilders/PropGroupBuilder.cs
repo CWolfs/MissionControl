@@ -31,7 +31,7 @@ namespace MissionControl.ContractTypeBuilders {
     }
 
     public override void Build() {
-      Main.Logger.Log($"[PropGroupBuilder.Build] Building '{name}' Prop Group");
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropGroupBuilder.Build] Building '{name}' Prop Group");
 
       GameObject propGroupGO = new GameObject("PropGroup_" + name);
       propGroupGO.transform.SetParent((Parent == null) ? PropFactory.MCPropGroupParent.transform : Parent.transform, false);
@@ -55,7 +55,10 @@ namespace MissionControl.ContractTypeBuilders {
         DestructibleFactory.RefreshLargePieceCollapseInHierarchy(propGroupGO);
       }
 
-      BuildingFactory.SyncAllDestructionParents(propGroupGO);
+      // Only walk the full hierarchy once at the root PropGroup after all nested transforms and scales are finalised
+      if (Parent == null) {
+        BuildingFactory.SyncAllDestructionParents(propGroupGO);
+      }
     }
 
     private void BuildProps(JArray props, GameObject propGroupParent) {

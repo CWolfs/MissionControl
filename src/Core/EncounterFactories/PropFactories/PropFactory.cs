@@ -49,16 +49,20 @@ namespace MissionControl.EncounterFactories {
 
     // Rebuilt at start of custom contract type building and reset after the build has completed
     protected static Mesh[] allGameMeshes;
+    protected static Dictionary<string, Mesh> meshLookup;
     protected static Material[] allGameMaterials;
     protected static DamageAssetGroup[] allDamageAssetGroups;
     protected static Dictionary<string, Material> matLookup;
     protected static Material placeholderMaterial;
+    private static readonly Dictionary<string, FitTransform> fitTransformCache = new Dictionary<string, FitTransform>(StringComparer.Ordinal);
+    private static readonly Dictionary<string, Mesh> adjustedMeshCache = new Dictionary<string, Mesh>(StringComparer.Ordinal);
 
     protected Mesh buildingCOLMesh = null;
     protected Mesh buildingLOD0Mesh = null;
     protected Mesh buildingLOD1Mesh = null;
     protected Mesh buildingLOD2Mesh = null;
     protected Mesh buildingGlassMesh = null;
+    protected Material[] lastBuiltOuterMaterials = null;
 
     private float[] lodDistances1 = new float[1] { 0f };
     private float[] lodDistances2 = new float[2] { 0.1f, 0f };
@@ -67,6 +71,8 @@ namespace MissionControl.EncounterFactories {
     /** This is called at the start of a custom contract type build to optimise asset grabs */
     public static void RebuildStaticAssets() {
       DestructibleFactory.ClearPendingLargePieceDefs();
+      fitTransformCache.Clear();
+      adjustedMeshCache.Clear();
       allGameMeshes = Resources.FindObjectsOfTypeAll<Mesh>();
       allGameMaterials = Resources.FindObjectsOfTypeAll<Material>();
       allDamageAssetGroups = Resources.FindObjectsOfTypeAll<DamageAssetGroup>();
@@ -74,19 +80,32 @@ namespace MissionControl.EncounterFactories {
       Shader defaultShader = UnityMaterialBuilder.ResolveShader("BattleTech Standard", Application.dataPath, Main.Logger.LogWarning) ?? Shader.Find("Standard");
       placeholderMaterial = defaultShader != null ? new Material(defaultShader) : null;
 
-      matLookup = new Dictionary<string, Material>();
+      meshLookup = new Dictionary<string, Mesh>(allGameMeshes.Length, StringComparer.Ordinal);
+      for (int i = 0; i < allGameMeshes.Length; i++) {
+        Mesh m = allGameMeshes[i];
+        if (m != null && !string.IsNullOrEmpty(m.name) && !meshLookup.ContainsKey(m.name)) {
+          meshLookup[m.name] = m;
+        }
+      }
+
+      matLookup = new Dictionary<string, Material>(allGameMaterials.Length, StringComparer.Ordinal);
       foreach (Material mat in allGameMaterials) {
-        matLookup[mat.name] = mat;
+        if (mat != null && !string.IsNullOrEmpty(mat.name)) {
+          matLookup[mat.name] = mat;
+        }
       }
     }
 
     /** This is called at the end of a custom contract type build to prevent holding references open */
     public static void ResetStaticAssets() {
       allGameMeshes = null;
+      meshLookup = null;
       allGameMaterials = null;
       allDamageAssetGroups = null;
       matLookup = null;
       placeholderMaterial = null;
+      fitTransformCache.Clear();
+      adjustedMeshCache.Clear();
       DestructibleFactory.ClearPendingLargePieceDefs();
     }
 
@@ -209,8 +228,6 @@ namespace MissionControl.EncounterFactories {
       public Vector3 PositionOffset;
     }
 
-    private readonly Dictionary<string, FitTransform> fitTransformCache = new Dictionary<string, FitTransform>(StringComparer.OrdinalIgnoreCase);
-
     protected static bool HasFitTransformOverrides(PropModelDef propModelDef) {
       if (propModelDef == null) return false;
       Vector3 r = propModelDef.RotationOffset;
@@ -227,7 +244,12 @@ namespace MissionControl.EncounterFactories {
         return oldMesh;
       }
 
-      Main.Logger.Log($"[PropFactory.ApplyMeshPivotMode] Adjusting pivot ({pivotMode}) on mesh '{oldMesh.name}'");
+      string cacheKey = $"pivot|{oldMesh.GetInstanceID()}|{(int)pivotMode}";
+      if (adjustedMeshCache.TryGetValue(cacheKey, out Mesh cached) && cached != null) {
+        return cached;
+      }
+
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.ApplyMeshPivotMode] Adjusting pivot ({pivotMode}) on mesh '{oldMesh.name}'");
 
       // Copy the mesh to not alter the original one
       Mesh mesh = MonoBehaviour.Instantiate(oldMesh);
@@ -243,14 +265,20 @@ namespace MissionControl.EncounterFactories {
 
       mesh.vertices = vertices;
       mesh.RecalculateBounds();
+      adjustedMeshCache[cacheKey] = mesh;
       return mesh;
     }
 
-    private Mesh ApplyFitTransform(Mesh oldMesh, FitTransform fit) {
+    private Mesh ApplyFitTransform(Mesh oldMesh, FitTransform fit, string modelKey, bool isFlimsyBase) {
       if (oldMesh == null) return null;
       if (!oldMesh.isReadable) {
         Main.Logger.LogWarning($"[PropFactory.ApplyFitTransform] Mesh '{oldMesh.name}' is not readable; skipping Fit transform");
         return oldMesh;
+      }
+
+      string cacheKey = $"fit|{oldMesh.GetInstanceID()}|{modelKey}|{isFlimsyBase}";
+      if (adjustedMeshCache.TryGetValue(cacheKey, out Mesh cached) && cached != null) {
+        return cached;
       }
 
       Mesh mesh = MonoBehaviour.Instantiate(oldMesh);
@@ -280,6 +308,7 @@ namespace MissionControl.EncounterFactories {
       }
 
       mesh.RecalculateBounds();
+      adjustedMeshCache[cacheKey] = mesh;
       return mesh;
     }
 
@@ -368,7 +397,11 @@ namespace MissionControl.EncounterFactories {
     }
 
     protected Mesh FindSceneMesh(string meshName) {
-      if (allGameMeshes == null || string.IsNullOrEmpty(meshName)) return null;
+      if (string.IsNullOrEmpty(meshName)) return null;
+      if (meshLookup != null) {
+        return meshLookup.TryGetValue(meshName, out Mesh cached) ? cached : null;
+      }
+      if (allGameMeshes == null) return null;
       for (int i = 0; i < allGameMeshes.Length; i++) {
         Mesh m = allGameMeshes[i];
         if (m != null && m.name == meshName) return m;
@@ -415,7 +448,7 @@ namespace MissionControl.EncounterFactories {
         Mesh rawMesh = ResolveRawUnadjustedMesh(propModelDef, meshName, slot, requireReadable: true);
         if (rawMesh == null) return null;
         FitTransform fit = GetOrComputeFitTransform(propModelDef, isFlimsyBase, rawMesh);
-        return ApplyFitTransform(rawMesh, fit);
+        return ApplyFitTransform(rawMesh, fit, propModelDef.Key, isFlimsyBase);
       }
 
       MeshPivotMode pivotMode = propModelDef.GetEffectivePivotMode(isFlimsyBase);
@@ -469,7 +502,7 @@ namespace MissionControl.EncounterFactories {
       if (buildingCOLMesh == null && buildingLOD0Mesh == null) {
         Mesh flimsyStyledMesh = ResolveMesh(propModelDef, propModelDef.MeshName, "Flimsy", isFlimsyBase: true, makeReadable: true);
         if (flimsyStyledMesh != null) {
-          Main.Logger.Log($"[PropFactory.CreateColAndLODs] Found a flimsy base for '{propModelDef.Key}' so using that for COL, LOD0, LOD1, LOD2");
+          if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.CreateColAndLODs] Found a flimsy base for '{propModelDef.Key}' so using that for COL, LOD0, LOD1, LOD2");
           buildingCOLMesh = flimsyStyledMesh;
           buildingLOD0Mesh = flimsyStyledMesh;
           buildingLOD1Mesh = flimsyStyledMesh;
@@ -505,7 +538,7 @@ namespace MissionControl.EncounterFactories {
       // ApplyScale(buildingCOLGO);
 
       if (propModelDef.MeshOffsets.ContainsKey("COL")) {
-        Main.Logger.Log("[PropFactory.CreateColAndLODs] Apply mesh offset for COL");
+        if (Main.Settings.DebugMode) Main.Logger.LogDebug("[PropFactory.CreateColAndLODs] Apply mesh offset for COL");
         buildingCOLGO.transform.localPosition += propModelDef.MeshOffsets["COL"];
       }
 
@@ -514,54 +547,57 @@ namespace MissionControl.EncounterFactories {
       MeshRenderer buildingLOD0MR = buildingLOD0GO.AddComponent<MeshRenderer>();
 
       Material[] materials = BuildMaterialsForRenderer(buildingLOD0Mesh, propModelDef, propModelDef.Materials, placeholderMaterial);
-      buildingLOD0MR.materials = materials;
-      buildingLOD0MF.mesh = buildingLOD0Mesh;
+      lastBuiltOuterMaterials = materials;
+      buildingLOD0MR.sharedMaterials = materials;
+      buildingLOD0MF.sharedMesh = buildingLOD0Mesh;
       // ApplyScale(buildingLOD0GO);
 
       if (propModelDef.MeshOffsets.ContainsKey("LOD0")) {
-        Main.Logger.Log("[PropFactory.CreateColAndLODs] Apply mesh offset for LOD0");
+        if (Main.Settings.DebugMode) Main.Logger.LogDebug("[PropFactory.CreateColAndLODs] Apply mesh offset for LOD0");
         buildingLOD0GO.transform.localPosition += propModelDef.MeshOffsets["LOD0"];
       }
 
-      if (buildingLOD1Mesh != null) {
-        Main.Logger.Log($"[PropFactory.CreateColAndLODs] Check - LOD1 mesh " + buildingLOD1Mesh.name + " isFlimsyBase: " + isFlimsyBase);
-      } else {
-        Main.Logger.Log($"[PropFactory.CreateColAndLODs] Check - LOD1 mesh is null and isFlimsyBase: " + isFlimsyBase);
+      if (Main.Settings.DebugMode) {
+        if (buildingLOD1Mesh != null) {
+          Main.Logger.LogDebug($"[PropFactory.CreateColAndLODs] Check - LOD1 mesh {buildingLOD1Mesh.name} isFlimsyBase: {isFlimsyBase}");
+        } else {
+          Main.Logger.LogDebug($"[PropFactory.CreateColAndLODs] Check - LOD1 mesh is null and isFlimsyBase: {isFlimsyBase}");
+        }
       }
 
       if (!isFlimsyBase) {
         if (buildingLOD1Mesh != null) {
-          Main.Logger.Log($"[PropFactory.CreateColAndLODs] Building LOD1 GO with mesh '{propModelDef.MeshName}_LOD1'");
+          if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.CreateColAndLODs] Building LOD1 GO with mesh '{propModelDef.MeshName}_LOD1'");
 
           GameObject buildingLOD1GO = CreateGameObject(buildingGO, $"{buildingGO.name}_LOD1");
           MeshFilter buildingLOD1MF = buildingLOD1GO.AddComponent<MeshFilter>();
           MeshRenderer buildingLOD1MR = buildingLOD1GO.AddComponent<MeshRenderer>();
-          buildingLOD1MR.materials = materials;
-          buildingLOD1MF.mesh = buildingLOD1Mesh;
+          buildingLOD1MR.sharedMaterials = materials;
+          buildingLOD1MF.sharedMesh = buildingLOD1Mesh;
 
           if (propModelDef.MeshOffsets.ContainsKey("LOD1")) {
-            Main.Logger.Log("[PropFactory.CreateColAndLODs] Apply mesh offset for LOD1");
+            if (Main.Settings.DebugMode) Main.Logger.LogDebug("[PropFactory.CreateColAndLODs] Apply mesh offset for LOD1");
             buildingLOD1GO.transform.localPosition += propModelDef.MeshOffsets["LOD1"];
           }
-        } else {
-          Main.Logger.Log($"[PropFactory.CreateColAndLODs] No LOD1 mesh found under name '{propModelDef.MeshName}_LOD1' so skipping LOD1 GO build");
+        } else if (Main.Settings.DebugMode) {
+          Main.Logger.LogDebug($"[PropFactory.CreateColAndLODs] No LOD1 mesh found under name '{propModelDef.MeshName}_LOD1' so skipping LOD1 GO build");
         }
 
         if (buildingLOD1Mesh != null && buildingLOD2Mesh != null) {
-          Main.Logger.Log($"[PropFactory.CreateColAndLODs] Building LOD2 with mesh '{propModelDef.MeshName}_LOD2'");
+          if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.CreateColAndLODs] Building LOD2 with mesh '{propModelDef.MeshName}_LOD2'");
 
           GameObject buildingLOD2GO = CreateGameObject(buildingGO, $"{buildingGO.name}_LOD2");
           MeshFilter buildingLOD2MF = buildingLOD2GO.AddComponent<MeshFilter>();
           MeshRenderer buildingLOD2MR = buildingLOD2GO.AddComponent<MeshRenderer>();
-          buildingLOD2MR.materials = materials;
-          buildingLOD2MF.mesh = buildingLOD2Mesh;
+          buildingLOD2MR.sharedMaterials = materials;
+          buildingLOD2MF.sharedMesh = buildingLOD2Mesh;
 
           if (propModelDef.MeshOffsets.ContainsKey("LOD2")) {
-            Main.Logger.Log("[PropFactory.CreateColAndLODs] Apply mesh offset for LOD2");
+            if (Main.Settings.DebugMode) Main.Logger.LogDebug("[PropFactory.CreateColAndLODs] Apply mesh offset for LOD2");
             buildingLOD2GO.transform.localPosition += propModelDef.MeshOffsets["LOD2"];
           }
-        } else {
-          Main.Logger.Log($"[PropFactory.CreateColAndLODs] No LOD2 mesh found under name '{propModelDef.MeshName}_LOD1' so skipping LOD2 GO build");
+        } else if (Main.Settings.DebugMode) {
+          Main.Logger.LogDebug($"[PropFactory.CreateColAndLODs] No LOD2 mesh found under name '{propModelDef.MeshName}_LOD2' so skipping LOD2 GO build");
         }
       }
     }
@@ -698,10 +734,10 @@ namespace MissionControl.EncounterFactories {
       int meshSubcount = 1;
 
       if (mesh == null) {
-        Main.Logger.Log("[PropFactory.BuildMaterialsForRenderer] No mesh provided. Decal usage mode. Using placeholder material");
+        if (Main.Settings.DebugMode) Main.Logger.LogDebug("[PropFactory.BuildMaterialsForRenderer] No mesh provided. Decal usage mode. Using placeholder material");
         materials = new Material[1] { fallbackMaterial };
       } else {
-        Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] mesh.subMeshCount for '{mesh.name}' is '{mesh.subMeshCount}'");
+        if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.BuildMaterialsForRenderer] mesh.subMeshCount for '{mesh.name}' is '{mesh.subMeshCount}'");
         materials = new Material[mesh.subMeshCount];
         meshSubcount = mesh.subMeshCount;
       }
@@ -774,16 +810,16 @@ namespace MissionControl.EncounterFactories {
         }
 
         if (!string.IsNullOrEmpty(propMaterialDef.Shader)) {
-          Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Shader provided for PropMaterialDef '{propMaterialDef.Name}' so building Material with specific shader '{propMaterialDef.Shader}' and MaterialProperties '{propMaterialDef.MaterialProperties}'");
+          if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.BuildMaterialsForRenderer] Shader provided for PropMaterialDef '{propMaterialDef.Name}' so building Material with specific shader '{propMaterialDef.Shader}' and MaterialProperties '{propMaterialDef.MaterialProperties}'");
           Material material = null;
           string matCacheKey = BuildGeneratedMaterialCacheKey(bundleItem, propMaterialDef);
 
           // Check for cached generated Material first
           if (MissionControl.Instance.GeneratedMaterials.TryGetValue(matCacheKey, out Material cachedMat) && cachedMat != null) {
-            Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Using cached runtime generated material '{propMaterialDef.Name}'");
+            if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.BuildMaterialsForRenderer] Using cached runtime generated material '{propMaterialDef.Name}'");
             material = cachedMat;
           } else {
-            Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Generating cached runtime generated material '{propMaterialDef.Name}'");
+            if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.BuildMaterialsForRenderer] Generating cached runtime generated material '{propMaterialDef.Name}'");
 
             // First look for Shader in bundle
             Shader shader = bundleItem?.BundlePath != null ? AssetBundleLoader.GetAsset<Shader>(bundleItem.BundlePath, propMaterialDef.Shader) : null;
@@ -805,16 +841,16 @@ namespace MissionControl.EncounterFactories {
 
           materials[i] = material;
         } else if (propMaterialDef.MaterialProperties != null) {
-          Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Texture/properties provided for PropMaterialDef '{propMaterialDef.Name}' so building Material with default shader 'BattleTech Standard'");
+          if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.BuildMaterialsForRenderer] Texture/properties provided for PropMaterialDef '{propMaterialDef.Name}' so building Material with default shader 'BattleTech Standard'");
           Material material = null;
           string matCacheKey = BuildGeneratedMaterialCacheKey(bundleItem, propMaterialDef);
 
           // Check for cached generated Material first
           if (MissionControl.Instance.GeneratedMaterials.TryGetValue(matCacheKey, out Material cachedMat) && cachedMat != null) {
-            Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Using cached runtime generated material '{propMaterialDef.Name}'");
+            if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.BuildMaterialsForRenderer] Using cached runtime generated material '{propMaterialDef.Name}'");
             material = cachedMat;
           } else {
-            Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Generating cached runtime generated material '{propMaterialDef.Name}'");
+            if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[PropFactory.BuildMaterialsForRenderer] Generating cached runtime generated material '{propMaterialDef.Name}'");
 
             // Build whole material with specific properties using 'BattleTech Standard' shader
             Shader shader = UnityMaterialBuilder.ResolveShader("BattleTech Standard", Application.dataPath, Main.Logger.LogWarning) ?? Shader.Find("Standard");
@@ -833,15 +869,13 @@ namespace MissionControl.EncounterFactories {
 
           materials[i] = material;
         } else {
-          // Main.Logger.Log($"[PropFactory.BuildMaterialsForRenderer] Only material name provided in PropMaterialDef '{propMaterialDef.Name}' so looking for material in bundle first then game data");
-
           // Look first at bundle for custom bundled Material
           Material mat = bundleItem.BundlePath != null ? AssetBundleLoader.GetAsset<Material>(bundleItem.BundlePath, propMaterialDef.Name) : null;
-          if (mat != null) Main.Logger.Log("[PropFactory.BuildMaterialsForRenderer] Found Material in bundle " + mat.name + " after looking for: " + propMaterialDef.Name);
+          if (mat != null && Main.Settings.DebugMode) Main.Logger.LogDebug("[PropFactory.BuildMaterialsForRenderer] Found Material in bundle " + mat.name + " after looking for: " + propMaterialDef.Name);
 
           // Next look at active scene Materials (fast path)
-          if (mat == null && matLookup != null && matLookup.ContainsKey(propMaterialDef.Name)) {
-            mat = matLookup[propMaterialDef.Name];
+          if (mat == null && matLookup != null && matLookup.TryGetValue(propMaterialDef.Name, out Material sceneMat)) {
+            mat = sceneMat;
           }
 
           // Next resolve from BattleTech_Data at runtime via BTAssetReader
@@ -853,7 +887,7 @@ namespace MissionControl.EncounterFactories {
           }
 
           if (mat == null) mat = fallbackMaterial;
-          Main.Logger.Log("[PropFactory.BuildMaterialsForRenderer] Using Material " + (mat != null ? mat.name : "null") + " after looking for: " + propMaterialDef.Name);
+          if (Main.Settings.DebugMode) Main.Logger.LogDebug("[PropFactory.BuildMaterialsForRenderer] Using Material " + (mat != null ? mat.name : "null") + " after looking for: " + propMaterialDef.Name);
 
           materials[i] = mat;
         }

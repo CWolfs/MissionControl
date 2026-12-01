@@ -60,36 +60,42 @@ public static class EncounterLayerDataExtensions {
     AccessTools.Method(typeof(MapMetaDataExporter), "LoadMapMetaDataOnly").Invoke(mapMetaExporter, new object[] { UnityGameInstance.BattleTechGame.Combat.MapMetaData, dataManager });
 
     MapMetaData mapMetaData = mapMetaExporter.mapMetaData;
-    InclineMeshData inclineMeshData = mapMetaExporter.inclineMeshData;
+    int zLen = mapMetaData.mapTerrainDataCells.GetLength(0);
+    int xLen = mapMetaData.mapTerrainDataCells.GetLength(1);
 
-    string encounterLayerIdentifierPath = encounterLayerIdentifier.path;
-    string encounterLayerDataName = MapMetaDataExporter.GetEncounterLayerDataName(encounterLayerIdentifier.name);
-
-    MissionControl.Main.LogDebug("[LoadMapData] Borrowing Map Data form Layer Data " + encounterLayerDataName);
-
-    encounterLayerIdentifierPath = dataManager.ResourceLocator.EntryByID(encounterLayerDataName, BattleTechResourceType.LayerData, false).FilePath;
-    byte[] data = File.ReadAllBytes(encounterLayerIdentifierPath);
-    EncounterLayerData layerByGuid = layerData;
-    Serializer.Deserialize<EncounterLayerData>(data, SerializationTarget.Exported, TargetMaskOperation.HAS_ANY, layerByGuid);
-    layerByGuid.ReattachReferences();
-    using (SerializationStream serializationStream = new SerializationStream(File.ReadAllBytes(encounterLayerIdentifierPath.Replace(".bin", "_RaycastInfo.bin")))) {
-      layerByGuid.LoadRaycastInfo(serializationStream);
-    }
-    int length = mapMetaData.mapTerrainDataCells.GetLength(1);
-    int length2 = mapMetaData.mapTerrainDataCells.GetLength(0);
-    for (int i = 0; i < length; i++) {
-      for (int j = 0; j < length2; j++) {
-        mapMetaData.mapTerrainDataCells[i, j].MapEncounterLayerDataCell = layerByGuid.mapEncounterLayerDataCells[i, j];
-        mapMetaData.mapTerrainDataCells[i, j].UpdateCachedValues();
+    layerData.mapEncounterLayerDataCells = new MapEncounterLayerDataCell[zLen, xLen];
+    for (int z = 0; z < zLen; z++) {
+      for (int x = 0; x < xLen; x++) {
+        MapTerrainDataCell terrainCell = mapMetaData.mapTerrainDataCells[z, x];
+        MapEncounterLayerDataCell encounterCell = new MapEncounterLayerDataCell {
+          relatedTerrainCell = terrainCell
+        };
+        layerData.mapEncounterLayerDataCells[z, x] = encounterCell;
+        terrainCell.MapEncounterLayerDataCell = encounterCell;
+        terrainCell.UpdateCachedValues();
       }
     }
-    string inclineMeshPathFromEncounterLayerDataPath = encounterLayerIdentifierPath.Replace(".bin", "_InclineMesh.IMS");
-    inclineMeshData = new InclineMeshData();
-    if (inclineMeshData.LoadFromPath(inclineMeshPathFromEncounterLayerDataPath)) {
-      inclineMeshData.mapMetaData = mapMetaData;
-      layerByGuid.inclineMeshData = inclineMeshData;
+
+    if (encounterLayerIdentifier != null) {
+      string encounterLayerDataName = MapMetaDataExporter.GetEncounterLayerDataName(encounterLayerIdentifier.name);
+      MissionControl.Main.LogDebug("[LoadMapData] Loading incline mesh data from layer " + encounterLayerDataName);
+
+      VersionManifestEntry layerEntry = dataManager.ResourceLocator.EntryByID(encounterLayerDataName, BattleTechResourceType.LayerData, false);
+      if (layerEntry != null && !string.IsNullOrEmpty(layerEntry.FilePath)) {
+        string inclineMeshPathFromEncounterLayerDataPath = layerEntry.FilePath.Replace(".bin", "_InclineMesh.IMS");
+        InclineMeshData inclineMeshData = new InclineMeshData();
+        if (inclineMeshData.LoadFromPath(inclineMeshPathFromEncounterLayerDataPath)) {
+          inclineMeshData.mapMetaData = mapMetaData;
+          mapMetaExporter.inclineMeshData = inclineMeshData;
+          layerData.inclineMeshData = inclineMeshData;
+        } else {
+          layerData.inclineMeshData = null;
+        }
+      } else {
+        layerData.inclineMeshData = null;
+      }
     } else {
-      layerByGuid.inclineMeshData = null;
+      layerData.inclineMeshData = null;
     }
 
     mapMetaExporter.mapTags = new TagSet(mapMetaData.mapTags);

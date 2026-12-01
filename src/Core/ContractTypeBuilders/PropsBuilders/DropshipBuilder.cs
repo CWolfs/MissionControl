@@ -58,7 +58,7 @@ namespace MissionControl.ContractTypeBuilders {
     }
 
     public override void Build() {
-      Main.Logger.Log($"[DropshipBuilder.Build] Building '{dropshipKey}' Dropship");
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[DropshipBuilder.Build] Building '{dropshipKey}' Dropship");
       if (!DataManager.Instance.DropshipDefs.ContainsKey(dropshipKey)) {
         Main.Logger.LogError($"[DropshipBuilder.Build] PropDropshipDef '{dropshipKey}' does not exist");
         return;

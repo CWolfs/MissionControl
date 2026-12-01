@@ -46,7 +46,7 @@ namespace MissionControl.ContractTypeBuilders {
     }
 
     public override void Build() {
-      Main.Logger.Log($"[StructureBuilder.Build] Building '{structureKey}' Structure");
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug($"[StructureBuilder.Build] Building '{structureKey}' Structure");
       if (!DataManager.Instance.StructureDefs.ContainsKey(structureKey)) {
         Main.Logger.LogError($"[StructureBuilder.Build] PropStructureDef '{structureKey}' does not exist");
         return;

@@ -1,6 +1,7 @@
 using UnityEngine;
 
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Collections.Generic;
 
@@ -59,9 +60,39 @@ namespace MissionControl {
 
     // Custom Contract Generated Data
     public List<string> CustomBuildingGuids = new List<string>();
+    private readonly HashSet<string> customBuildingGuidSet = new HashSet<string>(StringComparer.Ordinal);
+    private int customBuildingGuidSyncedCount = 0;
     public List<string> CustomDropshipsGuids = new List<string>();
     public Dictionary<string, Material> GeneratedMaterials = new Dictionary<string, Material>();
     // End Custom Contract GeneratedData
+
+    public void RegisterCustomBuildingGuid(string guid) {
+      if (string.IsNullOrEmpty(guid)) return;
+      if (customBuildingGuidSyncedCount != CustomBuildingGuids.Count) {
+        RefreshCustomBuildingGuidLookup();
+      }
+      if (customBuildingGuidSet.Add(guid)) {
+        CustomBuildingGuids.Add(guid);
+        customBuildingGuidSyncedCount = CustomBuildingGuids.Count;
+      }
+    }
+
+    public void RefreshCustomBuildingGuidLookup() {
+      customBuildingGuidSet.Clear();
+      for (int i = 0; i < CustomBuildingGuids.Count; i++) {
+        string g = CustomBuildingGuids[i];
+        if (!string.IsNullOrEmpty(g)) customBuildingGuidSet.Add(g);
+      }
+      customBuildingGuidSyncedCount = CustomBuildingGuids.Count;
+    }
+
+    public bool IsCustomBuildingGuid(string guid) {
+      if (string.IsNullOrEmpty(guid)) return false;
+      if (customBuildingGuidSyncedCount != CustomBuildingGuids.Count) {
+        RefreshCustomBuildingGuidLookup();
+      }
+      return customBuildingGuidSet.Contains(guid);
+    }
 
     // Only populated for custom contract types
     public EncounterLayer_MDD EncounterLayerMDD { get; private set; }
@@ -186,11 +217,16 @@ namespace MissionControl {
       CurrentContract = UnityGameInstance.BattleTechGame.Combat.ActiveContract;
       MetadataDatabase mdd = MetadataDatabase.Instance;
 
+      EncounterDataManager.Instance.Reset();
+
       EncounterLayerMDD = mdd.SelectEncounterLayerByGuid(CurrentContract.encounterObjectGuid);
       CurrentContractTypeValue = CurrentContract.ContractTypeValue;
 
+      var swLayer = Stopwatch.StartNew();
       EncounterLayerData = EncounterLayerFactory.CreateEncounterLayer(CurrentContract);
       EncounterLayerData.gameObject.transform.parent = EncounterLayerParent.transform;
+      swLayer.Stop();
+      EncounterDataManager.Instance.RecordLayerInitMs(swLayer.Elapsed.TotalMilliseconds);
 
       BuildConstructTypeEncounter(EncounterLayerData.gameObject);
 
@@ -202,7 +238,11 @@ namespace MissionControl {
       string contractTypeName = CurrentContract.ContractTypeValue.Name;
 
       if (DataManager.Instance.AvailableCustomContractTypeBuilds.ContainsKey(contractTypeName)) {
+        var swMerge = Stopwatch.StartNew();
         JObject contractTypeBuild = DataManager.Instance.GetAvailableCustomContractTypeBuilds(contractTypeName, EncounterLayerMDD.EncounterLayerID);
+        swMerge.Stop();
+        EncounterDataManager.Instance.RecordJsonMergeMs(swMerge.Elapsed.TotalMilliseconds);
+
         DelayResults.Clear();
         ContractTypeBuilder contractTypeBuilder = new ContractTypeBuilder(encounterLayerGo, contractTypeBuild, contractTypeName);
         contractTypeBuilder.Build();
@@ -760,7 +800,10 @@ namespace MissionControl {
       AssetBundleLoader.UnloadPropBundles();
       BTAssetReader.Unity.GameAssetProvider.Instance.UnloadAll();
       BTAssetReader.Unity.CustomModelProvider.Instance.ClearAll();
+      EncounterDataManager.Instance.Reset();
       CustomBuildingGuids.Clear();
+      customBuildingGuidSet.Clear();
+      customBuildingGuidSyncedCount = 0;
       CustomDropshipsGuids.Clear();
       EncounterObjectDictionary.Clear();
       QueuedBuildingMounts.Clear();

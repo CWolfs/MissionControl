@@ -59,7 +59,7 @@ namespace MissionControl.EncounterFactories {
       obstructionGameLogic.encounterObjectGuid = obstructionGuid;
 
       // Track the custom buildings to bypass the min 8 cell hit count for buildings to be added to the proper building list of a MapEncounterLayerDataCell
-      MissionControl.Instance.CustomBuildingGuids.Add(obstructionGuid);
+      MissionControl.Instance.RegisterCustomBuildingGuid(obstructionGuid);
 
       snapToTerrain.ForceCalculateCurrentHeightOffset();
 
@@ -128,7 +128,7 @@ namespace MissionControl.EncounterFactories {
     private void CreateFlimsy(GameObject flimsyParentGO, PropDestructibleFlimsyDef propFlimsyDef) {
       PropModelDef propModelDef = propFlimsyDef.GetPropModelDef();
 
-      Main.Logger.Log("[StructureFactory.CreateFlimsy] About to create flimsy " + propFlimsyDef.Key);
+      if (Main.Settings.DebugMode) Main.Logger.LogDebug("[StructureFactory.CreateFlimsy] About to create flimsy " + propFlimsyDef.Key);
       GameObject flimsyGO = CreateGameObject(flimsyParentGO, propFlimsyDef.Key);
       flimsyGO.SetActive(false);
 
@@ -170,8 +170,8 @@ namespace MissionControl.EncounterFactories {
       MeshRenderer flimsyLOD0MR = flimsyGO.GetComponent<MeshRenderer>();
 
       Material[] materials = BuildMaterialsForRenderer(flimsyLOD0Mesh, propModelDef, propModelDef.Materials, placeholderMaterial);
-      flimsyLOD0MR.materials = materials;
-      flimsyLOD0MF.mesh = flimsyLOD0Mesh;
+      flimsyLOD0MR.sharedMaterials = materials;
+      flimsyLOD0MF.sharedMesh = flimsyLOD0Mesh;
       return true;
     }
   }

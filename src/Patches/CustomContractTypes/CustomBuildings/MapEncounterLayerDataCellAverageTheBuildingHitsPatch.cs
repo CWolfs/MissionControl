@@ -27,7 +27,7 @@ namespace MissionControl.Patches {
 
           BuildingRaycastHit buildingRaycastHit = value[0];
 
-          if (MissionControl.Instance.CustomBuildingGuids.Contains(buildingRaycastHit.buildingGuid)) {
+          if (MissionControl.Instance.IsCustomBuildingGuid(buildingRaycastHit.buildingGuid)) {
             if (__instance.buildingList == null) {
               __instance.buildingList = new List<BuildingRaycastHit>();
             }

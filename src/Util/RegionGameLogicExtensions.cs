@@ -8,15 +8,21 @@ using MissionControl.Utils;
 
 public static class RegionGameLogicExtensions {
   public static void Regenerate(this RegionGameLogic regionGameLogic) {
+    Regenerate(regionGameLogic, updateCells: true);
+  }
+
+  public static void Regenerate(this RegionGameLogic regionGameLogic, bool updateCells) {
     GameObject regionGo = regionGameLogic.gameObject;
     CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
     List<Vector3> meshPoints = new List<Vector3>();
 
-    // Remove old region location from layer data cells
-    List<MapEncounterLayerDataCell> beforeCells = SceneUtils.GetMapEncounterLayerDataCellsWithinCollider(regionGo);
-    for (int i = 0; i < beforeCells.Count; i++) {
-      MapEncounterLayerDataCell cell = beforeCells[i];
-      cell.RemoveRegion(regionGameLogic);
+    if (updateCells) {
+      // Remove old region location from layer data cells
+      List<MapEncounterLayerDataCell> beforeCells = SceneUtils.GetMapEncounterLayerDataCellsWithinCollider(regionGo);
+      for (int i = 0; i < beforeCells.Count; i++) {
+        MapEncounterLayerDataCell cell = beforeCells[i];
+        cell.RemoveRegion(regionGameLogic);
+      }
     }
 
     // Get all region points and fix the y height
@@ -30,12 +36,10 @@ public static class RegionGameLogicExtensions {
       }
     }
 
-    // Create new mesh from points and set to collider and mesh filter
+    // Create new mesh from points, adjust height to terrain, then assign once to collider and mesh filter
     MeshCollider collider = regionGo.GetComponent<MeshCollider>();
     MeshFilter mf = regionGo.GetComponent<MeshFilter>();
     Mesh mesh = MeshTools.CreateHexigon(regionGameLogic.radius, meshPoints);
-    collider.sharedMesh = mesh;
-    mf.mesh = mesh;
 
     // Reajust the height to factor in -30f fudge rotation. This works but I need to see if I can remove this and fix it properly
     Vector3[] vertices = mesh.vertices;
@@ -47,14 +51,18 @@ public static class RegionGameLogicExtensions {
       vertices[i] = regionGo.transform.InverseTransformPoint(worldVertexPos); // Convert the adjusted world position back to local position
     }
 
-    // Apply the changes to the mesh
+    // Apply the changes to the mesh before cooking the MeshCollider
     mesh.vertices = vertices;
     mesh.RecalculateBounds();
+    collider.sharedMesh = mesh;
+    mf.sharedMesh = mesh;
 
-    List<MapEncounterLayerDataCell> afterCells = SceneUtils.GetMapEncounterLayerDataCellsWithinCollider(regionGo);
-    for (int i = 0; i < afterCells.Count; i++) {
-      MapEncounterLayerDataCell cell = afterCells[i];
-      cell.AddRegion(regionGameLogic);
+    if (updateCells) {
+      List<MapEncounterLayerDataCell> afterCells = SceneUtils.GetMapEncounterLayerDataCellsWithinCollider(regionGo);
+      for (int i = 0; i < afterCells.Count; i++) {
+        MapEncounterLayerDataCell cell = afterCells[i];
+        cell.AddRegion(regionGameLogic);
+      }
     }
   }
 }

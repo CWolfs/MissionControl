@@ -63,7 +63,12 @@ namespace MissionControl.ContractTypeBuilders {
     }
 
     public bool Build() {
-      PropFactory.RebuildStaticAssets();
+      bool hasPropGroups = ContractTypeBuild.ContainsKey(PROP_GROUPS_ID) && ContractTypeBuild[PROP_GROUPS_ID] is JArray pg && pg.Count > 0;
+      if (hasPropGroups) {
+        PropFactory.RebuildStaticAssets();
+      } else {
+        DestructibleFactory.ClearPendingLargePieceDefs();
+      }
 
       Main.LogDebug($"[ContractTypeBuild] Building '{ContractTypeKey}'");
       BuildGlobalData();
@@ -74,11 +79,28 @@ namespace MissionControl.ContractTypeBuilders {
       EncounterDataManager.Instance.HandlePlotsAndMapMetadataUpdate();
 
       PropFoundationManager.Clear();
-      BuildPropGroups(); // This might need to go above the HandlePlotsAndMapMetadataUpdate() call
+      var sw = System.Diagnostics.Stopwatch.StartNew();
+      if (hasPropGroups) {
+        BuildPropGroups(); // This might need to go above the HandlePlotsAndMapMetadataUpdate() call
+      }
+      sw.Stop();
+      EncounterDataManager.Instance.RecordPropsMs(sw.Elapsed.TotalMilliseconds);
+
+      sw.Restart();
       PropFoundationManager.FinaliseAll();
+      sw.Stop();
+      EncounterDataManager.Instance.RecordFoundationsMs(sw.Elapsed.TotalMilliseconds);
+
+      sw.Restart();
       BuildChunks();
       RunPostChunkBuildActions();
+      sw.Stop();
+      EncounterDataManager.Instance.RecordChunksMs(sw.Elapsed.TotalMilliseconds);
+
+      sw.Restart();
       BuildTriggers();
+      sw.Stop();
+      EncounterDataManager.Instance.RecordTriggersMs(sw.Elapsed.TotalMilliseconds);
 
       Validate();
 

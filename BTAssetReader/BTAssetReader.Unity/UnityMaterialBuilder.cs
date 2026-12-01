@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using BTAssetReader.Core.Models;
@@ -6,6 +7,8 @@ using BTAssetReader.Core.Models;
 namespace BTAssetReader.Unity {
   public static class UnityMaterialBuilder {
     private static AssetBundle _fallbackShadersBundle;
+    private static Dictionary<string, Shader> _fallbackShaderCache;
+    private static bool _fallbackShadersIndexed;
 
     public static Material Build(
       RawMaterialData raw,
@@ -78,6 +81,14 @@ namespace BTAssetReader.Unity {
       Shader shader = Shader.Find(shaderName);
       if (shader != null) return shader;
 
+      if (_fallbackShaderCache != null && _fallbackShaderCache.TryGetValue(shaderName, out Shader cachedShader)) {
+        if (cachedShader != null) return cachedShader;
+        if (_fallbackShadersIndexed) {
+          logWarning?.Invoke($"[BTAssetReader] Shader '{shaderName}' not found; falling back to BattleTech Standard.");
+          return null;
+        }
+      }
+
       // Lazy fallback to BattleTech's own shaders AssetBundle
       try {
         if (_fallbackShadersBundle == null && !string.IsNullOrEmpty(dataDir)) {
@@ -87,14 +98,31 @@ namespace BTAssetReader.Unity {
           }
         }
         if (_fallbackShadersBundle != null) {
-          shader = _fallbackShadersBundle.LoadAsset<Shader>(shaderName);
-          if (shader != null) return shader;
-          // Try matching by shader.name among loaded bundle shaders
-          foreach (Shader s in _fallbackShadersBundle.LoadAllAssets<Shader>()) {
-            if (s != null && string.Equals(s.name, shaderName, StringComparison.Ordinal)) {
-              return s;
-            }
+          if (_fallbackShaderCache == null) {
+            _fallbackShaderCache = new Dictionary<string, Shader>(StringComparer.Ordinal);
           }
+
+          shader = _fallbackShadersBundle.LoadAsset<Shader>(shaderName);
+          if (shader != null) {
+            _fallbackShaderCache[shaderName] = shader;
+            if (!string.IsNullOrEmpty(shader.name)) _fallbackShaderCache[shader.name] = shader;
+            return shader;
+          }
+
+          // Index all shaders from the fallback bundle once instead of scanning on every miss
+          if (!_fallbackShadersIndexed) {
+            foreach (Shader s in _fallbackShadersBundle.LoadAllAssets<Shader>()) {
+              if (s != null && !string.IsNullOrEmpty(s.name)) {
+                _fallbackShaderCache[s.name] = s;
+              }
+            }
+            _fallbackShadersIndexed = true;
+          }
+
+          if (_fallbackShaderCache.TryGetValue(shaderName, out Shader indexed) && indexed != null) {
+            return indexed;
+          }
+          _fallbackShaderCache[shaderName] = null;
         }
       } catch (Exception ex) {
         logWarning?.Invoke($"[BTAssetReader] Failed fallback shader load for '{shaderName}': {ex.Message}");
@@ -109,6 +137,9 @@ namespace BTAssetReader.Unity {
         _fallbackShadersBundle.Unload(false);
         _fallbackShadersBundle = null;
       }
+      _fallbackShaderCache?.Clear();
+      _fallbackShaderCache = null;
+      _fallbackShadersIndexed = false;
     }
   }
 }

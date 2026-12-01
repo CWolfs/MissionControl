@@ -70,7 +70,7 @@ namespace MissionControl.ContractTypeBuilders {
       if (position != null) SetPosition(regionGo, position);
       // if (rotation != null) SetRotation(regionGo, rotation);
 
-      regionLogic.Regenerate();
+      regionLogic.Regenerate(updateCells: false);
     }
   }
 }
