@@ -1,3 +1,5 @@
+using BattleTech;
+
 namespace MissionControl.Result {
   public class SetAllTeamsRelationshipResult : EncounterResult {
     public static string ENABLE_ALL_TEAMS_RELATIONSHIP = "ENABLE_ALL_TEAMS_RELATIONSHIP";
@@ -10,6 +12,7 @@ namespace MissionControl.Result {
       Main.LogDebug($"[SetAllTeamsRelationshipResult] Setting all teams to have relationship: {Relationship} Enabled: {Enabled}");
       MissionControl.Instance.SetGameLogicData(ENABLE_ALL_TEAMS_RELATIONSHIP, Enabled.ToString().ToLower());
       MissionControl.Instance.SetGameLogicData(ALL_TEAMS_RELATIONSHIP, Relationship);
+      TeamRelationshipRefreshHelper.RefreshAfterRelationshipChange(UnityGameInstance.BattleTechGame?.Combat);
     }
   }
 }

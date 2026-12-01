@@ -73,6 +73,9 @@ namespace MissionControl.Result {
       StoreRelationshipData("TEAM", string.Join(",", teamGuids), targetTeamGuid);
       Main.LogDebug($"[SetRelationshipResult] Stored relationship '{relationshipId}'");
 
+      // Refresh visibility caches, Fog of War, 3D blips, floating HUD colours and phase track icons immediately
+      TeamRelationshipRefreshHelper.RefreshAfterRelationshipChange(UnityGameInstance.BattleTechGame?.Combat);
+
       // Alert affected teams
       AlertAffectedUnits(teamGuids);
     }
