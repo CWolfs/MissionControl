@@ -1,6 +1,6 @@
 {
   "Key": "WarehouseC",
   "FriendlyName": "Warehouse C",
-  "BuildingDefID": "buildingdef_Industrial_Large",
+  "BuildingDefID": "buildingdef_Reinforced_Large",
   "MainModel": "WarehouseC"
 }

@@ -1,6 +1,6 @@
 {
   "Key": "IndustrialTankE",
   "FriendlyName": "Industrial Tank E",
-  "BuildingDefID": "buildingdef_Industrial_Medium",
+  "BuildingDefID": "buildingdef_Reinforced_Medium",
   "MainModel": "IndustrialTankE"
 }

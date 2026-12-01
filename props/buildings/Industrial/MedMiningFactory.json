@@ -1,6 +1,6 @@
 {
   "Key": "MedMiningFactory",
   "FriendlyName": "Med Mining Factory",
-  "BuildingDefID": "buildingdef_Industrial_Large",
+  "BuildingDefID": "buildingdef_Reinforced_Large",
   "MainModel": "MedMiningFactory"
 }

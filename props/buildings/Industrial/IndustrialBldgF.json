@@ -1,6 +1,6 @@
 {
   "Key": "IndustrialBldgF",
   "FriendlyName": "Industrial Bldg F",
-  "BuildingDefID": "buildingdef_Industrial_Medium",
+  "BuildingDefID": "buildingdef_Reinforced_Medium",
   "MainModel": "IndustrialBldgF"
 }

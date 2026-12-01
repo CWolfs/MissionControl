@@ -1,6 +1,6 @@
 {
   "Key": "CivilianFactoryCSide",
   "FriendlyName": "Civilian Factory Cside",
-  "BuildingDefID": "buildingdef_Industrial_Small",
+  "BuildingDefID": "buildingdef_Reinforced_Small",
   "MainModel": "CivilianFactoryCSide"
 }

@@ -1,6 +1,6 @@
 {
   "Key": "CivilianFactoryAMain",
   "FriendlyName": "Civilian Factory Amain",
-  "BuildingDefID": "buildingdef_Industrial_Medium",
+  "BuildingDefID": "buildingdef_Reinforced_Medium",
   "MainModel": "CivilianFactoryAMain"
 }
