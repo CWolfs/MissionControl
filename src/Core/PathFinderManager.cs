@@ -25,6 +25,9 @@ namespace MissionControl {
     private static float MAX_SLOPE_FOR_PATHFINDING = 39f;
     private const float MIN_MECH_WALK_DISTANCE = 95f; // Slowest Assault mech walk distance (e.g. Atlas/Awesome)
     private const float UNWALKABLE_STEP_COST_THRESHOLD = 99999f;
+    internal static float MaxSlopeForPathfinding => MAX_SLOPE_FOR_PATHFINDING;
+    internal const float MinMechWalkDistance = MIN_MECH_WALK_DISTANCE;
+    internal const float UnwalkableStepCostThreshold = UNWALKABLE_STEP_COST_THRESHOLD;
     private const float MAX_TERRAIN_HEIGHT_MISMATCH = 1.0f;
     private const float BUILDING_SAMPLE_OFFSET_DIAG = 2.13f; // 1.5m X/Z building raycast offset in MapMetaDataExporter
     private const float MAX_OVERHEAD_CLEARANCE = 15f;
@@ -59,6 +62,7 @@ namespace MissionControl {
     private Mech pathFinderMech;
     private bool pathFinderMechInitialised = false;
     private bool isSpawnSessionActive = false;
+    private SpawnNavigationMap spawnNavMap;
     private UnitSpawnPointGameLogic[] cachedUnitSpawns;
     private EncounterLayerData cachedUnitSpawnsLayer;
     private RaycastHit[] groundRaycastHits = new RaycastHit[32];
@@ -74,11 +78,13 @@ namespace MissionControl {
     public void Init() {
       pathFinderMech = CreatePathFinderMech();
       pathFinderMechInitialised = false;
+      spawnNavMap = null;
       // pathFinderVehicle = CreatePathFindingVehicle();
     }
 
     public void BeginSpawnSession() {
       isSpawnSessionActive = true;
+      spawnNavMap = null;
       cachedUnitSpawns = null;
       cachedUnitSpawnsLayer = null;
       estimatesOfBadPathfings.Clear();
@@ -86,11 +92,147 @@ namespace MissionControl {
 
     public void EndSpawnSession() {
       isSpawnSessionActive = false;
+      spawnNavMap = null;
       cachedUnitSpawns = null;
       cachedUnitSpawnsLayer = null;
       Array.Clear(overheadOverlapBuffer, 0, overheadOverlapBuffer.Length);
       Array.Clear(groundRaycastHits, 0, groundRaycastHits.Length);
       Reset();
+    }
+
+    public static void InvalidateNavigationMap() {
+      if (instance == null) return;
+      instance.spawnNavMap = null;
+    }
+
+    internal SpawnNavigationMap GetOrCreateSpawnNavigationMap(CombatGameState combatState, EncounterLayerData encounterLayerData, Vector3 seedPosition) {
+      if (!isSpawnSessionActive || combatState == null || encounterLayerData == null) return null;
+      if (spawnNavMap != null && spawnNavMap.MatchesContext(combatState, encounterLayerData)) {
+        return spawnNavMap;
+      }
+      spawnNavMap = SpawnNavigationMap.TryCreate(this, combatState, encounterLayerData, seedPosition);
+      return spawnNavMap;
+    }
+
+    internal bool TryPrepareProbeGrid(Vector3 seedPosition, out AbstractActor probeActor, out PathNodeGrid probeGrid) {
+      probeActor = null;
+      probeGrid = null;
+      try {
+        probeActor = GetPathFindingActor(UnitType.Mech);
+        if (probeActor == null) return false;
+        SetupPathfindingActor(seedPosition, probeActor);
+        probeGrid = probeActor.Pathing?.CurrentGrid;
+        return probeGrid != null;
+      } catch (Exception e) {
+        Main.LogDebug($"[PFM.TryPrepareProbeGrid] Failed to prepare probe grid: {e.Message}");
+        return false;
+      }
+    }
+
+    public bool TryGetReachableHexes(Vector3 targetPosition, List<Vector3> results, bool allowTargetZoneFallback = true) {
+      if (results == null) return false;
+      results.Clear();
+
+      CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
+      EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
+      SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, targetPosition);
+      if (navMap == null) return false;
+      return navMap.TryGetReachableHexes(targetPosition, allowTargetZoneFallback, results);
+    }
+
+    public bool IsHexValidForSpawnSession(
+      Vector3 candidatePosition,
+      Vector3 primaryTarget,
+      Vector3? secondaryTarget = null,
+      GameObject ignoreSpawnGo = null,
+      bool requireNonTrivialPrimary = false,
+      bool requireNonTrivialSecondary = false
+    ) {
+      CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
+      EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
+      if (combatState == null || encounterLayerData == null) return false;
+      if (!encounterLayerData.IsInEncounterBounds(candidatePosition)) return false;
+      if (candidatePosition.IsTooCloseToAnotherSpawn(ignoreSpawnGo)) return false;
+
+      SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, candidatePosition);
+      if (navMap == null) {
+        if (!IsSpawnValid(ignoreSpawnGo, candidatePosition, primaryTarget, UnitType.Mech, ignoreSpawnGo != null ? ignoreSpawnGo.name : "SpawnSession")) {
+          return false;
+        }
+        if (secondaryTarget.HasValue
+            && !IsSpawnValid(ignoreSpawnGo, candidatePosition, secondaryTarget.Value, UnitType.Mech, ignoreSpawnGo != null ? ignoreSpawnGo.name : "SpawnSession")) {
+          return false;
+        }
+        return true;
+      }
+
+      if (!navMap.IsHexValidDrySpawn(candidatePosition)) return false;
+      if (!navMap.CanReachTarget(candidatePosition, primaryTarget, allowTargetZoneFallback: true, requireNonTrivialPath: requireNonTrivialPrimary, out _)) {
+        return false;
+      }
+      if (secondaryTarget.HasValue
+          && !navMap.CanReachTarget(candidatePosition, secondaryTarget.Value, allowTargetZoneFallback: true, requireNonTrivialPath: requireNonTrivialSecondary, out _)) {
+        return false;
+      }
+
+      // Candidate passed O(1) dry + component checks; verify local PathNodeGrid neighbours & walking path
+      return VerifyLocalPathingForShortlistedCandidate(navMap, candidatePosition, primaryTarget, UnitType.Mech, requireLocalPathToTarget: true);
+    }
+
+    public void GetSpawnNavigationStats(out int hexNodes, out int edges, out int dryEvaluations, out int components, out double floodMs) {
+      if (spawnNavMap == null) {
+        hexNodes = 0;
+        edges = 0;
+        dryEvaluations = 0;
+        components = 0;
+        floodMs = 0;
+        return;
+      }
+      hexNodes = spawnNavMap.HexNodesEvaluated;
+      edges = spawnNavMap.EdgesEvaluated;
+      dryEvaluations = spawnNavMap.DrySpawnCacheEvaluations;
+      components = spawnNavMap.ComponentsFlooded;
+      floodMs = spawnNavMap.TotalFloodMs;
+    }
+
+    private bool VerifyLocalPathingForShortlistedCandidate(
+      SpawnNavigationMap navMap,
+      Vector3 position,
+      Vector3 validityPosition,
+      UnitType type,
+      bool requireLocalPathToTarget
+    ) {
+      if (!requireLocalPathToTarget && navMap != null && navMap.TryGetCachedLocalNeighboursValid(position, out bool cachedNeighbours)) {
+        return cachedNeighbours;
+      }
+
+      AbstractActor pathfindingActor = GetPathFindingActor(type);
+      if (pathfindingActor == null) return false;
+
+      try {
+        SetupPathfindingActor(position, pathfindingActor);
+        PathNodeGrid pathGrid = pathfindingActor.Pathing.CurrentGrid;
+        PathNode positionPathNode = pathGrid.GetValidPathNodeAt(position, pathfindingActor.Pathing.MaxCost);
+        if (positionPathNode == null) {
+          navMap?.SetCachedLocalNeighboursValid(position, false);
+          return false;
+        }
+
+        bool hasNeighbours = HasValidNeighboursOnPreparedGrid(pathfindingActor, positionPathNode);
+        navMap?.SetCachedLocalNeighboursValid(position, hasNeighbours);
+        if (!hasNeighbours) {
+          return false;
+        }
+
+        if (!requireLocalPathToTarget) {
+          return true;
+        }
+
+        return HasValidLocalPathfindingOnPreparedGrid(pathfindingActor, validityPosition);
+      } catch (Exception e) {
+        Main.LogDebug($"[PFM.VerifyLocalPathingForShortlistedCandidate] Caught error at '{position}': {e.Message}");
+        return false;
+      }
     }
 
     public static void InvalidateSpawnPointCache() {
@@ -220,13 +362,37 @@ namespace MissionControl {
         return false;
       }
 
+      if (!encounterLayerData.IsInEncounterBounds(position)) return false;
+
+      if (type == UnitType.Mech) {
+        SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, position);
+        if (navMap != null) {
+          if (!navMap.IsHexValidDrySpawn(position)) {
+            Reset();
+            return false;
+          }
+          if (!navMap.CanReachTarget(position, validityPosition, allowTargetZoneFallback: true, requireNonTrivialPath: true, out bool targetUnreachable)) {
+            if (targetUnreachable) {
+              WasABadPathfindTest(validityPosition);
+            } else {
+              Reset();
+            }
+            return false;
+          }
+
+          // O(1) connected-component shortlist passed; run prepared local PathNodeGrid checks for exact vanilla/mod parity
+          bool localOk = VerifyLocalPathingForShortlistedCandidate(navMap, position, validityPosition, type, requireLocalPathToTarget: true);
+          Reset();
+          return localOk;
+        }
+      }
+
       if (cellData.cachedSteepness > MAX_SLOPE_FOR_PATHFINDING) {
         Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Spawn point of '{cellData.cachedSteepness}' is too steep (> {MAX_SLOPE_FOR_PATHFINDING}). Not a valid spawn");
         return false;
       }
 
       if (IsCellImpassableOrDeepWater(combatState, cellData, allowTraversableStructureOverWater: false)) return false;
-      if (!encounterLayerData.IsInEncounterBounds(position)) return false;
       if (cellData.cachedHeight > (cellData.terrainHeight + 50f)) return false;
       if (HasTerrainHeightMismatch(combatState, cellData, position)) return false;
 
@@ -409,7 +575,7 @@ namespace MissionControl {
       return false;
     }
 
-    private bool HasImpassableInterveningCells(CombatGameState combatState, Vector3 fromPos, Vector3 toPos, float maxSteepness) {
+    internal bool HasImpassableInterveningCells(CombatGameState combatState, Vector3 fromPos, Vector3 toPos, float maxSteepness) {
       MapMetaData mapMetaData = combatState.MapMetaData;
       Point fromIdx = mapMetaData.GetIndex(fromPos);
       Point toIdx = mapMetaData.GetIndex(toPos);
@@ -427,7 +593,7 @@ namespace MissionControl {
       return false;
     }
 
-    private bool IsTraversableStructureCell(CombatGameState combatState, MapTerrainDataCell cellData) {
+    internal bool IsTraversableStructureCell(CombatGameState combatState, MapTerrainDataCell cellData) {
       bool hasBuilding = cellData.MapEncounterLayerDataCell != null && cellData.MapEncounterLayerDataCell.HasBuilding;
       if (!hasBuilding) return false;
 
@@ -585,7 +751,17 @@ namespace MissionControl {
     }
 
     public bool IsCellValidDrySpawn(CombatGameState combatState, Vector3 position) {
+      EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
+      SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, position);
+      if (navMap != null) {
+        return navMap.IsHexValidDrySpawn(position);
+      }
+      return EvaluateDrySpawnLive(combatState, position);
+    }
+
+    internal bool EvaluateDrySpawnLive(CombatGameState combatState, Vector3 position) {
       MapTerrainDataCell cellData = combatState.MapMetaData.GetCellAt(position);
+      if (cellData == null) return false;
       if (cellData.cachedSteepness > MAX_SLOPE_FOR_PATHFINDING) return false;
       if (IsCellImpassableOrDeepWater(combatState, cellData, allowTraversableStructureOverWater: false)) return false;
       if (cellData.cachedHeight > (cellData.terrainHeight + 50f)) return false;
@@ -594,6 +770,17 @@ namespace MissionControl {
     }
 
     public bool HasValidPathNodeAndNeighbours(CombatGameState combatState, Vector3 position, UnitType type) {
+      if (type == UnitType.Mech) {
+        EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
+        SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, position);
+        if (navMap != null) {
+          if (!navMap.IsHexValidDrySpawn(position)) return false;
+          bool ok = VerifyLocalPathingForShortlistedCandidate(navMap, position, position, type, requireLocalPathToTarget: false);
+          Reset();
+          return ok;
+        }
+      }
+
       if (!IsCellValidDrySpawn(combatState, position)) return false;
 
       AbstractActor pathfindingActor = GetPathFindingActor(type);
@@ -641,6 +828,53 @@ namespace MissionControl {
       EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
       if (encounterLayerData != null && !encounterLayerData.IsInEncounterBounds(position)) return false;
       if (position.IsTooCloseToAnotherSpawn(spawnGo)) return false;
+
+      if (type == UnitType.Mech) {
+        SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, position);
+        if (navMap != null) {
+          if (!navMap.IsHexValidDrySpawn(position)) {
+            Reset();
+            return false;
+          }
+          // Adjacent check requires exact-goal reachability (not a 25m zone around an impassable target)
+          if (!navMap.CanReachTarget(position, targetPosition, allowTargetZoneFallback: false, requireNonTrivialPath: false, out _)) {
+            Reset();
+            return false;
+          }
+
+          AbstractActor localActor = GetPathFindingActor(type);
+          if (localActor == null) {
+            Reset();
+            return false;
+          }
+
+          try {
+            SetupPathfindingActor(position, localActor);
+            PathNodeGrid localGrid = localActor.Pathing.CurrentGrid;
+            PathNode startNode = localGrid.GetValidPathNodeAt(position, localActor.Pathing.MaxCost);
+            if (startNode == null || !HasValidNeighboursOnPreparedGrid(localActor, startNode)) {
+              navMap.SetCachedLocalNeighboursValid(position, false);
+              Reset();
+              return false;
+            }
+            navMap.SetCachedLocalNeighboursValid(position, true);
+
+            // Local walking route verifies exact-goal local walkability; component match already guarantees
+            // a valid long-range walking route if a longer detour is needed around an obstacle
+            bool localRouteValid = HasValidLocalWalkingRouteOnPreparedGrid(combatState, localActor, targetPosition);
+            if (!localRouteValid) {
+              localRouteValid = navMap.CanReachTarget(position, targetPosition, allowTargetZoneFallback: false, requireNonTrivialPath: true, out _);
+            }
+            Reset();
+            return localRouteValid;
+          } catch (Exception e) {
+            Main.LogDebug($"[PFM.IsAdjacentReachableSpawn] Caught error during local verify at '{position}': {e.Message}");
+            Reset();
+            return false;
+          }
+        }
+      }
+
       if (!IsCellValidDrySpawn(combatState, position)) return false;
 
       AbstractActor pathfindingActor = GetPathFindingActor(type);
@@ -686,7 +920,7 @@ namespace MissionControl {
       }
     }
 
-    private bool IsCellImpassableOrDeepWater(CombatGameState combatState, MapTerrainDataCell cellData, bool allowTraversableStructureOverWater) {
+    internal bool IsCellImpassableOrDeepWater(CombatGameState combatState, MapTerrainDataCell cellData, bool allowTraversableStructureOverWater) {
       TerrainMaskFlags terrainMask = cellData.terrainMask;
       bool hasBuilding = cellData.MapEncounterLayerDataCell != null && cellData.MapEncounterLayerDataCell.HasBuilding;
       BuildingRaycastHit topmostBuilding = hasBuilding ? cellData.MapEncounterLayerDataCell.GetTopmostBuilding() : null;
@@ -804,6 +1038,7 @@ namespace MissionControl {
 
     public void FullReset() {
       isSpawnSessionActive = false;
+      spawnNavMap = null;
       cachedUnitSpawns = null;
       cachedUnitSpawnsLayer = null;
       estimatesOfBadPathfings.Clear();
