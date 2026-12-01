@@ -14,7 +14,7 @@ namespace MissionControl.Logic {
   public abstract class SpawnLogic : SceneManipulationLogic {
 
     private int ADJACENT_NODE_LIMITED = 20;
-    private List<Vector3> checkedAdjacentPoints = new List<Vector3>();
+    private HashSet<Vector3> checkedAdjacentPoints = new HashSet<Vector3>();
     private int BAILOUT_MAX = 2;
     private int bailoutCount = 0;
     private Vector3 originalOrigin = Vector3.zero;
@@ -57,6 +57,8 @@ namespace MissionControl.Logic {
           bailoutCount++;
           Main.LogDebugWarning($"[GetClosestValidPathFindingHex] No valid points found. Casting net out to another location'");
           radius = 3;
+          // Clear previous-target reachability rejections because the pathfinding target is changing
+          checkedAdjacentPoints.Clear();
 
           Vector3 effectiveTarget = (pathfindingTarget == Vector3.zero && EncounterRules.SpawnerPlayerLanceGo != null)
             ? EncounterRules.SpawnerPlayerLanceGo.transform.position.GetClosestHexLerpedPointOnGrid()
@@ -68,11 +70,12 @@ namespace MissionControl.Logic {
         }
       }
 
-      Vector3 validOrigin = PathfindFromPointToSpawn(originGo, origin, radius, identifier, pathfindingTarget);
+      Vector3 validOrigin = PathfindFromPointToSpawn(originGo, origin, radius, identifier, pathfindingTarget, out bool abortedBadTarget);
 
       if (validOrigin == Vector3.zero) {
-        Main.LogDebugWarning($"[GetClosestValidPathFindingHex] No valid points found. Expanding search radius from radius '{radius}' to '{radius * 2}'");
-        bool found = TryGetClosestValidPathFindingHex(originGo, origin, identifier, pathfindingTarget, out validPosition, out usedOriginalTarget, radius * 2);
+        int nextRadius = abortedBadTarget ? 100 : (radius * 2);
+        Main.LogDebugWarning($"[GetClosestValidPathFindingHex] No valid points found. Expanding search radius from radius '{radius}' to '{nextRadius}'");
+        bool found = TryGetClosestValidPathFindingHex(originGo, origin, identifier, pathfindingTarget, out validPosition, out usedOriginalTarget, nextRadius);
         checkedAdjacentPoints.Clear();
         return found;
       }
@@ -86,7 +89,8 @@ namespace MissionControl.Logic {
       return true;
     }
 
-    private Vector3 PathfindFromPointToSpawn(GameObject originGo, Vector3 origin, int radius, string identifier, Vector3 pathfindingTarget) {
+    private Vector3 PathfindFromPointToSpawn(GameObject originGo, Vector3 origin, int radius, string identifier, Vector3 pathfindingTarget, out bool abortedBadTarget) {
+      abortedBadTarget = false;
       EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
       CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
       Vector3 originOnGrid = origin.GetClosestHexLerpedPointOnGrid();
@@ -103,22 +107,31 @@ namespace MissionControl.Logic {
         List<Vector3> adjacentPointsOnGrid = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(originOnGrid, radius);
         Main.LogDebug($"[PathfindFromPointToPlayerSpawn] Adjacent point count is '{adjacentPointsOnGrid.Count}'");
 
-        adjacentPointsOnGrid = adjacentPointsOnGrid.Where(point => {
-          return !checkedAdjacentPoints.Contains(point) && encounterLayerData.IsInEncounterBounds(point);
-        }).ToList();
+        List<Vector3> candidates = new List<Vector3>(adjacentPointsOnGrid.Count);
+        for (int i = 0; i < adjacentPointsOnGrid.Count; i++) {
+          Vector3 point = adjacentPointsOnGrid[i];
+          if (checkedAdjacentPoints.Contains(point)) continue;
+          if (!encounterLayerData.IsInEncounterBounds(point)) continue;
+          candidates.Add(point);
+        }
 
-        Main.LogDebug($"[PathfindFromPointToPlayerSpawn] Removed already checked points & out of bounds points. Adjacent point count is now '{adjacentPointsOnGrid.Count}'");
+        Main.LogDebug($"[PathfindFromPointToPlayerSpawn] Removed already checked points & out of bounds points. Adjacent point count is now '{candidates.Count}'");
 
-        adjacentPointsOnGrid.Shuffle();
+        candidates.Shuffle();
 
         int count = 0;
-        foreach (Vector3 point in adjacentPointsOnGrid) {
+        for (int i = 0; i < candidates.Count; i++) {
           if (count > ADJACENT_NODE_LIMITED) {
-            Main.LogDebug($"[PathfindFromPointToPlayerSpawn] Adjacent point count limited exceeded (random selection of {ADJACENT_NODE_LIMITED} / {adjacentPointsOnGrid.Count}). Bailing.");
+            Main.LogDebug($"[PathfindFromPointToPlayerSpawn] Adjacent point count limited exceeded (random selection of {ADJACENT_NODE_LIMITED} / {candidates.Count}). Bailing.");
             break;
           }
 
+          Vector3 point = candidates[i];
           Vector3 validPoint = point.GetClosestHexLerpedPointOnGrid();
+          checkedAdjacentPoints.Add(point);
+
+          if (validPoint.IsTooCloseToAnotherSpawn(originGo)) continue;
+          if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, validPoint)) continue;
 
           Main.LogDebug($"[PathfindFromPointToPlayerSpawn] Testing an adjacent point of '{validPoint}'");
           if (PathFinderManager.Instance.IsSpawnValid(originGo, validPoint, pathfindingPoint, UnitType.Mech, identifier)) {
@@ -128,11 +141,10 @@ namespace MissionControl.Logic {
           bool isBadPathfindTest = PathFinderManager.Instance.IsProbablyABadPathfindTest(pathfindingPoint);
           if (isBadPathfindTest) {
             Main.LogDebug($"[PathfindFromPointToPlayerSpawn] Estimated this is a bad pathfind setup so trying something new.");
-            radius = 100;
-            count = ADJACENT_NODE_LIMITED;
+            abortedBadTarget = true;
+            break;
           }
 
-          checkedAdjacentPoints.Add(point);
           count++;
         }
 

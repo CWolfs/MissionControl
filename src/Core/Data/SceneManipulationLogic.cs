@@ -221,6 +221,7 @@ namespace MissionControl.Logic {
       return false;
     }
 
+    // Two full hex rings around centre (1 + 6 + 12 = 19 slots) for clean packing of 4..12+ unit lances
     private static readonly Vector3[] CompactHexFormationOffsets = new Vector3[] {
       new Vector3(0f, 0f, 0f),
       new Vector3(24f, 0f, 0f),
@@ -230,6 +231,17 @@ namespace MissionControl.Logic {
       new Vector3(-12f, 0f, -21f),
       new Vector3(12f, 0f, -21f),
       new Vector3(0f, 0f, 42f),
+      new Vector3(24f, 0f, 42f),
+      new Vector3(-24f, 0f, 42f),
+      new Vector3(36f, 0f, 21f),
+      new Vector3(-36f, 0f, 21f),
+      new Vector3(48f, 0f, 0f),
+      new Vector3(-48f, 0f, 0f),
+      new Vector3(36f, 0f, -21f),
+      new Vector3(-36f, 0f, -21f),
+      new Vector3(24f, 0f, -42f),
+      new Vector3(-24f, 0f, -42f),
+      new Vector3(0f, 0f, -42f),
     };
 
     private static Vector3 GetCompactFormationOffset(int index) {

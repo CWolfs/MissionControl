@@ -100,6 +100,8 @@ namespace MissionControl {
       Reset();
     }
 
+    public bool IsSpawnSessionActive => isSpawnSessionActive;
+
     public static void InvalidateNavigationMap() {
       if (instance == null) return;
       instance.spawnNavMap = null;

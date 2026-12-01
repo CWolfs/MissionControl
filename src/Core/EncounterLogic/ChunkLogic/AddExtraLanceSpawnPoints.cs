@@ -256,6 +256,7 @@ namespace MissionControl.Logic {
 
           Main.Logger.Log($"[AddExtraLanceSpawnPoints] [Faction:{teamOverride.faction}] Creating lance '{lanceOverride.name}' spawn point 'UnitSpawnPoint{j + 1}'");
           UnitSpawnPointGameLogic unitSpawnGameLogic = LanceSpawnerFactory.CreateUnitSpawnPoint(lanceSpawner.gameObject, $"UnitSpawnPoint{j + 1}", localSpawnPos, lanceOverride.unitSpawnPointOverrideList[j].unitSpawnPoint.EncounterObjectGuid);
+          unitSpawnGameLogic.transform.rotation = orientationUnit.transform.rotation;
           unitSpawnPoints.Add(unitSpawnGameLogic.gameObject);
 
           string spawnKey = $"{spawnerName}.{unitSpawnGameLogic.gameObject.name}";

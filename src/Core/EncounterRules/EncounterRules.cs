@@ -1,6 +1,7 @@
 using UnityEngine;
 
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Collections.Generic;
 
@@ -155,16 +156,22 @@ namespace MissionControl.Rules {
       }
 
       if (State == EncounterState.RUNNING) {
+        Stopwatch sceneManipSw = Stopwatch.StartNew();
+        int blockCount = 0;
         PathFinderManager.Instance.BeginSpawnSession();
         try {
           foreach (SceneManipulationLogic sceneManipulationLogic in logicBlocks) {
             PathFinderManager.InvalidateSpawnPointCache();
             sceneManipulationLogic.Run(payload);
+            blockCount++;
           }
         } catch (Exception e) {
           Main.Logger.LogError($"[{this.GetType().Name}] Encounter has failed. A LogicBlock failed. Full stack trace - {e}");
         } finally {
+          PathFinderManager.Instance.GetSpawnNavigationStats(out int navHexes, out int navEdges, out int dryChecks, out int components, out double floodMs);
           PathFinderManager.Instance.EndSpawnSession();
+          sceneManipSw.Stop();
+          Main.Logger.Log($"[MissionControl.Perf] SceneManipulation: total={sceneManipSw.ElapsedMilliseconds}ms (blocks={blockCount}, navHexes={navHexes}, navEdges={navEdges}, dryChecks={dryChecks}, components={components}, flood={floodMs:0.0}ms)");
         }
       } else {
         Main.Logger.LogError($"[{this.GetType().Name}] Encounter has failed");

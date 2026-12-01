@@ -1,5 +1,8 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
+
+using BattleTech.Designed;
 
 using MissionControl;
 using MissionControl.Utils;
@@ -7,19 +10,81 @@ using MissionControl.Utils;
 public static class RectExtensions {
   public enum RectEdge { ANY = -1, MIN_X = 0, MAX_X = 1, MIN_Z = 2, MAX_Z = 3 }
 
+  public static bool TryGetSafeBoundaryRects(this EncounterBoundaryChunkGameLogic chunk, out Rect envelope, out List<Rect> rects) {
+    envelope = default(Rect);
+    rects = new List<Rect>();
+    if (chunk == null || chunk.encounterBoundaryRectList == null || chunk.encounterBoundaryRectList.Count == 0) {
+      return false;
+    }
+
+    bool hasAny = false;
+    float minX = 0f, maxX = 0f, minZ = 0f, maxZ = 0f;
+    for (int i = 0; i < chunk.encounterBoundaryRectList.Count; i++) {
+      BattleTech.RectHolder holder = chunk.encounterBoundaryRectList[i];
+      if (holder == null) continue;
+      Rect r = holder.rect;
+      rects.Add(r);
+      if (!hasAny) {
+        minX = r.xMin;
+        maxX = r.xMax;
+        minZ = r.yMin;
+        maxZ = r.yMax;
+        hasAny = true;
+      } else {
+        minX = Mathf.Min(minX, r.xMin);
+        maxX = Mathf.Max(maxX, r.xMax);
+        // Vanilla EncounterBoundaryChunkGameLogic.GetEncounterBoundaryRectBounds has a bug passing minX instead of minZ here
+        minZ = Mathf.Min(minZ, r.yMin);
+        maxZ = Mathf.Max(maxZ, r.yMax);
+      }
+    }
+
+    if (!hasAny) return false;
+    envelope = new Rect(minX, minZ, maxX - minX, maxZ - minZ);
+    return true;
+  }
+
+  public static void GetClampedBoundaryBuffers(this Rect rect, out float minBuffer, out float maxBuffer) {
+    float configuredMin = Mathf.Max(0f, Main.Settings.Spawners.SpawnLanceAtBoundary.MinBuffer);
+    float configuredMax = Mathf.Max(configuredMin, Main.Settings.Spawners.SpawnLanceAtBoundary.MaxBuffer);
+    float minHalfExtent = Mathf.Min(rect.width, rect.height) * 0.5f;
+    float maxAxisBuffer = Mathf.Max(0f, minHalfExtent - 24f);
+    float scaledCap = Mathf.Min(maxAxisBuffer, minHalfExtent * 0.5f);
+
+    if (configuredMax <= scaledCap) {
+      // Preserve exact configured buffers whenever the boundary has room for them
+      minBuffer = configuredMin;
+      maxBuffer = configuredMax;
+      return;
+    }
+
+    float scale = (configuredMax > 0.001f) ? (scaledCap / configuredMax) : 0f;
+    maxBuffer = scaledCap;
+    minBuffer = configuredMin * scale;
+  }
+
   public static RectEdgePosition CalculateRandomXZEdge(this Rect rect, RectEdge edge) {
     float x = 0f;
     float y = 0f;
     float z = 0f;
     float width = rect.width;
     float height = rect.height;
-    float buffer = UnityEngine.Random.Range(Main.Settings.Spawners.SpawnLanceAtBoundary.MinBuffer, Main.Settings.Spawners.SpawnLanceAtBoundary.MaxBuffer);
+    rect.GetClampedBoundaryBuffers(out float minBuffer, out float maxBuffer);
+    float buffer = UnityEngine.Random.Range(minBuffer, maxBuffer);
     float halfBoundaryXWidth = width / 2f;
     float halfBoundaryZWidth = height / 2f;
     float minHalfBoundaryXWidth = (halfBoundaryXWidth * -1f) + buffer;
     float maxHalfBoundaryXWidth = halfBoundaryXWidth - buffer;
     float minHalfBoundaryZWidth = (halfBoundaryZWidth * -1f) + buffer;
     float maxHalfBoundaryZWidth = halfBoundaryZWidth - buffer;
+    if (minHalfBoundaryXWidth > maxHalfBoundaryXWidth) {
+      minHalfBoundaryXWidth = 0f;
+      maxHalfBoundaryXWidth = 0f;
+    }
+    if (minHalfBoundaryZWidth > maxHalfBoundaryZWidth) {
+      minHalfBoundaryZWidth = 0f;
+      maxHalfBoundaryZWidth = 0f;
+    }
 
     // Randomly select an edge
     RectEdge recEdge = (edge == RectEdge.ANY) ? (RectEdge)UnityEngine.Random.Range(0, 4) : edge;

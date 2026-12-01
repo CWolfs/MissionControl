@@ -61,6 +61,52 @@ namespace MissionControl.Logic {
       }
     }
 
+    private bool TrySpawnFromNavigationPool() {
+      if (!ResolveLanceReachabilityTargets(lanceKey, validOrientationTargetPosition, out Vector3 primaryReachTarget, out Vector3? secondaryReachTarget)) {
+        return false;
+      }
+
+      List<Vector3> reachableHexes = new List<Vector3>(1024);
+      if (!PathFinderManager.Instance.TryGetReachableHexes(primaryReachTarget, reachableHexes)) {
+        return false;
+      }
+
+      float minDist = minDistanceFromTarget;
+      float maxDist = maxDistanceFromTarget;
+      List<Vector3> candidates = new List<Vector3>(256);
+      List<Vector3> failedAnchors = new List<Vector3>(24);
+      int probeBudget = 180;
+
+      for (int widen = 0; widen < 8 && probeBudget > 0; widen++) {
+        candidates.Clear();
+        float minSqr = minDist * minDist;
+        float maxSqr = maxDist * maxDist;
+
+        for (int i = 0; i < reachableHexes.Count; i++) {
+          Vector3 hex = reachableHexes[i];
+          float dx = hex.x - validOrientationTargetPosition.x;
+          float dz = hex.z - validOrientationTargetPosition.z;
+          float distSqr = (dx * dx) + (dz * dz);
+          if (distSqr >= minSqr && distSqr <= maxSqr) {
+            candidates.Add(hex);
+          }
+        }
+
+        if (candidates.Count > 0) {
+          candidates.Shuffle();
+          if (TrySelectAndPackFromAnchors(lance, candidates, 8, orientationTarget, true, lookDirection, primaryReachTarget, secondaryReachTarget, ref probeBudget, allowMemberRepacking: fitLanceMembers, sharedFailedAnchors: failedAnchors)) {
+            Main.Logger.Log("[SpawnLanceAroundTarget] Lance spawn complete");
+            return true;
+          }
+        }
+
+        minDist = Mathf.Max(10f, minDist - 25f);
+        maxDist += 50f;
+      }
+
+      return false;
+    }
+
     public override void Run(RunPayload payload) {
       if (!GetObjectReferences()) return;
 
@@ -73,10 +119,13 @@ namespace MissionControl.Logic {
       }
       SaveAttemptFormation(lance);
       Main.Logger.Log($"[SpawnLanceAroundTarget] Attemping for '{lance.name}'");
-      CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
       MissionControl encounterManager = MissionControl.Instance;
 
       Init();
+
+      if (TotalAttemptCount == 0 && TrySpawnFromNavigationPool()) {
+        return;
+      }
 
       if (TotalAttemptCount >= TotalAttemptMax) {
         HandleFallback(payload, this.lanceKey, this.orientationTargetKey, this.preferNearTargetFallback, this.lookDirection);
@@ -88,6 +137,13 @@ namespace MissionControl.Logic {
       bool foundSpawn = TryGetClosestValidPathFindingHex(lance, newSpawnPosition, $"NewRandomSpawnPositionFromOrientationTarget.{orientationTarget.name}", pathfindTarget, out newSpawnPosition, 2);
 
       if (foundSpawn && encounterManager.EncounterLayerData.IsInEncounterBounds(newSpawnPosition)) {
+        if (PathFinderManager.Instance.IsSpawnSessionActive
+            && ResolveLanceReachabilityTargets(lanceKey, validOrientationTargetPosition, out Vector3 primaryReachTarget, out Vector3? secondaryReachTarget)
+            && TryPackLanceAroundAnchor(lance, newSpawnPosition, orientationTarget, true, lookDirection, primaryReachTarget, secondaryReachTarget, allowMemberRepacking: fitLanceMembers)) {
+          Main.Logger.Log("[SpawnLanceAroundTarget] Lance spawn complete");
+          return;
+        }
+
         lance.transform.position = newSpawnPosition;
 
         if (lookDirection == LookDirection.TOWARDS_TARGET) {
@@ -96,7 +152,7 @@ namespace MissionControl.Logic {
           RotateAwayFromTarget(lance, orientationTarget);
         }
 
-        List<GameObject> invalidLanceSpawns = GetInvalidLanceMemberSpawns(lance, validOrientationTargetPosition);
+        List<GameObject> invalidLanceSpawns = GetInvalidLanceMemberSpawns(lance, validOrientationTargetPosition, maxAllowedInvalid: fitLanceMembers ? 2 : 0);
 
         if (invalidLanceSpawns.Count > 0) {
           if (fitLanceMembers && invalidLanceSpawns.Count <= 2) {
@@ -134,15 +190,16 @@ namespace MissionControl.Logic {
 
     private bool SpawnLanceMember(GameObject spawnPoint, Vector3 anchorPoint) {
       Main.Logger.Log($"[SpawnLanceAroundTarget] Fitting member '{spawnPoint.name}' around anchor point '{anchorPoint}'");
-      Vector3 pathfindTarget = IsLancePlayerLance(lanceKey) ? validOrientationTargetPosition : Vector3.zero;
-      if (!TryGetClosestValidPathFindingHex(spawnPoint, anchorPoint, $"SpawnLanceMember.{spawnPoint.name}", pathfindTarget, out Vector3 newSpawnLocation, 2)) {
+      bool isPlayerLance = IsLancePlayerLance(lanceKey);
+      Vector3 pathfindTarget = isPlayerLance ? validOrientationTargetPosition : Vector3.zero;
+      if (!TryGetClosestValidPathFindingHex(spawnPoint, anchorPoint, $"SpawnLanceMember.{spawnPoint.name}", pathfindTarget, out Vector3 newSpawnLocation, out bool usedOriginalTarget, 2)) {
         Main.LogDebugWarning($"[SpawnLanceAroundTarget] Could not find valid pathfinding hex for '{spawnPoint.name}'.");
         return false;
       }
 
       if (!MissionControl.Instance.EncounterLayerData.IsInEncounterBounds(newSpawnLocation)
           || newSpawnLocation.IsTooCloseToAnotherSpawn(spawnPoint)
-          || !PathFinderManager.Instance.IsSpawnValid(spawnPoint, newSpawnLocation, validOrientationTargetPosition, UnitType.Mech, spawnPoint.name)) {
+          || (!(usedOriginalTarget && isPlayerLance) && !PathFinderManager.Instance.IsSpawnValid(spawnPoint, newSpawnLocation, validOrientationTargetPosition, UnitType.Mech, spawnPoint.name))) {
         Main.LogDebugWarning($"[SpawnLanceAroundTarget] Fitted spawn '{newSpawnLocation}' for '{spawnPoint.name}' failed validation.");
         return false;
       }

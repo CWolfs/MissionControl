@@ -17,7 +17,7 @@ namespace MissionControl.Logic {
     }
 
     public override void Run(RunPayload payload) {
-      GetObjectReferences();
+      if (!GetObjectReferences()) return;
       Main.Logger.Log($"[LookAtTarget] For {focus.name} to look at {orientationTarget.name}");
 
       if (isLance) SaveSpawnPositions(focus);

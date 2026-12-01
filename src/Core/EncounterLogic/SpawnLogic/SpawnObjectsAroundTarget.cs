@@ -25,6 +25,8 @@ namespace MissionControl.Logic {
     private Dictionary<GameObject, Vector3> validOrientationTargetPositions = new Dictionary<GameObject, Vector3>();
     private Dictionary<GameObject, Vector3> cachedSpawnSnappedPositions = new Dictionary<GameObject, Vector3>();
     private Dictionary<GameObject, Vector3> cachedSpawnRawPositions = new Dictionary<GameObject, Vector3>();
+    private bool hasResolvedPlayerConnectivityTarget = false;
+    private Vector3 cachedPlayerConnectivityTarget = Vector3.zero;
 
     private float minDistanceFromTarget = 50f;
     private float maxDistanceFromTarget = 150f;
@@ -94,6 +96,8 @@ namespace MissionControl.Logic {
       }
 
       RefreshCachedSpawnOccupancy();
+      hasResolvedPlayerConnectivityTarget = false;
+      cachedPlayerConnectivityTarget = Vector3.zero;
 
       for (int i = 0; i < objectGos.Count; i++) {
         GameObject objectGo = objectGos[i];
@@ -130,9 +134,14 @@ namespace MissionControl.Logic {
 
       bool isPlayerObject = (objectGo.transform.parent != null && objectGo.transform.parent.gameObject == EncounterRules.SpawnerPlayerLanceGo)
         || objectGo.GetComponentInParent<PlayerLanceSpawnerGameLogic>() != null;
-      Vector3 playerConnectivityTarget = (!isPlayerObject && EncounterRules.SpawnerPlayerLanceGo != null)
-        ? ResolveVerifiedOrientationTargetPosition(EncounterRules.SpawnerPlayerLanceGo, "PlayerLanceConnectivity")
-        : Vector3.zero;
+      Vector3 playerConnectivityTarget = Vector3.zero;
+      if (!isPlayerObject && EncounterRules.SpawnerPlayerLanceGo != null) {
+        if (!hasResolvedPlayerConnectivityTarget) {
+          cachedPlayerConnectivityTarget = ResolveVerifiedOrientationTargetPosition(EncounterRules.SpawnerPlayerLanceGo, "PlayerLanceConnectivity");
+          hasResolvedPlayerConnectivityTarget = true;
+        }
+        playerConnectivityTarget = cachedPlayerConnectivityTarget;
+      }
       Vector3 candidatePathfindTarget = isPlayerObject ? validOrientationTargetPosition : playerConnectivityTarget;
       Quaternion originalRotation = objectGo.transform.rotation;
 
@@ -149,6 +158,11 @@ namespace MissionControl.Logic {
           Main.LogDebug($"[SpawnObjectsAroundTarget] '{objectGo.name}' is already at a valid reachable position '{currentPos}'. Keeping existing placement.");
           return;
         }
+      }
+
+      if (TryPlaceObjectFromNavigationPool(combatState, objectGo, orientationTarget, validOrientationTargetPosition, playerConnectivityTarget, originalRotation)) {
+        ResetAttempts();
+        return;
       }
 
       float currentMinDistance = minDistanceFromTarget;
@@ -233,6 +247,72 @@ namespace MissionControl.Logic {
       objectGo.transform.rotation = originalRotation;
       UpdateCachedSpawnOccupancy(objectGo, objectGo.transform.position.GetClosestHexLerpedPointOnGrid());
       ResetAttempts();
+    }
+
+    private bool TryPlaceObjectFromNavigationPool(
+      CombatGameState combatState,
+      GameObject objectGo,
+      GameObject orientationTarget,
+      Vector3 validOrientationTargetPosition,
+      Vector3 playerConnectivityTarget,
+      Quaternion originalRotation
+    ) {
+      if (combatState == null || validOrientationTargetPosition == Vector3.zero) return false;
+
+      List<Vector3> reachableHexes = new List<Vector3>(1024);
+      if (!PathFinderManager.Instance.TryGetReachableHexes(validOrientationTargetPosition, reachableHexes)) {
+        return false;
+      }
+
+      float curMin = minDistanceFromTarget;
+      float curMax = maxDistanceFromTarget;
+      List<Vector3> candidates = new List<Vector3>(128);
+      HashSet<Vector3> tried = new HashSet<Vector3>();
+
+      for (int widen = 0; widen < 8; widen++) {
+        candidates.Clear();
+        float minSqr = curMin * curMin;
+        float maxSqr = curMax * curMax;
+
+        for (int i = 0; i < reachableHexes.Count; i++) {
+          Vector3 hex = reachableHexes[i];
+          if (tried.Contains(hex)) continue;
+          float dx = hex.x - validOrientationTargetPosition.x;
+          float dz = hex.z - validOrientationTargetPosition.z;
+          float distSqr = (dx * dx) + (dz * dz);
+          if (distSqr >= minSqr && distSqr <= maxSqr) {
+            candidates.Add(hex);
+          }
+        }
+
+        candidates.Shuffle();
+        for (int i = 0; i < candidates.Count; i++) {
+          Vector3 hex = candidates[i];
+          if (!tried.Add(hex)) continue;
+          if (IsHexOccupiedByAnotherSpawn(hex, objectGo)) continue;
+          if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
+          if (!IsObjectPositionReachable(combatState, objectGo, hex, validOrientationTargetPosition, playerConnectivityTarget, skipOrientationCheck: false, skipPlayerCheck: false)) {
+            continue;
+          }
+
+          objectGo.transform.position = hex;
+          UpdateCachedSpawnOccupancy(objectGo, hex);
+          if (onlyRepositionIfInvalid) {
+            objectGo.transform.rotation = originalRotation;
+          } else if (lookDirection == LookDirection.TOWARDS_TARGET) {
+            RotateToTarget(objectGo, orientationTarget);
+          } else {
+            RotateAwayFromTarget(objectGo, orientationTarget);
+          }
+          Main.Logger.Log("[SpawnObjectsAroundTarget] Object spawn complete");
+          return true;
+        }
+
+        curMin = Mathf.Max(10f, curMin - 15f);
+        curMax += 40f;
+      }
+
+      return false;
     }
 
     private void RefreshCachedSpawnOccupancy() {

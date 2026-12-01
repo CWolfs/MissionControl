@@ -19,12 +19,13 @@ namespace MissionControl.Logic {
     private float mustBeWithinDistance = 400f;
     private float mustBeBeyondDistance = 400f;
 
-    private int AttemptCountMax { get; set; } = 5;
+    private int AttemptCountMax { get; set; } = 3;
     private int AttemptCount { get; set; } = 0;
-    private int TotalAttemptMax { get; set; } = 5;
+    private int TotalAttemptMax { get; set; } = 9;
     private int TotalAttemptCount { get; set; } = 0;
 
     private bool inited = false;
+    private bool hasOrientationTarget = false;
     private Vector3 validOrientationTargetPosition;
 
     public SpawnObjectAnywhere(EncounterRules encounterRules, string objectKey, string orientationTargetKey) : base(encounterRules) {
@@ -38,6 +39,7 @@ namespace MissionControl.Logic {
       this.orientationTargetKey = orientationTargetKey;
       this.distanceCheckType = WithinOrBeyondDistanceType.MUST_BE_BEYOND;
       this.distanceCheck = mustBeBeyondDistance;
+      this.mustBeBeyondDistance = mustBeBeyondDistance;
     }
 
     public SpawnObjectAnywhere(EncounterRules encounterRules, string objectKey, string orientationTargetKey, float mustBeBeyondDistance, float mustBeWithinDistance) : base(encounterRules) {
@@ -52,9 +54,93 @@ namespace MissionControl.Logic {
 
     private void Init() {
       if (!inited) {
-        Main.LogDebug($"[SpawnObjectAnywhere] Orientation target of '{orientationTarget.name}' at '{orientationTarget.transform.position}'. Resolving verified target hex.");
-        validOrientationTargetPosition = ResolveVerifiedOrientationTargetPosition(orientationTarget, $"OrientationTarget.{orientationTarget.name}");
+        if (orientationTarget != null) {
+          Main.LogDebug($"[SpawnObjectAnywhere] Orientation target of '{orientationTarget.name}' at '{orientationTarget.transform.position}'. Resolving verified target hex.");
+          validOrientationTargetPosition = ResolveVerifiedOrientationTargetPosition(orientationTarget, $"OrientationTarget.{orientationTarget.name}");
+          hasOrientationTarget = true;
+        } else {
+          validOrientationTargetPosition = Vector3.zero;
+          hasOrientationTarget = false;
+        }
         inited = true;
+      }
+    }
+
+    private bool TrySpawnFromNavigationPool() {
+      if (distanceCheckType != WithinOrBeyondDistanceType.NONE && !hasOrientationTarget) {
+        return false;
+      }
+
+      if (!ResolveLanceReachabilityTargets(objectKey, validOrientationTargetPosition, out Vector3 primaryReachTarget, out Vector3? secondaryReachTarget)) {
+        return false;
+      }
+
+      List<Vector3> reachableHexes = new List<Vector3>(1024);
+      if (!PathFinderManager.Instance.TryGetReachableHexes(primaryReachTarget, reachableHexes)) {
+        return false;
+      }
+
+      // Always enforce footprint/region clearance (e.g. Assassinate TargetEscapeZone) even as requested distance relaxes
+      float requiredSeparation = GetRequiredTargetSeparation();
+      float curBeyond = (distanceCheckType == WithinOrBeyondDistanceType.MUST_BE_BEYOND) ? distanceCheck : mustBeBeyondDistance;
+      float curWithin = (distanceCheckType == WithinOrBeyondDistanceType.MUST_BE_WITHIN) ? distanceCheck : mustBeWithinDistance;
+      List<Vector3> candidates = new List<Vector3>(256);
+      HashSet<Vector3> tried = new HashSet<Vector3>();
+
+      for (int widen = 0; widen < 8; widen++) {
+        candidates.Clear();
+        for (int i = 0; i < reachableHexes.Count; i++) {
+          Vector3 hex = reachableHexes[i];
+          if (tried.Contains(hex)) continue;
+          if (!IsSeparatedFromOrientationTarget(hex, requiredSeparation)) continue;
+          if (MatchesDistance(hex, curBeyond, curWithin)) {
+            candidates.Add(hex);
+          }
+        }
+
+        if (candidates.Count > 0) {
+          candidates.Shuffle();
+          for (int i = 0; i < candidates.Count && i < 20; i++) {
+            Vector3 hex = candidates[i];
+            if (!tried.Add(hex)) continue;
+            if (!PathFinderManager.Instance.IsHexValidForSpawnSession(
+              hex,
+              primaryReachTarget,
+              secondaryReachTarget,
+              ignoreSpawnGo: target,
+              requireNonTrivialPrimary: true,
+              requireNonTrivialSecondary: secondaryReachTarget.HasValue)) {
+              continue;
+            }
+
+            target.transform.position = hex;
+            if (useOrientationTarget && orientationTarget != null) RotateToTarget(target, orientationTarget);
+            Main.Logger.Log("[SpawnObjectAnywhere] Object spawn complete");
+            return true;
+          }
+        }
+
+        if (distanceCheckType == WithinOrBeyondDistanceType.NONE) break;
+        curBeyond = Mathf.Max(requiredSeparation, curBeyond - 50f);
+        curWithin += 50f;
+      }
+
+      return false;
+    }
+
+    private bool MatchesDistance(Vector3 candidate, float beyondDist, float withinDist) {
+      if (distanceCheckType == WithinOrBeyondDistanceType.NONE) return true;
+      if (!hasOrientationTarget) return false;
+      float dist = candidate.DistanceFlat(validOrientationTargetPosition);
+      switch (distanceCheckType) {
+        case WithinOrBeyondDistanceType.MUST_BE_WITHIN:
+          return dist <= withinDist;
+        case WithinOrBeyondDistanceType.MUST_BE_BEYOND:
+          return dist >= beyondDist;
+        case WithinOrBeyondDistanceType.BOTH:
+          return dist >= beyondDist && dist <= withinDist;
+        default:
+          return false;
       }
     }
 
@@ -63,9 +149,12 @@ namespace MissionControl.Logic {
 
       SaveSpawnPositions(new List<GameObject>() { target });
       Main.Logger.Log($"[SpawnObjectAnywhere] Attemping for '{target.name}'");
-      CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
 
       Init();
+
+      if (TotalAttemptCount == 0 && TrySpawnFromNavigationPool()) {
+        return;
+      }
 
       if (TotalAttemptCount > TotalAttemptMax) {
         if (TryPlaceObjectAtSafeFallback()) {
@@ -79,6 +168,13 @@ namespace MissionControl.Logic {
       }
 
       Vector3 newPosition = GetRandomPositionWithinBounds();
+      if (!MatchesDistanceWithSlack(newPosition, 50f)) {
+        Main.LogDebug("[SpawnObjectAnywhere] Pre-check position failed distance constraint. Selecting a new spawn.");
+        CheckAttempts();
+        Run(payload);
+        return;
+      }
+
       Vector3 pathfindTarget = IsLancePlayerLance(objectKey) ? validOrientationTargetPosition : Vector3.zero;
       if (!TryGetClosestValidPathFindingHex(null, newPosition, $"NewSpawnPosition.{target.name}", pathfindTarget, out newPosition, 2)) {
         Main.LogDebugWarning("[SpawnObjectAnywhere] Could not find valid spawn position. Selecting a new spawn.");
@@ -89,21 +185,42 @@ namespace MissionControl.Logic {
       Main.LogDebug($"[SpawnObjectAnywhere] Attempting selection of random position in bounds. Selected position '{newPosition}'");
       target.transform.position = newPosition;
 
-      if (useOrientationTarget) RotateToTarget(target, orientationTarget);
+      if (useOrientationTarget && orientationTarget != null) RotateToTarget(target, orientationTarget);
 
       if (IsDistanceSetupValid(newPosition)) {
         if (!IsObjectSpawnValid(target, validOrientationTargetPosition)) {
           CheckAttempts();
           Run(payload);
         } else {
-          Main.Logger.Log("[SpawnObjectAnywhere] Object spawn complete");
           Vector3 spawnPointPosition = target.transform.position.GetClosestHexLerpedPointOnGrid();
+          if (!IsSeparatedFromOrientationTarget(spawnPointPosition, GetRequiredTargetSeparation())) {
+            CheckAttempts();
+            Run(payload);
+            return;
+          }
+          Main.Logger.Log("[SpawnObjectAnywhere] Object spawn complete");
           target.transform.position = spawnPointPosition;
         }
       } else {
         Main.Logger.Log("[SpawnObjectAnywhere] Object spawn is too close to the target. Selecting a new spawn.");
         CheckAttempts();
         Run(payload);
+      }
+    }
+
+    private bool MatchesDistanceWithSlack(Vector3 candidate, float slack) {
+      if (distanceCheckType == WithinOrBeyondDistanceType.NONE) return true;
+      if (!hasOrientationTarget) return false;
+      float dist = candidate.DistanceFlat(validOrientationTargetPosition);
+      switch (distanceCheckType) {
+        case WithinOrBeyondDistanceType.MUST_BE_WITHIN:
+          return dist <= (distanceCheck + slack);
+        case WithinOrBeyondDistanceType.MUST_BE_BEYOND:
+          return dist >= Mathf.Max(0f, distanceCheck - slack);
+        case WithinOrBeyondDistanceType.BOTH:
+          return dist >= Mathf.Max(0f, mustBeBeyondDistance - slack) && dist <= (mustBeWithinDistance + slack);
+        default:
+          return false;
       }
     }
 
@@ -214,6 +331,7 @@ namespace MissionControl.Logic {
 
     public bool IsDistanceSetupValid(Vector3 newSpawnPosition) {
       if (distanceCheckType == WithinOrBeyondDistanceType.NONE) return true;
+      if (!hasOrientationTarget) return false;
 
       switch (distanceCheckType) {
         case WithinOrBeyondDistanceType.NONE: return true;
@@ -236,11 +354,20 @@ namespace MissionControl.Logic {
       AttemptCount++;
       TotalAttemptCount++;
 
-      if (AttemptCount > AttemptCountMax) {
+      if (AttemptCount >= AttemptCountMax) {
         AttemptCount = 0;
-        Main.LogDebug($"[SpawnObjectAnywhere] Cannot find a suitable object spawn within the boundaries of '{mustBeBeyondDistance}'. Widening search");
-        mustBeBeyondDistance -= 50f;
-        if (mustBeBeyondDistance <= 10) mustBeBeyondDistance = 10;
+        Main.LogDebug($"[SpawnObjectAnywhere] Cannot find a suitable object spawn within distance constraints. Widening search");
+        if (distanceCheckType == WithinOrBeyondDistanceType.MUST_BE_BEYOND) {
+          distanceCheck = Mathf.Max(10f, distanceCheck - 50f);
+          mustBeBeyondDistance = distanceCheck;
+        } else if (distanceCheckType == WithinOrBeyondDistanceType.MUST_BE_WITHIN) {
+          distanceCheck += 50f;
+          mustBeWithinDistance = distanceCheck;
+        } else if (distanceCheckType == WithinOrBeyondDistanceType.BOTH) {
+          mustBeBeyondDistance = Mathf.Max(10f, mustBeBeyondDistance - 50f);
+          mustBeWithinDistance += 50f;
+          distanceCheck = mustBeBeyondDistance;
+        }
       }
     }
 
