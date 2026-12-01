@@ -33,7 +33,7 @@ namespace MissionControl {
       public Vector3 TraversalPos;
       public byte TraversableState;
       public byte DrySpawnState;
-      public byte LocalNeighboursState;
+      public byte LocalWalkableState;
       public bool IsTraversableStructure;
       public byte EdgesCheckedMask;
       public byte WalkableNeighbourMask;
@@ -204,7 +204,7 @@ namespace MissionControl {
       return IsNodeValidDrySpawn(idx);
     }
 
-    public bool TryGetCachedLocalNeighboursValid(Vector3 position, out bool valid) {
+    public bool TryGetCachedLocalWalkable(Vector3 position, out bool valid) {
       valid = false;
       HexPoint3 hex = NormalizeHex(hexGrid.GetClosestHexPoint3OnGrid(position));
       int idx = GetOrCreateHexIndex(hex);
@@ -212,21 +212,21 @@ namespace MissionControl {
       if (FlatSqrDistance(position, node.WorldPos) > ON_HEX_EPSILON_SQR) {
         return false;
       }
-      if (node.LocalNeighboursState == TRI_UNKNOWN) {
+      if (node.LocalWalkableState == TRI_UNKNOWN) {
         return false;
       }
-      valid = node.LocalNeighboursState == TRI_YES;
+      valid = node.LocalWalkableState == TRI_YES;
       return true;
     }
 
-    public void SetCachedLocalNeighboursValid(Vector3 position, bool valid) {
+    public void SetCachedLocalWalkable(Vector3 position, bool valid) {
       HexPoint3 hex = NormalizeHex(hexGrid.GetClosestHexPoint3OnGrid(position));
       int idx = GetOrCreateHexIndex(hex);
       HexNode node = nodes[idx];
       if (FlatSqrDistance(position, node.WorldPos) > ON_HEX_EPSILON_SQR) {
         return;
       }
-      node.LocalNeighboursState = valid ? TRI_YES : TRI_NO;
+      node.LocalWalkableState = valid ? TRI_YES : TRI_NO;
       nodes[idx] = node;
     }
 
@@ -504,7 +504,7 @@ namespace MissionControl {
         TraversalPos = lerpedWorldPos,
         TraversableState = TRAVERSABLE_NO,
         DrySpawnState = TRI_UNKNOWN,
-        LocalNeighboursState = TRI_UNKNOWN,
+        LocalWalkableState = TRI_UNKNOWN,
         IsTraversableStructure = false,
         EdgesCheckedMask = 0,
         WalkableNeighbourMask = 0,

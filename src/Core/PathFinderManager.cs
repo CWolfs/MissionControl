@@ -24,6 +24,8 @@ namespace MissionControl {
 
     private static float MAX_SLOPE_FOR_PATHFINDING = 39f;
     private const float MIN_MECH_WALK_DISTANCE = 95f; // Slowest Assault mech walk distance (e.g. Atlas/Awesome)
+    private const float BOUNDED_LOCAL_GRID_DISTANCE = 60f; // Covers ring-1/2 legal 24m hex steps without building a full 210m Spider grid
+    private const int BOUNDED_LOCAL_GRID_MAX_BUILD_STEPS = 2000;
     private const float UNWALKABLE_STEP_COST_THRESHOLD = 99999f;
     internal static float MaxSlopeForPathfinding => MAX_SLOPE_FOR_PATHFINDING;
     internal const float MinMechWalkDistance = MIN_MECH_WALK_DISTANCE;
@@ -109,6 +111,10 @@ namespace MissionControl {
 
     internal SpawnNavigationMap GetOrCreateSpawnNavigationMap(CombatGameState combatState, EncounterLayerData encounterLayerData, Vector3 seedPosition) {
       if (!isSpawnSessionActive || combatState == null || encounterLayerData == null) return null;
+      // Hex navigation map & ring-1/2 legal-destination verifier require BattleTech's hex grid mode
+      if (combatState.Constants?.MoveConstants != null && !combatState.Constants.MoveConstants.ExperimentalFlag) {
+        return null;
+      }
       if (spawnNavMap != null && spawnNavMap.MatchesContext(combatState, encounterLayerData)) {
         return spawnNavMap;
       }
@@ -177,8 +183,8 @@ namespace MissionControl {
         return false;
       }
 
-      // Candidate passed O(1) dry + component checks; verify local PathNodeGrid neighbours & walking path
-      return VerifyLocalPathingForShortlistedCandidate(navMap, candidatePosition, primaryTarget, UnitType.Mech, requireLocalPathToTarget: true);
+      // Candidate passed O(1) dry + component checks; verify bounded local PathNodeGrid walkability
+      return VerifyLocalPathingForShortlistedCandidate(navMap, candidatePosition, UnitType.Mech);
     }
 
     public void GetSpawnNavigationStats(out int hexNodes, out int edges, out int dryEvaluations, out int components, out double floodMs) {
@@ -200,41 +206,134 @@ namespace MissionControl {
     private bool VerifyLocalPathingForShortlistedCandidate(
       SpawnNavigationMap navMap,
       Vector3 position,
-      Vector3 validityPosition,
-      UnitType type,
-      bool requireLocalPathToTarget
+      UnitType type
     ) {
-      if (!requireLocalPathToTarget && navMap != null && navMap.TryGetCachedLocalNeighboursValid(position, out bool cachedNeighbours)) {
-        return cachedNeighbours;
-      }
-
       AbstractActor pathfindingActor = GetPathFindingActor(type);
       if (pathfindingActor == null) return false;
 
+      CombatGameState combatState = pathfindingActor.Combat ?? UnityGameInstance.BattleTechGame?.Combat;
+      if (combatState == null || combatState.HexGrid == null) return false;
+
+      // Only cache local grid walkability when no other live actors are on the map (standard SCENE_MANIPULATION deployment);
+      // mid-combat reinforcement sessions bypass cache reads and writes so changing actor occupancy cannot go stale
+      bool allowLocalCache = navMap != null && !HasOtherLiveActors(combatState, pathfindingActor);
+      if (allowLocalCache && navMap.TryGetCachedLocalWalkable(position, out bool cachedWalkable)) {
+        return cachedWalkable;
+      }
+
       try {
-        SetupPathfindingActor(position, pathfindingActor);
+        float fastBudget = GetBoundedLocalGridBudget(pathfindingActor, combatState.HexGrid);
+        SetupPathfindingActor(position, pathfindingActor, fastBudget);
         PathNodeGrid pathGrid = pathfindingActor.Pathing.CurrentGrid;
-        PathNode positionPathNode = pathGrid.GetValidPathNodeAt(position, pathfindingActor.Pathing.MaxCost);
+        PathNode positionPathNode = pathGrid.GetValidPathNodeAt(position, fastBudget);
         if (positionPathNode == null) {
-          navMap?.SetCachedLocalNeighboursValid(position, false);
+          if (allowLocalCache) navMap.SetCachedLocalWalkable(position, false);
           return false;
         }
 
-        bool hasNeighbours = HasValidNeighboursOnPreparedGrid(pathfindingActor, positionPathNode);
-        navMap?.SetCachedLocalNeighboursValid(position, hasNeighbours);
-        if (!hasNeighbours) {
+        if (!HasValidNeighboursOnPreparedGrid(pathfindingActor, positionPathNode)) {
+          if (allowLocalCache) navMap.SetCachedLocalWalkable(position, false);
           return false;
         }
 
-        if (!requireLocalPathToTarget) {
-          return true;
+        bool hasLegalDestination = TryFindReachableLegalDestinationHexOnPreparedGrid(
+          combatState.HexGrid,
+          pathGrid,
+          position,
+          fastBudget,
+          out bool searchCompleted
+        );
+
+        if (!hasLegalDestination) {
+          // Rare miss at fast budget (e.g. rough uphill costing 60-95 movement): confirm against full Assault budget before rejecting
+          float fullAssaultBudget = Mathf.Min(pathfindingActor.MaxWalkDistance, MIN_MECH_WALK_DISTANCE);
+          if (fullAssaultBudget > fastBudget + 0.5f) {
+            SetupPathfindingActor(position, pathfindingActor, fullAssaultBudget);
+            pathGrid = pathfindingActor.Pathing.CurrentGrid;
+            hasLegalDestination = TryFindReachableLegalDestinationHexOnPreparedGrid(
+              combatState.HexGrid,
+              pathGrid,
+              position,
+              fullAssaultBudget,
+              out searchCompleted
+            );
+          }
         }
 
-        return HasValidLocalPathfindingOnPreparedGrid(pathfindingActor, validityPosition);
+        if (allowLocalCache && (hasLegalDestination || searchCompleted)) {
+          navMap.SetCachedLocalWalkable(position, hasLegalDestination);
+        }
+        return hasLegalDestination;
       } catch (Exception e) {
         Main.LogDebug($"[PFM.VerifyLocalPathingForShortlistedCandidate] Caught error at '{position}': {e.Message}");
         return false;
       }
+    }
+
+    private static bool HasOtherLiveActors(CombatGameState combatState, AbstractActor probeActor) {
+      List<AbstractActor> actors = combatState.AllActors;
+      if (actors == null || actors.Count == 0) return false;
+      for (int i = 0; i < actors.Count; i++) {
+        AbstractActor actor = actors[i];
+        if (actor != null && !ReferenceEquals(actor, probeActor) && !actor.IsDead) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    private static float GetBoundedLocalGridBudget(AbstractActor pathfindingActor, HexGrid hexGrid) {
+      float hexWidth = (hexGrid != null && hexGrid.HexWidth > 1f) ? hexGrid.HexWidth : 24f;
+      float targetBudget = Mathf.Max(BOUNDED_LOCAL_GRID_DISTANCE, hexWidth * 2.5f);
+      return Mathf.Min(pathfindingActor.MaxWalkDistance, Mathf.Min(MIN_MECH_WALK_DISTANCE, targetBudget));
+    }
+
+    private static bool TryFindReachableLegalDestinationHexOnPreparedGrid(
+      HexGrid hexGrid,
+      PathNodeGrid pathGrid,
+      Vector3 originPosition,
+      float maxCost,
+      out bool searchCompleted
+    ) {
+      HBS.Math.HexPoint3 centerHex = hexGrid.GetClosestHexPoint3OnGrid(originPosition);
+      const int maxBatches = 3;
+
+      for (int batch = 0; batch < maxBatches; batch++) {
+        pathGrid.UpdateBuild(BOUNDED_LOCAL_GRID_MAX_BUILD_STEPS);
+
+        // Ring 1 (6 immediate 24m hexes) handles almost all valid spawns on the first lookup
+        for (int dir = 0; dir < 6; dir++) {
+          HBS.Math.HexPoint3 ring1Hex = centerHex.Step(dir);
+          Vector3 ring1Pos = hexGrid.HexPoint3ToCartesianWorld(ring1Hex);
+          if (pathGrid.GetValidPathNodeAt(ring1Pos, maxCost) != null) {
+            searchCompleted = true;
+            return true;
+          }
+        }
+
+        // Ring 2 fallback in case ring-1 hex centres are obstructed while a 12m path squeezes around them
+        for (int dq = -2; dq <= 2; dq++) {
+          for (int dr = -2; dr <= 2; dr++) {
+            int ds = -dq - dr;
+            int hexDist = (Math.Abs(dq) + Math.Abs(dr) + Math.Abs(ds)) / 2;
+            if (hexDist != 2) continue;
+
+            Vector3 ring2Pos = hexGrid.HexPoint3ToCartesianWorld(new HBS.Math.HexPoint3(centerHex.q + dq, centerHex.r + dr));
+            if (pathGrid.GetValidPathNodeAt(ring2Pos, maxCost) != null) {
+              searchCompleted = true;
+              return true;
+            }
+          }
+        }
+
+        if (pathGrid.OpenCount == 0) {
+          searchCompleted = true;
+          return false;
+        }
+      }
+
+      searchCompleted = pathGrid.OpenCount == 0;
+      return false;
     }
 
     public static void InvalidateSpawnPointCache() {
@@ -325,7 +424,7 @@ namespace MissionControl {
       pathfindingActor.Combat.PathingManager.BlockingPaths.Remove(pathfindingActor.Pathing);
     }
 
-    private void SetupPathfindingActor(Vector3 position, AbstractActor pathfindingActor) {
+    private void SetupPathfindingActor(Vector3 position, AbstractActor pathfindingActor, float? maxDistanceOverride = null) {
       if (!pathFinderMechInitialised && ReferenceEquals(pathfindingActor, pathFinderMech)) {
         pathfindingActor.Init(position, 0, false);
         pathFinderMechInitialised = true;
@@ -341,11 +440,14 @@ namespace MissionControl {
       }
 
       pathfindingActor.Pathing.SetWalking();
+      float gridMaxDistance = maxDistanceOverride.HasValue
+        ? Mathf.Min(pathfindingActor.MaxWalkDistance, maxDistanceOverride.Value)
+        : pathfindingActor.MaxWalkDistance;
       pathfindingActor.Pathing.CurrentGrid.ResetPathGrid(
         position,
         0f,
         pathfindingActor.PathingCaps,
-        pathfindingActor.MaxWalkDistance,
+        gridMaxDistance,
         MoveType.Walking
       );
       RemovePathingFromManager(pathfindingActor);
@@ -386,8 +488,8 @@ namespace MissionControl {
             return false;
           }
 
-          // O(1) connected-component shortlist passed; run prepared local PathNodeGrid checks for exact vanilla/mod parity
-          bool localOk = VerifyLocalPathingForShortlistedCandidate(navMap, position, validityPosition, type, requireLocalPathToTarget: true);
+          // O(1) connected-component shortlist passed; verify bounded local PathNodeGrid walkability for the probe actor
+          bool localOk = VerifyLocalPathingForShortlistedCandidate(navMap, position, type);
           Reset();
           return localOk;
         }
@@ -779,7 +881,7 @@ namespace MissionControl {
         SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, position);
         if (navMap != null) {
           if (!navMap.IsHexValidDrySpawn(position)) return false;
-          bool ok = VerifyLocalPathingForShortlistedCandidate(navMap, position, position, type, requireLocalPathToTarget: false);
+          bool ok = VerifyLocalPathingForShortlistedCandidate(navMap, position, type);
           Reset();
           return ok;
         }
@@ -853,15 +955,14 @@ namespace MissionControl {
           }
 
           try {
-            SetupPathfindingActor(position, localActor);
+            float adjacentBudget = Mathf.Min(localActor.MaxWalkDistance, MIN_MECH_WALK_DISTANCE);
+            SetupPathfindingActor(position, localActor, adjacentBudget);
             PathNodeGrid localGrid = localActor.Pathing.CurrentGrid;
-            PathNode startNode = localGrid.GetValidPathNodeAt(position, localActor.Pathing.MaxCost);
+            PathNode startNode = localGrid.GetValidPathNodeAt(position, adjacentBudget);
             if (startNode == null || !HasValidNeighboursOnPreparedGrid(localActor, startNode)) {
-              navMap.SetCachedLocalNeighboursValid(position, false);
               Reset();
               return false;
             }
-            navMap.SetCachedLocalNeighboursValid(position, true);
 
             // Local walking route verifies exact-goal local walkability; component match already guarantees
             // a valid long-range walking route if a longer detour is needed around an obstacle
