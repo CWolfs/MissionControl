@@ -16,13 +16,16 @@ namespace MissionControl.Rules {
       if (!MissionControl.Instance.IsRandomSpawnsAllowed()) return;
 
       Main.Logger.Log("[FireMissionEncounterRules] Building spawns rules");
-      EncounterLogic.Add(new SpawnLanceAroundTarget(this, "SpawnerPlayerLance", "ChunkBeaconRegion1",
-        SpawnLogic.LookDirection.TOWARDS_TARGET, 500, 700, true));
+      EncounterLogic.Add(
+        new SpawnLanceAroundTarget(this, "SpawnerPlayerLance", "ChunkBeaconRegion1", SpawnLogic.LookDirection.TOWARDS_TARGET, 500, 700, true)
+          .WithSoftAvoidTargetKeys("ChunkBeaconRegion2", "ChunkBeaconRegion3")
+      );
     }
 
     public override void LinkObjectReferences(string mapName) {
       ObjectLookup["ChunkBeaconRegion1"] = EncounterLayerData.gameObject.FindRecursive("Chunk_BeaconRegion_1");
       ObjectLookup["ChunkBeaconRegion2"] = EncounterLayerData.gameObject.FindRecursive("Chunk_BeaconRegion_2");
+      ObjectLookup["ChunkBeaconRegion3"] = EncounterLayerData.gameObject.FindRecursive("Chunk_BeaconRegion_3");
     }
   }
 }
