@@ -165,6 +165,7 @@ namespace MissionControl.Logic {
 
       // Bounded nearest-first ring search around the verified orientation target before falling back to the original position
       if (combatState != null) {
+        UnitType objectUnitType = GetSpawnPointUnitType(objectGo);
         List<Vector3> ringHexes = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(validOrientationTargetPosition, 10);
         ringHexes.Sort((a, b) => (a - validOrientationTargetPosition).sqrMagnitude.CompareTo((b - validOrientationTargetPosition).sqrMagnitude));
         int terrainBudget = 160;
@@ -175,7 +176,7 @@ namespace MissionControl.Logic {
           if (!encounterLayerData.IsInEncounterBounds(hex)) continue;
 
           terrainBudget--;
-          if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
+          if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex, objectUnitType)) continue;
           if (IsHexOccupiedByAnotherSpawn(hex, objectGo)) continue;
 
           pathfindBudget--;
@@ -211,8 +212,9 @@ namespace MissionControl.Logic {
     ) {
       if (combatState == null || validOrientationTargetPosition == Vector3.zero) return false;
 
+      UnitType objectUnitType = GetSpawnPointUnitType(objectGo);
       List<Vector3> reachableHexes = new List<Vector3>(1024);
-      if (!PathFinderManager.Instance.TryGetReachableHexes(validOrientationTargetPosition, reachableHexes)) {
+      if (!PathFinderManager.Instance.TryGetReachableHexes(validOrientationTargetPosition, reachableHexes, allowTargetZoneFallback: true, unitType: objectUnitType)) {
         return false;
       }
 
@@ -243,7 +245,7 @@ namespace MissionControl.Logic {
           Vector3 hex = candidates[i];
           if (!tried.Add(hex)) continue;
           if (IsHexOccupiedByAnotherSpawn(hex, objectGo)) continue;
-          if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
+          if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex, objectUnitType)) continue;
           probeBudget--;
           if (!IsObjectPositionReachable(combatState, objectGo, hex, validOrientationTargetPosition, playerConnectivityTarget, skipOrientationCheck: false, skipPlayerCheck: false)) {
             continue;
@@ -329,6 +331,28 @@ namespace MissionControl.Logic {
       bool skipOrientationCheck,
       bool skipPlayerCheck
     ) {
+      UnitType unitType = GetSpawnPointUnitType(objectGo);
+      if (unitType == UnitType.Vehicle) {
+        Vector3 primaryTarget = !skipOrientationCheck ? orientationTargetPos : playerConnectivityTarget;
+        Vector3? secondaryTarget = (!skipOrientationCheck && !skipPlayerCheck && playerConnectivityTarget != Vector3.zero && playerConnectivityTarget.DistanceFlat(orientationTargetPos) > 1f)
+          ? (Vector3?)playerConnectivityTarget
+          : null;
+        if (primaryTarget == Vector3.zero) {
+          return PathFinderManager.Instance.IsCellValidDrySpawn(combatState, candidatePos, UnitType.Vehicle);
+        }
+        bool reqPrimaryNonTrivial = candidatePos.DistanceFlat(primaryTarget) > 25f;
+        bool reqSecondaryNonTrivial = secondaryTarget.HasValue && candidatePos.DistanceFlat(secondaryTarget.Value) > 25f;
+        return PathFinderManager.Instance.IsHexValidForSpawnSession(
+          candidatePos,
+          primaryTarget,
+          secondaryTarget,
+          ignoreSpawnGo: objectGo,
+          requireNonTrivialPrimary: reqPrimaryNonTrivial,
+          requireNonTrivialSecondary: reqSecondaryNonTrivial,
+          unitType: UnitType.Vehicle
+        );
+      }
+
       if (!skipOrientationCheck) {
         bool reachesOrientation = (candidatePos.DistanceFlat(orientationTargetPos) <= 25f)
           ? PathFinderManager.Instance.IsAdjacentReachableSpawn(combatState, objectGo, candidatePos, orientationTargetPos, UnitType.Mech)

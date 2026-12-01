@@ -271,6 +271,22 @@ namespace MissionControl.Logic {
       ref int remainingPathfindBudget
     ) {
       if (remainingPathfindBudget <= 0) return false;
+      UnitType memberUnitType = GetSpawnPointUnitType(spawnPoint);
+
+      if (PathFinderManager.Instance.IsSpawnSessionActive) {
+        remainingPathfindBudget--;
+        Vector3? secondary = (secondaryTarget != Vector3.zero) ? (Vector3?)secondaryTarget : null;
+        return PathFinderManager.Instance.IsHexValidForSpawnSession(
+          hex,
+          primaryTarget,
+          secondary,
+          ignoreSpawnGo: spawnPoint,
+          requireNonTrivialPrimary: true,
+          requireNonTrivialSecondary: secondary.HasValue,
+          unitType: memberUnitType
+        );
+      }
+
       remainingPathfindBudget--;
       if (!PathFinderManager.Instance.IsSpawnValid(spawnPoint, hex, primaryTarget, UnitType.Mech, spawnPoint.name)) {
         return false;
@@ -685,6 +701,7 @@ namespace MissionControl.Logic {
         for (int i = 0; i < spawnPoints.Count; i++) {
           Vector3 candidate = desiredPositions[i];
           GameObject sp = spawnPoints[i];
+          UnitType memberUnitType = GetSpawnPointUnitType(sp);
           bool valid = false;
           if (!IsTooCloseToPlacedHexes(candidate, placedPositions) && localProbeBudget > 0) {
             localProbeBudget--;
@@ -694,7 +711,8 @@ namespace MissionControl.Logic {
               secondaryReachTarget,
               ignoreSpawnGo: sp,
               requireNonTrivialPrimary: requireNonTrivialPrimary,
-              requireNonTrivialSecondary: requireNonTrivialSecondary);
+              requireNonTrivialSecondary: requireNonTrivialSecondary,
+              unitType: memberUnitType);
           }
 
           if (valid) {
@@ -708,12 +726,20 @@ namespace MissionControl.Logic {
           }
         }
 
-        // Pass 2: flexibly pack all remaining members (supports 4, 6, 8, 12+ units) into nearest valid connected hexes around anchor
+        // Pass 2: flexibly pack all remaining members (supports 4, 6, 8, 12+ units) into nearest valid connected hexes around anchor.
+        // Place Vehicles before Mechs with separate per-profile rejection sets so a 35-deg slope rejected by a Vehicle stays available for Mechs.
         if (unplacedIndices.Count > 0) {
-          HashSet<Vector3> triedHexes = new HashSet<Vector3>(placedPositions);
+          unplacedIndices.Sort((a, b) => {
+            int ta = (GetSpawnPointUnitType(spawnPoints[a]) == UnitType.Vehicle) ? 0 : 1;
+            int tb = (GetSpawnPointUnitType(spawnPoints[b]) == UnitType.Vehicle) ? 0 : 1;
+            return ta.CompareTo(tb);
+          });
+
           int initialRadius = Mathf.Clamp(Mathf.CeilToInt(Mathf.Sqrt(spawnPoints.Count)) + 4, 6, 10);
           int[] searchRadii = new int[] { initialRadius, Math.Max(initialRadius + 4, 14) };
           int nextUnplaced = 0;
+          HashSet<Vector3> triedVehicleHexes = new HashSet<Vector3>(placedPositions);
+          HashSet<Vector3> triedMechHexes = new HashSet<Vector3>(placedPositions);
 
           for (int pass = 0; pass < searchRadii.Length && nextUnplaced < unplacedIndices.Count && localProbeBudget > 0; pass++) {
             List<Vector3> ringHexes = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(snappedAnchor, searchRadii[pass]);
@@ -723,30 +749,41 @@ namespace MissionControl.Logic {
               return da.CompareTo(db);
             });
 
-            for (int r = 0; r < ringHexes.Count && nextUnplaced < unplacedIndices.Count && localProbeBudget > 0; r++) {
-              Vector3 hex = ringHexes[r].GetClosestHexLerpedPointOnGrid();
-              if (!triedHexes.Add(hex)) continue;
-              if (!encounterLayerData.IsInEncounterBounds(hex)) continue;
-              if (IsTooCloseToPlacedHexes(hex, placedPositions)) continue;
+            // Scan ring per movement profile present in remaining unplaced members so Mechs can reclaim slopes skipped by Vehicles
+            for (int profilePass = 0; profilePass < 2 && nextUnplaced < unplacedIndices.Count && localProbeBudget > 0; profilePass++) {
+              UnitType activeProfile = (profilePass == 0) ? UnitType.Vehicle : UnitType.Mech;
+              if (GetSpawnPointUnitType(spawnPoints[unplacedIndices[nextUnplaced]]) != activeProfile) continue;
+              HashSet<Vector3> profileTried = (activeProfile == UnitType.Vehicle) ? triedVehicleHexes : triedMechHexes;
 
-              GameObject sp = spawnPoints[unplacedIndices[nextUnplaced]];
-              if (hex.IsTooCloseToAnotherSpawn(sp)) continue;
-              if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
+              for (int r = 0; r < ringHexes.Count && nextUnplaced < unplacedIndices.Count && localProbeBudget > 0; r++) {
+                GameObject sp = spawnPoints[unplacedIndices[nextUnplaced]];
+                if (GetSpawnPointUnitType(sp) != activeProfile) break;
 
-              localProbeBudget--;
-              if (!PathFinderManager.Instance.IsHexValidForSpawnSession(
-                hex,
-                primaryReachTarget,
-                secondaryReachTarget,
-                ignoreSpawnGo: sp,
-                requireNonTrivialPrimary: requireNonTrivialPrimary,
-                requireNonTrivialSecondary: requireNonTrivialSecondary)) {
-                continue;
+                Vector3 hex = ringHexes[r].GetClosestHexLerpedPointOnGrid();
+                if (!profileTried.Add(hex)) continue;
+                if (!encounterLayerData.IsInEncounterBounds(hex)) continue;
+                if (IsTooCloseToPlacedHexes(hex, placedPositions)) continue;
+                if (hex.IsTooCloseToAnotherSpawn(sp)) continue;
+                if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex, activeProfile)) continue;
+
+                localProbeBudget--;
+                if (!PathFinderManager.Instance.IsHexValidForSpawnSession(
+                  hex,
+                  primaryReachTarget,
+                  secondaryReachTarget,
+                  ignoreSpawnGo: sp,
+                  requireNonTrivialPrimary: requireNonTrivialPrimary,
+                  requireNonTrivialSecondary: requireNonTrivialSecondary,
+                  unitType: activeProfile)) {
+                  continue;
+                }
+
+                sp.transform.position = hex;
+                placedPositions.Add(hex);
+                triedVehicleHexes.Add(hex);
+                triedMechHexes.Add(hex);
+                nextUnplaced++;
               }
-
-              sp.transform.position = hex;
-              placedPositions.Add(hex);
-              nextUnplaced++;
             }
           }
 
@@ -764,6 +801,38 @@ namespace MissionControl.Logic {
           RestoreAttemptFormation(lance);
         }
       }
+    }
+
+    protected static UnitType GetSpawnPointUnitType(GameObject spawnPointGo) {
+      if (spawnPointGo == null) return UnitType.Mech;
+      UnitSpawnPointGameLogic spLogic = spawnPointGo.GetComponent<UnitSpawnPointGameLogic>();
+      if (spLogic != null && spLogic.unitType == UnitType.Vehicle) {
+        return UnitType.Vehicle;
+      }
+      return UnitType.Mech;
+    }
+
+    protected static bool LanceHasVehicles(GameObject lance) {
+      if (lance == null) return false;
+      UnitSpawnPointGameLogic[] spawns = lance.GetComponentsInChildren<UnitSpawnPointGameLogic>(false);
+      for (int i = 0; i < spawns.Length; i++) {
+        if (spawns[i] != null && spawns[i].unitType == UnitType.Vehicle) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    protected static bool TryGetReachableHexesForLance(GameObject lance, Vector3 primaryReachTarget, List<Vector3> results) {
+      if (LanceHasVehicles(lance)) {
+        if (PathFinderManager.Instance.TryGetReachableHexes(primaryReachTarget, results, allowTargetZoneFallback: true, unitType: UnitType.Vehicle)
+            && results.Count > 0) {
+          return true;
+        }
+        // Vehicle target has zero vehicle-reachable hexes - do not burn budget probing Mech anchors that Vehicles will reject
+        return false;
+      }
+      return PathFinderManager.Instance.TryGetReachableHexes(primaryReachTarget, results, allowTargetZoneFallback: true, unitType: UnitType.Mech);
     }
 
     protected static bool IsTooCloseToPlacedHexes(Vector3 candidate, List<Vector3> placed) {

@@ -1,5 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
+using BattleTech;
 
 using MissionControl.Rules;
 using MissionControl.Utils;
@@ -81,9 +82,27 @@ namespace MissionControl.Logic {
         }
       }
 
-      List<Vector3> reachableHexes = new List<Vector3>(1024);
-      if (!PathFinderManager.Instance.TryGetReachableHexes(primaryReachTarget, reachableHexes)) {
-        return false;
+      bool hasVehicles = false;
+      bool hasMechs = false;
+      for (int i = 0; i < spawnPoints.Count; i++) {
+        if (GetSpawnPointUnitType(spawnPoints[i]) == UnitType.Vehicle) hasVehicles = true;
+        else hasMechs = true;
+      }
+
+      List<Vector3> vehicleReachableHexes = null;
+      if (hasVehicles) {
+        vehicleReachableHexes = new List<Vector3>(1024);
+        if (!PathFinderManager.Instance.TryGetReachableHexes(primaryReachTarget, vehicleReachableHexes, allowTargetZoneFallback: true, unitType: UnitType.Vehicle)) {
+          return false;
+        }
+      }
+
+      List<Vector3> mechReachableHexes = null;
+      if (hasMechs) {
+        mechReachableHexes = new List<Vector3>(1024);
+        if (!PathFinderManager.Instance.TryGetReachableHexes(primaryReachTarget, mechReachableHexes, allowTargetZoneFallback: true, unitType: UnitType.Mech)) {
+          return false;
+        }
       }
 
       // Capture look target position before staging off-map (handles self-targeting where lookTarget == lance)
@@ -100,91 +119,49 @@ namespace MissionControl.Logic {
         }
 
         List<Vector3> placed = new List<Vector3>(spawnPoints.Count);
-        HashSet<Vector3> tried = new HashSet<Vector3>();
-        List<Vector3> ringCandidates = new List<Vector3>(256);
-
-        float minDist = mustBeBeyondDistance;
-        float maxDist = mustBeWithinDistance;
-        float maxDistCap = Mathf.Max(700f, mustBeWithinDistance);
-        int nextMember = 0;
         bool requireNonTrivialSecondary = secondaryReachTarget.HasValue;
         int probeBudget = 180;
 
-        for (int widen = 0; widen < 12 && nextMember < spawnPoints.Count && probeBudget > 0; widen++) {
-          ringCandidates.Clear();
-          float minSqr = minDist * minDist;
-          float maxSqr = maxDist * maxDist;
-
-          for (int i = 0; i < reachableHexes.Count; i++) {
-            Vector3 hex = reachableHexes[i];
-            if (tried.Contains(hex)) continue;
-            float dx = hex.x - orientationTargetPosition.x;
-            float dz = hex.z - orientationTargetPosition.z;
-            float distSqr = (dx * dx) + (dz * dz);
-            if (distSqr >= minSqr && distSqr <= maxSqr) {
-              ringCandidates.Add(hex);
+        bool PlaceProfileMembers(UnitType profile, List<Vector3> pool) {
+          List<GameObject> profileSpawns = new List<GameObject>(spawnPoints.Count);
+          for (int i = 0; i < spawnPoints.Count; i++) {
+            if (GetSpawnPointUnitType(spawnPoints[i]) == profile) {
+              profileSpawns.Add(spawnPoints[i]);
             }
           }
+          if (profileSpawns.Count == 0) return true;
+          if (pool == null || pool.Count == 0) return false;
 
-          ringCandidates.Shuffle();
-          for (int i = 0; i < ringCandidates.Count && nextMember < spawnPoints.Count && probeBudget > 0; i++) {
-            Vector3 hex = ringCandidates[i];
-            if (!tried.Add(hex)) continue;
-            if (IsTooCloseToPlacedHexes(hex, placed)) continue;
+          HashSet<Vector3> tried = new HashSet<Vector3>(placed);
+          List<Vector3> ringCandidates = new List<Vector3>(256);
+          float minDist = mustBeBeyondDistance;
+          float maxDist = mustBeWithinDistance;
+          float maxDistCap = Mathf.Max(700f, mustBeWithinDistance);
+          int nextMember = 0;
 
-            GameObject sp = spawnPoints[nextMember];
-            if (hex.IsTooCloseToAnotherSpawn(sp)) continue;
-            probeBudget--;
-            if (!PathFinderManager.Instance.IsHexValidForSpawnSession(
-              hex,
-              primaryReachTarget,
-              secondaryReachTarget,
-              ignoreSpawnGo: sp,
-              requireNonTrivialPrimary: true,
-              requireNonTrivialSecondary: requireNonTrivialSecondary)) {
-              continue;
-            }
+          for (int widen = 0; widen < 12 && nextMember < profileSpawns.Count && probeBudget > 0; widen++) {
+            ringCandidates.Clear();
+            float minSqr = minDist * minDist;
+            float maxSqr = maxDist * maxDist;
 
-            sp.transform.position = hex;
-            RotateSpawnToPosition(sp, capturedLookTargetPos, lookDirection);
-            placed.Add(hex);
-            nextMember++;
-          }
-
-          minDist = Mathf.Max(10f, minDist - 25f);
-          maxDist = Mathf.Min(maxDistCap, maxDist + 50f);
-        }
-
-        // Small-map / high-minDist fallback (e.g. Blackout 600-1000m on a 450x450 boundary):
-        // fill remaining members from untried reachable hexes ordered closest to the requested [min, max] band
-        if (nextMember < spawnPoints.Count && probeBudget > 0) {
-          ringCandidates.Clear();
-          for (int i = 0; i < reachableHexes.Count; i++) {
-            if (!tried.Contains(reachableHexes[i])) {
-              ringCandidates.Add(reachableHexes[i]);
-            }
-          }
-
-          if (ringCandidates.Count > 0) {
-            ringCandidates.Sort((a, b) => GetDistanceBandPenalty(a, orientationTargetPosition).CompareTo(GetDistanceBandPenalty(b, orientationTargetPosition)));
-
-            // Lightly shuffle within the best 48m penalty slice so members do not stack deterministically on one corner
-            float bestPenalty = GetDistanceBandPenalty(ringCandidates[0], orientationTargetPosition);
-            int bandEnd = 1;
-            while (bandEnd < ringCandidates.Count && bandEnd < 32) {
-              if (bandEnd >= spawnPoints.Count * 2 && GetDistanceBandPenalty(ringCandidates[bandEnd], orientationTargetPosition) > bestPenalty + 48f) {
-                break;
+            for (int i = 0; i < pool.Count; i++) {
+              Vector3 hex = pool[i];
+              if (tried.Contains(hex)) continue;
+              float dx = hex.x - orientationTargetPosition.x;
+              float dz = hex.z - orientationTargetPosition.z;
+              float distSqr = (dx * dx) + (dz * dz);
+              if (distSqr >= minSqr && distSqr <= maxSqr) {
+                ringCandidates.Add(hex);
               }
-              bandEnd++;
             }
-            ShuffleRange(ringCandidates, 0, bandEnd);
 
-            for (int i = 0; i < ringCandidates.Count && nextMember < spawnPoints.Count && probeBudget > 0; i++) {
+            ringCandidates.Shuffle();
+            for (int i = 0; i < ringCandidates.Count && nextMember < profileSpawns.Count && probeBudget > 0; i++) {
               Vector3 hex = ringCandidates[i];
               if (!tried.Add(hex)) continue;
               if (IsTooCloseToPlacedHexes(hex, placed)) continue;
 
-              GameObject sp = spawnPoints[nextMember];
+              GameObject sp = profileSpawns[nextMember];
               if (hex.IsTooCloseToAnotherSpawn(sp)) continue;
               probeBudget--;
               if (!PathFinderManager.Instance.IsHexValidForSpawnSession(
@@ -193,7 +170,8 @@ namespace MissionControl.Logic {
                 secondaryReachTarget,
                 ignoreSpawnGo: sp,
                 requireNonTrivialPrimary: true,
-                requireNonTrivialSecondary: requireNonTrivialSecondary)) {
+                requireNonTrivialSecondary: requireNonTrivialSecondary,
+                unitType: profile)) {
                 continue;
               }
 
@@ -202,10 +180,69 @@ namespace MissionControl.Logic {
               placed.Add(hex);
               nextMember++;
             }
+
+            minDist = Mathf.Max(10f, minDist - 25f);
+            maxDist = Mathf.Min(maxDistCap, maxDist + 50f);
           }
+
+          // Small-map / high-minDist fallback (e.g. Blackout 600-1000m on a 450x450 boundary):
+          // fill remaining members from untried reachable hexes ordered closest to the requested [min, max] band
+          if (nextMember < profileSpawns.Count && probeBudget > 0) {
+            ringCandidates.Clear();
+            for (int i = 0; i < pool.Count; i++) {
+              if (!tried.Contains(pool[i])) {
+                ringCandidates.Add(pool[i]);
+              }
+            }
+
+            if (ringCandidates.Count > 0) {
+              ringCandidates.Sort((a, b) => GetDistanceBandPenalty(a, orientationTargetPosition).CompareTo(GetDistanceBandPenalty(b, orientationTargetPosition)));
+
+              float bestPenalty = GetDistanceBandPenalty(ringCandidates[0], orientationTargetPosition);
+              int bandEnd = 1;
+              while (bandEnd < ringCandidates.Count && bandEnd < 32) {
+                if (bandEnd >= profileSpawns.Count * 2 && GetDistanceBandPenalty(ringCandidates[bandEnd], orientationTargetPosition) > bestPenalty + 48f) {
+                  break;
+                }
+                bandEnd++;
+              }
+              ShuffleRange(ringCandidates, 0, bandEnd);
+
+              for (int i = 0; i < ringCandidates.Count && nextMember < profileSpawns.Count && probeBudget > 0; i++) {
+                Vector3 hex = ringCandidates[i];
+                if (!tried.Add(hex)) continue;
+                if (IsTooCloseToPlacedHexes(hex, placed)) continue;
+
+                GameObject sp = profileSpawns[nextMember];
+                if (hex.IsTooCloseToAnotherSpawn(sp)) continue;
+                probeBudget--;
+                if (!PathFinderManager.Instance.IsHexValidForSpawnSession(
+                  hex,
+                  primaryReachTarget,
+                  secondaryReachTarget,
+                  ignoreSpawnGo: sp,
+                  requireNonTrivialPrimary: true,
+                  requireNonTrivialSecondary: requireNonTrivialSecondary,
+                  unitType: profile)) {
+                  continue;
+                }
+
+                sp.transform.position = hex;
+                RotateSpawnToPosition(sp, capturedLookTargetPos, lookDirection);
+                placed.Add(hex);
+                nextMember++;
+              }
+            }
+          }
+
+          return nextMember >= profileSpawns.Count;
         }
 
-        if (nextMember < spawnPoints.Count) {
+        // Place Vehicles first on Vehicle-reachable ground, then Mechs on Mech-reachable ground
+        if (hasVehicles && !PlaceProfileMembers(UnitType.Vehicle, vehicleReachableHexes)) {
+          return false;
+        }
+        if (hasMechs && !PlaceProfileMembers(UnitType.Mech, mechReachableHexes)) {
           return false;
         }
 

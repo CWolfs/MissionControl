@@ -65,6 +65,8 @@ namespace MissionControl {
     private bool pathFinderMechInitialised = false;
     private bool isSpawnSessionActive = false;
     private SpawnNavigationMap spawnNavMap;
+    private SpawnNavigationMap vehicleSpawnNavMap;
+    private Dictionary<Vector3, Vector3> vehicleTargetCache;
     private UnitSpawnPointGameLogic[] cachedUnitSpawns;
     private EncounterLayerData cachedUnitSpawnsLayer;
     private RaycastHit[] groundRaycastHits = new RaycastHit[32];
@@ -81,12 +83,16 @@ namespace MissionControl {
       pathFinderMech = CreatePathFinderMech();
       pathFinderMechInitialised = false;
       spawnNavMap = null;
+      vehicleSpawnNavMap = null;
+      vehicleTargetCache?.Clear();
       // pathFinderVehicle = CreatePathFindingVehicle();
     }
 
     public void BeginSpawnSession() {
       isSpawnSessionActive = true;
       spawnNavMap = null;
+      vehicleSpawnNavMap = null;
+      vehicleTargetCache?.Clear();
       cachedUnitSpawns = null;
       cachedUnitSpawnsLayer = null;
       estimatesOfBadPathfings.Clear();
@@ -95,6 +101,8 @@ namespace MissionControl {
     public void EndSpawnSession() {
       isSpawnSessionActive = false;
       spawnNavMap = null;
+      vehicleSpawnNavMap = null;
+      vehicleTargetCache?.Clear();
       cachedUnitSpawns = null;
       cachedUnitSpawnsLayer = null;
       Array.Clear(overheadOverlapBuffer, 0, overheadOverlapBuffer.Length);
@@ -107,18 +115,35 @@ namespace MissionControl {
     public static void InvalidateNavigationMap() {
       if (instance == null) return;
       instance.spawnNavMap = null;
+      instance.vehicleSpawnNavMap = null;
+      instance.vehicleTargetCache?.Clear();
     }
 
-    internal SpawnNavigationMap GetOrCreateSpawnNavigationMap(CombatGameState combatState, EncounterLayerData encounterLayerData, Vector3 seedPosition) {
+    internal SpawnNavigationMap GetOrCreateSpawnNavigationMap(
+      CombatGameState combatState,
+      EncounterLayerData encounterLayerData,
+      Vector3 seedPosition,
+      UnitType unitType = UnitType.Mech
+    ) {
       if (!isSpawnSessionActive || combatState == null || encounterLayerData == null) return null;
       // Hex navigation map & ring-1/2 legal-destination verifier require BattleTech's hex grid mode
       if (combatState.Constants?.MoveConstants != null && !combatState.Constants.MoveConstants.ExperimentalFlag) {
         return null;
       }
+
+      if (unitType == UnitType.Vehicle) {
+        if (vehicleSpawnNavMap != null && vehicleSpawnNavMap.MatchesContext(combatState, encounterLayerData)) {
+          return vehicleSpawnNavMap;
+        }
+        vehicleTargetCache = new Dictionary<Vector3, Vector3>();
+        vehicleSpawnNavMap = SpawnNavigationMap.TryCreate(this, combatState, encounterLayerData, seedPosition, UnitType.Vehicle);
+        return vehicleSpawnNavMap;
+      }
+
       if (spawnNavMap != null && spawnNavMap.MatchesContext(combatState, encounterLayerData)) {
         return spawnNavMap;
       }
-      spawnNavMap = SpawnNavigationMap.TryCreate(this, combatState, encounterLayerData, seedPosition);
+      spawnNavMap = SpawnNavigationMap.TryCreate(this, combatState, encounterLayerData, seedPosition, UnitType.Mech);
       return spawnNavMap;
     }
 
@@ -137,15 +162,76 @@ namespace MissionControl {
       }
     }
 
+    // Binary-compatible forwarding overload for external mods compiled against the 3-arg signature
     public bool TryGetReachableHexes(Vector3 targetPosition, List<Vector3> results, bool allowTargetZoneFallback = true) {
+      return TryGetReachableHexes(targetPosition, results, allowTargetZoneFallback, UnitType.Mech);
+    }
+
+    public bool TryGetReachableHexes(Vector3 targetPosition, List<Vector3> results, bool allowTargetZoneFallback, UnitType unitType) {
       if (results == null) return false;
       results.Clear();
 
       CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
       EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
-      SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, targetPosition);
+      SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, targetPosition, unitType);
       if (navMap == null) return false;
+
+      if (unitType == UnitType.Vehicle) {
+        Vector3 vehTarget = ResolveVehicleReachabilityTarget(combatState, encounterLayerData, navMap, targetPosition, allowTargetZoneFallback);
+        return navMap.TryGetReachableHexes(vehTarget, allowTargetZoneFallback, results);
+      }
+
       return navMap.TryGetReachableHexes(targetPosition, allowTargetZoneFallback, results);
+    }
+
+    private Vector3 ResolveVehicleReachabilityTarget(
+      CombatGameState combatState,
+      EncounterLayerData encounterLayerData,
+      SpawnNavigationMap vehicleNavMap,
+      Vector3 targetPosition,
+      bool allowTargetZoneFallback
+    ) {
+      // Exact-target requests never substitute a proxy target
+      if (!allowTargetZoneFallback) return targetPosition;
+
+      if (vehicleTargetCache != null && vehicleTargetCache.TryGetValue(targetPosition, out Vector3 cachedTarget)) {
+        return cachedTarget;
+      }
+
+      // Preserve any existing valid vehicle component on targetPosition (exact, 25m zone, or outside-bounds terminal)
+      List<Vector3> scratch = new List<Vector3>(128);
+      if (vehicleNavMap.TryGetReachableHexes(targetPosition, allowTargetZoneFallback: true, scratch) && scratch.Count > 0) {
+        if (vehicleTargetCache != null) vehicleTargetCache[targetPosition] = targetPosition;
+        return targetPosition;
+      }
+
+      // Only when targetPosition has zero vehicle-reachable hexes (e.g. Mech target on a 31-39 deg hilltop >25m from <=30 deg terrain),
+      // look within a tight 2-ring (48m) perimeter for the nearest vehicle-dry hex that is ALSO connected to targetPosition on the Mech graph
+      // so we never jump across a cliff to the wrong side of an obstacle
+      Vector3 bestCandidate = targetPosition;
+      SpawnNavigationMap mechNavMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, targetPosition, UnitType.Mech);
+      if (combatState?.HexGrid != null && mechNavMap != null) {
+        List<Vector3> nearby = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(targetPosition, 2);
+        nearby.Sort((a, b) => {
+          float da = ((a.x - targetPosition.x) * (a.x - targetPosition.x)) + ((a.z - targetPosition.z) * (a.z - targetPosition.z));
+          float db = ((b.x - targetPosition.x) * (b.x - targetPosition.x)) + ((b.z - targetPosition.z) * (b.z - targetPosition.z));
+          return da.CompareTo(db);
+        });
+
+        for (int i = 0; i < nearby.Count; i++) {
+          Vector3 hex = nearby[i].GetClosestHexLerpedPointOnGrid();
+          if (encounterLayerData != null && !encounterLayerData.IsInEncounterBounds(hex)) continue;
+          if (!vehicleNavMap.IsHexValidDrySpawn(hex)) continue;
+          if (!mechNavMap.CanReachTarget(hex, targetPosition, allowTargetZoneFallback: true, requireNonTrivialPath: false, out _)) continue;
+          if (vehicleNavMap.TryGetReachableHexes(hex, allowTargetZoneFallback: false, scratch) && scratch.Count > 0) {
+            bestCandidate = hex;
+            break;
+          }
+        }
+      }
+
+      if (vehicleTargetCache != null) vehicleTargetCache[targetPosition] = bestCandidate;
+      return bestCandidate;
     }
 
     internal bool TryCanReachTargetInSession(
@@ -165,6 +251,7 @@ namespace MissionControl {
       return true;
     }
 
+    // Binary-compatible forwarding overload for external mods compiled against the 6-arg signature
     public bool IsHexValidForSpawnSession(
       Vector3 candidatePosition,
       Vector3 primaryTarget,
@@ -173,11 +260,56 @@ namespace MissionControl {
       bool requireNonTrivialPrimary = false,
       bool requireNonTrivialSecondary = false
     ) {
+      return IsHexValidForSpawnSession(
+        candidatePosition,
+        primaryTarget,
+        secondaryTarget,
+        ignoreSpawnGo,
+        requireNonTrivialPrimary,
+        requireNonTrivialSecondary,
+        UnitType.Mech
+      );
+    }
+
+    public bool IsHexValidForSpawnSession(
+      Vector3 candidatePosition,
+      Vector3 primaryTarget,
+      Vector3? secondaryTarget,
+      GameObject ignoreSpawnGo,
+      bool requireNonTrivialPrimary,
+      bool requireNonTrivialSecondary,
+      UnitType unitType
+    ) {
       CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
       EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
       if (combatState == null || encounterLayerData == null) return false;
       if (!encounterLayerData.IsInEncounterBounds(candidatePosition)) return false;
       if (candidatePosition.IsTooCloseToAnotherSpawn(ignoreSpawnGo)) return false;
+
+      if (unitType == UnitType.Vehicle) {
+        SpawnNavigationMap vehNavMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, candidatePosition, UnitType.Vehicle);
+        if (vehNavMap != null) {
+          if (!vehNavMap.IsHexValidDrySpawn(candidatePosition)) return false;
+          Vector3 vehPrimary = ResolveVehicleReachabilityTarget(combatState, encounterLayerData, vehNavMap, primaryTarget, allowTargetZoneFallback: true);
+          if (!vehNavMap.CanReachTarget(candidatePosition, vehPrimary, allowTargetZoneFallback: true, requireNonTrivialPath: requireNonTrivialPrimary, out _)) {
+            return false;
+          }
+          if (secondaryTarget.HasValue) {
+            Vector3 vehSecondary = ResolveVehicleReachabilityTarget(combatState, encounterLayerData, vehNavMap, secondaryTarget.Value, allowTargetZoneFallback: true);
+            if (!vehNavMap.CanReachTarget(candidatePosition, vehSecondary, allowTargetZoneFallback: true, requireNonTrivialPath: requireNonTrivialSecondary, out _)) {
+              return false;
+            }
+          }
+          if (!vehNavMap.HasAffordableVehicleExit(candidatePosition, MIN_MECH_WALK_DISTANCE)) return false;
+
+          // Also verify via the Mech PathNodeGrid probe so any Harmony patches on PathNodeGrid (e.g. CustomUnits) are honoured
+          SpawnNavigationMap mechNavMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, candidatePosition, UnitType.Mech);
+          return VerifyLocalPathingForShortlistedCandidate(mechNavMap, candidatePosition, UnitType.Mech);
+        }
+
+        // Fallback when hex navigation map is unavailable: still enforce vehicle 30 deg slope limit before Mech fallback
+        if (!EvaluateDrySpawnLive(combatState, candidatePosition, 30f)) return false;
+      }
 
       SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, candidatePosition);
       if (navMap == null) {
@@ -873,19 +1005,26 @@ namespace MissionControl {
       return false;
     }
 
+    // Binary-compatible forwarding overload for external mods compiled against the 2-arg signature
     public bool IsCellValidDrySpawn(CombatGameState combatState, Vector3 position) {
+      return IsCellValidDrySpawn(combatState, position, UnitType.Mech);
+    }
+
+    public bool IsCellValidDrySpawn(CombatGameState combatState, Vector3 position, UnitType unitType) {
       EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
-      SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, position);
+      SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, position, unitType);
       if (navMap != null) {
         return navMap.IsHexValidDrySpawn(position);
       }
-      return EvaluateDrySpawnLive(combatState, position);
+      float maxSlope = (unitType == UnitType.Vehicle) ? 30f : MAX_SLOPE_FOR_PATHFINDING;
+      return EvaluateDrySpawnLive(combatState, position, maxSlope);
     }
 
-    internal bool EvaluateDrySpawnLive(CombatGameState combatState, Vector3 position) {
+    internal bool EvaluateDrySpawnLive(CombatGameState combatState, Vector3 position, float? maxSlopeOverride = null) {
       MapTerrainDataCell cellData = combatState.MapMetaData.GetCellAt(position);
       if (cellData == null) return false;
-      if (cellData.cachedSteepness > MAX_SLOPE_FOR_PATHFINDING) return false;
+      float maxSlope = maxSlopeOverride ?? MAX_SLOPE_FOR_PATHFINDING;
+      if (cellData.cachedSteepness > maxSlope) return false;
       if (IsCellImpassableOrDeepWater(combatState, cellData, allowTraversableStructureOverWater: false)) return false;
       if (cellData.cachedHeight > (cellData.terrainHeight + 50f)) return false;
       if (HasTerrainHeightMismatch(combatState, cellData, position)) return false;
@@ -1161,6 +1300,8 @@ namespace MissionControl {
     public void FullReset() {
       isSpawnSessionActive = false;
       spawnNavMap = null;
+      vehicleSpawnNavMap = null;
+      vehicleTargetCache?.Clear();
       cachedUnitSpawns = null;
       cachedUnitSpawnsLayer = null;
       estimatesOfBadPathfings.Clear();

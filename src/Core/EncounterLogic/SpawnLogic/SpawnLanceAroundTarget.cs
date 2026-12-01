@@ -84,7 +84,7 @@ namespace MissionControl.Logic {
       }
 
       List<Vector3> reachableHexes = new List<Vector3>(1024);
-      if (!PathFinderManager.Instance.TryGetReachableHexes(primaryReachTarget, reachableHexes)) {
+      if (!TryGetReachableHexesForLance(lance, primaryReachTarget, reachableHexes)) {
         return false;
       }
 

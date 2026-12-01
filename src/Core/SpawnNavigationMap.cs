@@ -46,11 +46,28 @@ namespace MissionControl {
     private readonly MapMetaData mapMetaData;
     private readonly HexGrid hexGrid;
     private readonly PathNodeGrid probeGrid;
+    private readonly UnitType unitType;
     private readonly float maxSteepness;
     private readonly float maxGrade;
+    private readonly float blockerMaxGrade;
+    private readonly float minGrade;
+    private readonly float gradeMultiplier;
+    private readonly float moveCostNormal;
     private readonly int targetZoneHexRadius;
     private readonly EncounterBoundaryChunkGameLogic boundaryChunk;
     private readonly Rect[] boundaryRects;
+
+    private const float VEHICLE_DEFAULT_MAX_STEEPNESS = 30f;
+    private const float VEHICLE_DEFAULT_MAX_GRADE = 0.6f;
+    private const float VEHICLE_DEFAULT_MIN_GRADE = 0.1f;
+    private const float VEHICLE_DEFAULT_GRADE_MULTIPLIER = 0.7f;
+    private const float VEHICLE_DEFAULT_MOVE_COST_NORMAL = 1.05f;
+    private const float CELL_DELTA = 4f;
+    private const float CELL_DELTA_DIAG = 4f * 1.414f;
+    private static readonly Point IncrementX = new Point(1, 0);
+    private static readonly Point DecrementX = new Point(-1, 0);
+    private static readonly Point IncrementZ = new Point(0, 1);
+    private static readonly Point DecrementZ = new Point(0, -1);
 
     private readonly Dictionary<HexPoint3, int> hexToIndex = new Dictionary<HexPoint3, int>(2048);
     private readonly List<HexNode> nodes = new List<HexNode>(2048);
@@ -72,8 +89,13 @@ namespace MissionControl {
       CombatGameState combat,
       EncounterLayerData encounterLayerData,
       PathNodeGrid probeGrid,
+      UnitType unitType,
       float maxSteepness,
       float maxGrade,
+      float blockerMaxGrade,
+      float minGrade,
+      float gradeMultiplier,
+      float moveCostNormal,
       EncounterBoundaryChunkGameLogic boundaryChunk,
       Rect[] boundaryRects
     ) {
@@ -83,8 +105,13 @@ namespace MissionControl {
       this.mapMetaData = combat.MapMetaData;
       this.hexGrid = combat.HexGrid;
       this.probeGrid = probeGrid;
+      this.unitType = unitType;
       this.maxSteepness = maxSteepness;
       this.maxGrade = maxGrade;
+      this.blockerMaxGrade = blockerMaxGrade;
+      this.minGrade = minGrade;
+      this.gradeMultiplier = gradeMultiplier;
+      this.moveCostNormal = moveCostNormal;
       this.targetZoneHexRadius = Math.Max(2, Mathf.CeilToInt(TARGET_ZONE_RADIUS / Mathf.Max(1f, hexGrid.HexWidth)) + 1);
       this.boundaryChunk = boundaryChunk;
       this.boundaryRects = boundaryRects;
@@ -94,7 +121,8 @@ namespace MissionControl {
       PathFinderManager pfm,
       CombatGameState combat,
       EncounterLayerData encounterLayerData,
-      Vector3 seedPosition
+      Vector3 seedPosition,
+      UnitType unitType = UnitType.Mech
     ) {
       if (pfm == null || combat == null || encounterLayerData == null || combat.MapMetaData == null || combat.HexGrid == null) {
         return null;
@@ -105,12 +133,39 @@ namespace MissionControl {
         return null;
       }
 
-      float maxSteepness = (probeGrid.Capabilities != null)
-        ? Mathf.Min(PathFinderManager.MaxSlopeForPathfinding, probeGrid.Capabilities.MaxSteepness)
-        : PathFinderManager.MaxSlopeForPathfinding;
-      float maxGrade = (probeGrid.Capabilities != null)
-        ? probeGrid.Capabilities.MaxGrade
-        : 0.8f;
+      float blockerMult = (combat.Constants?.MoveConstants != null)
+        ? combat.Constants.MoveConstants.PathBlockerGradeMultiplier
+        : 1.05f;
+
+      float maxSteepness;
+      float maxGrade;
+      float minGrade;
+      float gradeMultiplier;
+      float moveCostNormal;
+
+      if (unitType == UnitType.Vehicle) {
+        PathingCapabilitiesDef vehicleCaps = null;
+        if (combat.DataManager?.PathingCapabilitiesDefs != null) {
+          combat.DataManager.PathingCapabilitiesDefs.TryGet("pathingdef_assault_tracked", out vehicleCaps);
+        }
+        maxSteepness = (vehicleCaps != null)
+          ? Mathf.Min(PathFinderManager.MaxSlopeForPathfinding, vehicleCaps.MaxSteepness)
+          : VEHICLE_DEFAULT_MAX_STEEPNESS;
+        maxGrade = (vehicleCaps != null) ? vehicleCaps.MaxGrade : VEHICLE_DEFAULT_MAX_GRADE;
+        minGrade = (vehicleCaps != null) ? vehicleCaps.MinGrade : VEHICLE_DEFAULT_MIN_GRADE;
+        gradeMultiplier = (vehicleCaps != null) ? vehicleCaps.GradeMultiplier : VEHICLE_DEFAULT_GRADE_MULTIPLIER;
+        moveCostNormal = (vehicleCaps != null) ? vehicleCaps.MoveCostNormal : VEHICLE_DEFAULT_MOVE_COST_NORMAL;
+      } else {
+        maxSteepness = (probeGrid.Capabilities != null)
+          ? Mathf.Min(PathFinderManager.MaxSlopeForPathfinding, probeGrid.Capabilities.MaxSteepness)
+          : PathFinderManager.MaxSlopeForPathfinding;
+        maxGrade = (probeGrid.Capabilities != null) ? probeGrid.Capabilities.MaxGrade : 0.8f;
+        minGrade = (probeGrid.Capabilities != null) ? probeGrid.Capabilities.MinGrade : 0.1f;
+        gradeMultiplier = (probeGrid.Capabilities != null) ? probeGrid.Capabilities.GradeMultiplier : 0.5f;
+        moveCostNormal = (probeGrid.Capabilities != null) ? probeGrid.Capabilities.MoveCostNormal : 1.05f;
+      }
+
+      float blockerMaxGrade = maxGrade * blockerMult;
 
       EncounterBoundaryChunkGameLogic chunk = encounterLayerData.encounterBoundaryChunk;
       Rect[] rectSnapshots = CaptureBoundarySnapshot(chunk);
@@ -120,8 +175,13 @@ namespace MissionControl {
         combat,
         encounterLayerData,
         probeGrid,
+        unitType,
         maxSteepness,
         maxGrade,
+        blockerMaxGrade,
+        minGrade,
+        gradeMultiplier,
+        moveCostNormal,
         chunk,
         rectSnapshots
       );
@@ -191,6 +251,9 @@ namespace MissionControl {
       return true;
     }
 
+    public float MaxSteepness => maxSteepness;
+    public UnitType UnitType => unitType;
+
     public bool IsHexValidDrySpawn(Vector3 position) {
       HexPoint3 hex = NormalizeHex(hexGrid.GetClosestHexPoint3OnGrid(position));
       int idx = GetOrCreateHexIndex(hex);
@@ -198,10 +261,41 @@ namespace MissionControl {
 
       // Off-grid world positions cannot safely reuse the hex-centre physics check
       if (FlatSqrDistance(position, node.WorldPos) > ON_HEX_EPSILON_SQR) {
-        return pfm.EvaluateDrySpawnLive(combat, position);
+        return pfm.EvaluateDrySpawnLive(combat, position, maxSteepness);
       }
 
       return IsNodeValidDrySpawn(idx);
+    }
+
+    /// <summary>
+    /// Verifies that a vehicle standing at this hex can drive to at least one adjacent 24m hex
+    /// within the slowest vehicle walk budget (95m) under vehicle slope, grade, and terrain-cost rules.
+    /// </summary>
+    public bool HasAffordableVehicleExit(Vector3 position, float maxWalkBudget) {
+      if (unitType != UnitType.Vehicle) return true;
+
+      HexPoint3 hex = NormalizeHex(hexGrid.GetClosestHexPoint3OnGrid(position));
+      int idx = GetOrCreateHexIndex(hex);
+      if (nodes[idx].TraversableState != TRAVERSABLE_YES) return false;
+
+      EnsureEdgesEvaluated(idx);
+      byte walkableMask = nodes[idx].WalkableNeighbourMask;
+      if (walkableMask == 0) return false;
+
+      Vector3 uPos = nodes[idx].TraversalPos;
+      for (int dir = 0; dir < 6; dir++) {
+        if ((walkableMask & (1 << dir)) == 0) continue;
+        HexPoint3 vHex = NormalizeHex(hex.Step(dir));
+        if (!hexToIndex.TryGetValue(vHex, out int vIdx)) continue;
+
+        Vector3 vPos = nodes[vIdx].TraversalPos;
+        float stepCost = ComputeVehicleStepCost(uPos, vPos, nodes[vIdx].IsTraversableStructure);
+        if (stepCost < maxWalkBudget) {
+          return true;
+        }
+      }
+
+      return false;
     }
 
     public bool TryGetCachedLocalWalkable(Vector3 position, out bool valid) {
@@ -324,7 +418,7 @@ namespace MissionControl {
 
       bool targetIsDry = isOnHexCenter
         ? IsNodeValidDrySpawn(targetIdx)
-        : pfm.EvaluateDrySpawnLive(combat, targetPosition);
+        : pfm.EvaluateDrySpawnLive(combat, targetPosition, maxSteepness);
 
       usedExactGoal = targetIsDry || !allowTargetZoneFallback;
 
@@ -476,7 +570,7 @@ namespace MissionControl {
       // Evaluate dry spawn predicate independently of TraversableState so dry-vs-zone target classification
       // matches live IsCellValidDrySpawn even if a cell sits outside bounds or between steepness caps
       DrySpawnCacheEvaluations++;
-      bool valid = mapMetaData.IsWithinBounds(node.WorldPos) && pfm.EvaluateDrySpawnLive(combat, node.WorldPos);
+      bool valid = mapMetaData.IsWithinBounds(node.WorldPos) && pfm.EvaluateDrySpawnLive(combat, node.WorldPos, maxSteepness);
       node.DrySpawnState = valid ? TRI_YES : TRI_NO;
       nodes[idx] = node;
       return valid;
@@ -586,6 +680,13 @@ namespace MissionControl {
       if (pfm.HasImpassableInterveningCells(combat, posB, posA, maxSteepness)) return false;
 
       try {
+        if (unitType == UnitType.Vehicle) {
+          if (FindVehicleBlockerReciprocal(posA, posB)) return false;
+          if (!isStructureB && ComputeVehicleStepCost(posA, posB, isStructureB) >= PathFinderManager.UnwalkableStepCostThreshold) return false;
+          if (!isStructureA && ComputeVehicleStepCost(posB, posA, isStructureA) >= PathFinderManager.UnwalkableStepCostThreshold) return false;
+          return true;
+        }
+
         bool checkedReciprocalBlocker = false;
         if (!isStructureB) {
           if (probeGrid.GetTerrainModifiedCost(posA, posB) >= PathFinderManager.UnwalkableStepCostThreshold) return false;
@@ -606,6 +707,112 @@ namespace MissionControl {
         Main.LogDebug($"[SpawnNavigationMap] Edge evaluation failed between '{posA}' and '{posB}': {e.Message}");
         return false;
       }
+    }
+
+    private float ComputeVehicleStepCost(Vector3 fromPos, Vector3 toPos, bool toIsStructure) {
+      float flatDist = fromPos.DistanceFlat(toPos);
+      if (flatDist <= 0.01f) return PathFinderManager.UnwalkableStepCostThreshold;
+
+      float totalGrade = (toPos.y - fromPos.y) / flatDist;
+      if (totalGrade > maxGrade || totalGrade < -maxGrade) return PathFinderManager.UnwalkableStepCostThreshold;
+
+      // Mirror vanilla PathNodeGrid's 12m half-hex step accumulation (u -> mid -> v) so high-cost intermediate strips
+      // cannot be hidden by a cheap destination tile
+      Vector3 midWorld = new Vector3((fromPos.x + toPos.x) * 0.5f, 0f, (fromPos.z + toPos.z) * 0.5f);
+      if (!mapMetaData.IsWithinBounds(midWorld)) return PathFinderManager.UnwalkableStepCostThreshold;
+      MapTerrainDataCell midCell = mapMetaData.GetCellAt(midWorld);
+      if (midCell == null || pfm.IsCellImpassableOrDeepWater(combat, midCell, allowTraversableStructureOverWater: true)) {
+        return PathFinderManager.UnwalkableStepCostThreshold;
+      }
+      bool midIsStructure = pfm.IsTraversableStructureCell(combat, midCell);
+      Vector3 midPos = new Vector3(midWorld.x, midCell.cachedHeight, midWorld.z);
+
+      float firstHalf = ComputeVehicleSubStepCost(fromPos, midPos, midCell, midIsStructure);
+      if (firstHalf >= PathFinderManager.UnwalkableStepCostThreshold) return PathFinderManager.UnwalkableStepCostThreshold;
+
+      MapTerrainDataCell toCell = mapMetaData.GetCellAt(toPos);
+      if (toCell == null) return PathFinderManager.UnwalkableStepCostThreshold;
+      float secondHalf = ComputeVehicleSubStepCost(midPos, toPos, toCell, toIsStructure);
+      if (secondHalf >= PathFinderManager.UnwalkableStepCostThreshold) return PathFinderManager.UnwalkableStepCostThreshold;
+
+      return firstHalf + secondHalf;
+    }
+
+    private float ComputeVehicleSubStepCost(Vector3 fromPos, Vector3 toPos, MapTerrainDataCell toCell, bool toIsStructure) {
+      float flatDist = fromPos.DistanceFlat(toPos);
+      if (flatDist <= 0.01f) return 0f;
+
+      float grade = (toPos.y - fromPos.y) / flatDist;
+      if (grade > maxGrade || grade < -maxGrade) return PathFinderManager.UnwalkableStepCostThreshold;
+      if (!toIsStructure && toCell.cachedSteepness > maxSteepness) return PathFinderManager.UnwalkableStepCostThreshold;
+      if (SplatMapInfo.IsImpassable(toCell.terrainMask)) return PathFinderManager.UnwalkableStepCostThreshold;
+
+      float gradeMod = (grade > minGrade) ? (1f + grade * gradeMultiplier) : 1f;
+      float terrainCost = moveCostNormal;
+      DesignMaskDef mask = mapMetaData.GetPriorityDesignMask(toCell);
+      if (mask != null) {
+        // Use the stricter of tracked/wheeled assault costs so both tracked and wheeled vehicles can safely traverse
+        terrainCost = Mathf.Max(mask.moveCostTrackedAssault, mask.moveCostWheeledAssault);
+      }
+
+      return flatDist * gradeMod * terrainCost;
+    }
+
+    private bool FindVehicleBlockerReciprocal(Vector3 fromPos, Vector3 toPos) {
+      return FindVehicleBlockerBetween(fromPos, toPos) || FindVehicleBlockerBetween(toPos, fromPos);
+    }
+
+    private bool FindVehicleBlockerBetween(Vector3 fromPos, Vector3 toPos) {
+      Point startIdx = mapMetaData.GetIndex(fromPos);
+      Point endIdx = mapMetaData.GetIndex(toPos);
+      if (!mapMetaData.IsWithinBounds(startIdx) || !mapMetaData.IsWithinBounds(endIdx)) return true;
+
+      List<Point> line = BresenhamLineUtil.BresenhamLine(startIdx, endIdx);
+      if (line.Count < 3) return false;
+
+      Point lastPt = line[line.Count - 1];
+      float endHeight = mapMetaData.GetCellAt(lastPt).cachedHeight;
+      for (int i = -1; i <= 1; i++) {
+        for (int j = -1; j <= 1; j++) {
+          if (i == 0 && j == 0) continue;
+          int nx = lastPt.X + i;
+          int nz = lastPt.Z + j;
+          if (mapMetaData.IsWithinBounds(nx, nz)) {
+            float nh = mapMetaData.GetCellAt(nx, nz).cachedHeight;
+            if (PathNodeGrid.CheckForBlocker(endHeight, nh, blockerMaxGrade, (i != 0 && j != 0) ? CELL_DELTA_DIAG : CELL_DELTA)) {
+              return true;
+            }
+          }
+        }
+      }
+
+      float fromHeight = mapMetaData.GetCellAt(line[0]).cachedHeight;
+      for (int k = 1; k < line.Count; k++) {
+        Point prev = line[k - 1];
+        Point cur = line[k];
+        float curHeight = mapMetaData.GetCellAt(cur).cachedHeight;
+        if (cur.Z == prev.Z) {
+          if (PathNodeGrid.CheckForBlocker(fromHeight, curHeight, blockerMaxGrade, CELL_DELTA)) return true;
+          if (PathNodeGrid.CheckForBlocker(fromHeight, mapMetaData.GetCellAt(prev + IncrementZ).cachedHeight, blockerMaxGrade, CELL_DELTA)) return true;
+          if (PathNodeGrid.CheckForBlocker(fromHeight, mapMetaData.GetCellAt(prev + DecrementZ).cachedHeight, blockerMaxGrade, CELL_DELTA)) return true;
+        } else if (cur.X == prev.X) {
+          if (PathNodeGrid.CheckForBlocker(fromHeight, curHeight, blockerMaxGrade, CELL_DELTA)) return true;
+          if (PathNodeGrid.CheckForBlocker(fromHeight, mapMetaData.GetCellAt(prev + DecrementX).cachedHeight, blockerMaxGrade, CELL_DELTA)) return true;
+          if (PathNodeGrid.CheckForBlocker(fromHeight, mapMetaData.GetCellAt(prev + IncrementX).cachedHeight, blockerMaxGrade, CELL_DELTA)) return true;
+        } else {
+          if (PathNodeGrid.CheckForBlocker(fromHeight, curHeight, blockerMaxGrade, CELL_DELTA_DIAG)) return true;
+          Point xStep = (cur.X > prev.X) ? IncrementX : DecrementX;
+          if (PathNodeGrid.CheckForBlocker(fromHeight, mapMetaData.GetCellAt(prev + xStep).cachedHeight, blockerMaxGrade, CELL_DELTA)) return true;
+          if (cur.Z > prev.Z) {
+            if (PathNodeGrid.CheckForBlocker(fromHeight, mapMetaData.GetCellAt(prev + IncrementZ).cachedHeight, blockerMaxGrade, CELL_DELTA)) return true;
+          } else if (cur.Z < prev.Z) {
+            if (PathNodeGrid.CheckForBlocker(fromHeight, mapMetaData.GetCellAt(prev + DecrementZ).cachedHeight, blockerMaxGrade, CELL_DELTA)) return true;
+          }
+        }
+        fromHeight = curHeight;
+      }
+
+      return false;
     }
 
     private static HexPoint3 NormalizeHex(HexPoint3 hex) {
