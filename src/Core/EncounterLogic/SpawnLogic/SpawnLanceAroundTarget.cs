@@ -93,6 +93,7 @@ namespace MissionControl.Logic {
       List<Vector3> candidates = new List<Vector3>(256);
       List<Vector3> failedAnchors = new List<Vector3>(24);
       int probeBudget = 180;
+      CandidateSpacingContext spacingContext = BuildCandidateSpacingContext(lance, lanceKey, orientationTarget, orientationTargetKey);
 
       for (int widen = 0; widen < 8 && probeBudget > 0; widen++) {
         candidates.Clear();
@@ -111,6 +112,7 @@ namespace MissionControl.Logic {
 
         if (candidates.Count > 0) {
           candidates.Shuffle();
+          PrioritiseCandidatesBySpacing(candidates, spacingContext, isLanceAnchor: true);
           if (TrySelectAndPackFromAnchors(lance, candidates, 8, orientationTarget, true, lookDirection, primaryReachTarget, secondaryReachTarget, ref probeBudget, allowMemberRepacking: fitLanceMembers, sharedFailedAnchors: failedAnchors)) {
             Main.Logger.Log("[SpawnLanceAroundTarget] Lance spawn complete");
             return true;
@@ -135,6 +137,7 @@ namespace MissionControl.Logic {
           bandEnd++;
         }
         ShuffleRange(closestToBand, 0, bandEnd);
+        PrioritiseCandidatesBySpacing(closestToBand, spacingContext, isLanceAnchor: true, count: bandEnd);
         if (TrySelectAndPackFromAnchors(lance, closestToBand, 8, orientationTarget, true, lookDirection, primaryReachTarget, secondaryReachTarget, ref probeBudget, allowMemberRepacking: fitLanceMembers, sharedFailedAnchors: failedAnchors)) {
           Main.Logger.Log("[SpawnLanceAroundTarget] Lance spawn complete (closest-to-band)");
           return true;

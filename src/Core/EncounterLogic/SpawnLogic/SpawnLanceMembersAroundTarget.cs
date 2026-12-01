@@ -109,6 +109,7 @@ namespace MissionControl.Logic {
       Vector3 capturedLookTargetPos = (lookTarget != null && lookTarget != lance)
         ? lookTarget.transform.position
         : orientationTargetPosition;
+      CandidateSpacingContext spacingContext = BuildCandidateSpacingContext(lance, lanceKey, orientationTarget, orientationTargetKey);
 
       bool committed = false;
       try {
@@ -156,6 +157,7 @@ namespace MissionControl.Logic {
             }
 
             ringCandidates.Shuffle();
+            PrioritiseCandidatesBySpacing(ringCandidates, spacingContext, isLanceAnchor: false);
             for (int i = 0; i < ringCandidates.Count && nextMember < profileSpawns.Count && probeBudget > 0; i++) {
               Vector3 hex = ringCandidates[i];
               if (!tried.Add(hex)) continue;
@@ -207,6 +209,7 @@ namespace MissionControl.Logic {
                 bandEnd++;
               }
               ShuffleRange(ringCandidates, 0, bandEnd);
+              PrioritiseCandidatesBySpacing(ringCandidates, spacingContext, isLanceAnchor: false, count: bandEnd);
 
               for (int i = 0; i < ringCandidates.Count && nextMember < profileSpawns.Count && probeBudget > 0; i++) {
                 Vector3 hex = ringCandidates[i];
@@ -248,8 +251,12 @@ namespace MissionControl.Logic {
 
         // Restore lance root to orientationTargetPosition (matching existing contract) while preserving placed child world positions
         SetLanceRootPreservingChildren(lance, orientationTargetPosition, spawnPoints);
-        Main.Logger.Log("[SpawnLanceMembersAroundTarget] Lance spawn complete");
+        Vector3 recordedAnchor = TryComputeInBoundsLanceCentroid(lance, MissionControl.Instance.EncounterLayerData, out Vector3 activeCentroid)
+          ? activeCentroid
+          : ComputePositionsCentroid(placed);
+        PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, recordedAnchor);
         committed = true;
+        Main.Logger.Log("[SpawnLanceMembersAroundTarget] Lance spawn complete");
         return true;
       } finally {
         if (!committed) {

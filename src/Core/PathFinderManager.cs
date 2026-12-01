@@ -67,6 +67,7 @@ namespace MissionControl {
     private SpawnNavigationMap spawnNavMap;
     private SpawnNavigationMap vehicleSpawnNavMap;
     private Dictionary<Vector3, Vector3> vehicleTargetCache;
+    private Dictionary<GameObject, Vector3> sessionPlacedLanceAnchors;
     private UnitSpawnPointGameLogic[] cachedUnitSpawns;
     private EncounterLayerData cachedUnitSpawnsLayer;
     private RaycastHit[] groundRaycastHits = new RaycastHit[32];
@@ -85,6 +86,7 @@ namespace MissionControl {
       spawnNavMap = null;
       vehicleSpawnNavMap = null;
       vehicleTargetCache?.Clear();
+      sessionPlacedLanceAnchors?.Clear();
       // pathFinderVehicle = CreatePathFindingVehicle();
     }
 
@@ -93,6 +95,7 @@ namespace MissionControl {
       spawnNavMap = null;
       vehicleSpawnNavMap = null;
       vehicleTargetCache?.Clear();
+      sessionPlacedLanceAnchors?.Clear();
       cachedUnitSpawns = null;
       cachedUnitSpawnsLayer = null;
       estimatesOfBadPathfings.Clear();
@@ -103,6 +106,7 @@ namespace MissionControl {
       spawnNavMap = null;
       vehicleSpawnNavMap = null;
       vehicleTargetCache?.Clear();
+      sessionPlacedLanceAnchors?.Clear();
       cachedUnitSpawns = null;
       cachedUnitSpawnsLayer = null;
       Array.Clear(overheadOverlapBuffer, 0, overheadOverlapBuffer.Length);
@@ -111,6 +115,34 @@ namespace MissionControl {
     }
 
     public bool IsSpawnSessionActive => isSpawnSessionActive;
+
+    internal void RecordPlacedLanceAnchor(GameObject lance, Vector3 anchorPosition) {
+      if (!isSpawnSessionActive || lance == null) return;
+      if (sessionPlacedLanceAnchors == null) {
+        sessionPlacedLanceAnchors = new Dictionary<GameObject, Vector3>(8);
+      }
+      sessionPlacedLanceAnchors[lance] = anchorPosition;
+    }
+
+    internal void RemovePlacedLanceAnchor(GameObject lance) {
+      if (lance == null || sessionPlacedLanceAnchors == null) return;
+      sessionPlacedLanceAnchors.Remove(lance);
+    }
+
+    internal bool HasPlacedLanceAnchor(GameObject lance) {
+      return isSpawnSessionActive && lance != null && sessionPlacedLanceAnchors != null && sessionPlacedLanceAnchors.ContainsKey(lance);
+    }
+
+    internal void CollectSessionPlacedLanceAnchors(GameObject excludeLance, List<Vector3> results) {
+      if (results == null) return;
+      results.Clear();
+      if (!isSpawnSessionActive || sessionPlacedLanceAnchors == null) return;
+      foreach (KeyValuePair<GameObject, Vector3> kvp in sessionPlacedLanceAnchors) {
+        if (kvp.Key != null && kvp.Key != excludeLance && kvp.Key.activeInHierarchy) {
+          results.Add(kvp.Value);
+        }
+      }
+    }
 
     public static void InvalidateNavigationMap() {
       if (instance == null) return;
@@ -1302,6 +1334,7 @@ namespace MissionControl {
       spawnNavMap = null;
       vehicleSpawnNavMap = null;
       vehicleTargetCache?.Clear();
+      sessionPlacedLanceAnchors?.Clear();
       cachedUnitSpawns = null;
       cachedUnitSpawnsLayer = null;
       estimatesOfBadPathfings.Clear();

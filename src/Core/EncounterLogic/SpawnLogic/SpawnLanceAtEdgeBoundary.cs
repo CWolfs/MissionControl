@@ -174,9 +174,11 @@ namespace MissionControl.Logic {
 
       List<Vector3> failedAnchors = new List<Vector3>(24);
       int probeBudget = 180;
+      CandidateSpacingContext spacingContext = BuildCandidateSpacingContext(lance, lanceKey, orientationTarget, orientationTargetKey);
 
       if (configuredEdgeCandidates.Count > 0) {
         configuredEdgeCandidates.Shuffle();
+        PrioritiseCandidatesBySpacing(configuredEdgeCandidates, spacingContext, isLanceAnchor: true);
         if (TrySelectAndPackFromAnchors(lance, configuredEdgeCandidates, 8, orientationTarget, useOrientationTarget, LookDirection.TOWARDS_TARGET, primaryReachTarget, secondaryReachTarget, ref probeBudget, sharedFailedAnchors: failedAnchors)) {
           Main.Logger.Log("[SpawnLanceAtEdgeOfBoundary] Lance spawn complete");
           return true;
@@ -185,6 +187,7 @@ namespace MissionControl.Logic {
 
       if (outerEdgeCandidates.Count > 0 && probeBudget > 0) {
         outerEdgeCandidates.Shuffle();
+        PrioritiseCandidatesBySpacing(outerEdgeCandidates, spacingContext, isLanceAnchor: true);
         if (TrySelectAndPackFromAnchors(lance, outerEdgeCandidates, 6, orientationTarget, useOrientationTarget, LookDirection.TOWARDS_TARGET, primaryReachTarget, secondaryReachTarget, ref probeBudget, sharedFailedAnchors: failedAnchors)) {
           Main.Logger.Log("[SpawnLanceAtEdgeOfBoundary] Lance spawn complete");
           return true;
@@ -195,6 +198,7 @@ namespace MissionControl.Logic {
         anywhereDistanceCandidates.Sort((a, b) => GetExposedEdgeDistance(new Vector2(a.x, a.z), usableRects).CompareTo(GetExposedEdgeDistance(new Vector2(b.x, b.z), usableRects)));
         int bandCount = Math.Min(anywhereDistanceCandidates.Count, 16);
         ShuffleRange(anywhereDistanceCandidates, 0, bandCount);
+        PrioritiseCandidatesBySpacing(anywhereDistanceCandidates, spacingContext, isLanceAnchor: true, count: bandCount);
         if (TrySelectAndPackFromAnchors(lance, anywhereDistanceCandidates, 6, orientationTarget, useOrientationTarget, LookDirection.TOWARDS_TARGET, primaryReachTarget, secondaryReachTarget, ref probeBudget, sharedFailedAnchors: failedAnchors)) {
           Main.Logger.Log("[SpawnLanceAtEdgeOfBoundary] Lance spawn complete");
           return true;
@@ -213,6 +217,7 @@ namespace MissionControl.Logic {
           bandEnd++;
         }
         ShuffleRange(relaxedDistanceEdgeCandidates, 0, bandEnd);
+        PrioritiseCandidatesBySpacing(relaxedDistanceEdgeCandidates, spacingContext, isLanceAnchor: true, count: bandEnd);
         if (TrySelectAndPackFromAnchors(lance, relaxedDistanceEdgeCandidates, 6, orientationTarget, useOrientationTarget, LookDirection.TOWARDS_TARGET, primaryReachTarget, secondaryReachTarget, ref probeBudget, sharedFailedAnchors: failedAnchors)) {
           Main.Logger.Log("[SpawnLanceAtEdgeOfBoundary] Lance spawn complete");
           return true;

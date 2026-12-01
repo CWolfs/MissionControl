@@ -44,6 +44,16 @@ namespace MissionControl.Logic {
       if (this.EncounterRules.ObjectLookup.TryGetValue(TargetLanceKey, out GameObject lance) && lance != null) {
         if (IsUnplacedGeneratedLance(lance)) return;
         RestoreSpawnPositions(lance);
+        RefreshRestoredLanceAnchor(lance);
+      }
+    }
+
+    protected void RefreshRestoredLanceAnchor(GameObject lance) {
+      if (lance == null) return;
+      if (TryComputeInBoundsLanceCentroid(lance, MissionControl.Instance.EncounterLayerData, out Vector3 restoredCentroid)) {
+        PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, restoredCentroid);
+      } else {
+        PathFinderManager.Instance.RemovePlacedLanceAnchor(lance);
       }
     }
 
@@ -87,6 +97,7 @@ namespace MissionControl.Logic {
         }
       } else if (lance != null) {
         RestoreSpawnPositions(lance);
+        RefreshRestoredLanceAnchor(lance);
         Main.LogDebug($"[{this.GetType().Name}] Cannot find valid spawn. Spawning at vanilla location for the encounter");
       }
 
@@ -196,6 +207,9 @@ namespace MissionControl.Logic {
           ringPathfindBudget -= (pathfindBefore - centerPathfindBudget);
           if (done) {
             SetLanceRootPreservingChildren(lance, spawnPoints[0].transform.position, spawnPoints);
+            if (TryComputeInBoundsLanceCentroid(lance, encounterLayerData, out Vector3 fallbackCentroid)) {
+              PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, fallbackCentroid);
+            }
             committed = true;
             return true;
           }
@@ -240,6 +254,9 @@ namespace MissionControl.Logic {
                 boundaryPathfindBudget -= (pathfindBefore - localPathfindBudget);
                 if (done) {
                   SetLanceRootPreservingChildren(lance, spawnPoints[0].transform.position, spawnPoints);
+                  if (TryComputeInBoundsLanceCentroid(lance, encounterLayerData, out Vector3 fallbackCentroid)) {
+                    PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, fallbackCentroid);
+                  }
                   committed = true;
                   return true;
                 }
@@ -248,6 +265,9 @@ namespace MissionControl.Logic {
 
             if (nextMemberIdx >= spawnPoints.Count) {
               SetLanceRootPreservingChildren(lance, spawnPoints[0].transform.position, spawnPoints);
+              if (TryComputeInBoundsLanceCentroid(lance, encounterLayerData, out Vector3 fallbackCentroid)) {
+                PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, fallbackCentroid);
+              }
               committed = true;
               return true;
             }
@@ -678,6 +698,7 @@ namespace MissionControl.Logic {
         }
 
         if (spawnPoints.Count == 0) {
+          PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, snappedAnchor);
           committed = true;
           return true;
         }
@@ -793,6 +814,7 @@ namespace MissionControl.Logic {
         }
 
         // Keep lance root at the verified anchor so distance/edge checks and non-spawn children remain exact
+        PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, snappedAnchor);
         committed = true;
         return true;
       } finally {
@@ -801,6 +823,255 @@ namespace MissionControl.Logic {
           RestoreAttemptFormation(lance);
         }
       }
+    }
+
+    protected const float SOFT_PLAYER_CLEARANCE_DIST = 250f;
+    protected const float SOFT_PLAYER_FALLBACK_CLEARANCE_DIST = 150f;
+    protected const float SOFT_ANCHOR_PLAYER_CLEARANCE_DIST = 285f;
+    protected const float SOFT_ANCHOR_PLAYER_FALLBACK_CLEARANCE_DIST = 180f;
+    protected const float SOFT_INTER_LANCE_ANCHOR_SPACING = 96f;
+
+    protected sealed class CandidateSpacingContext {
+      public List<Vector3> PlayerPoints { get; }
+      public List<Vector3> OtherLanceAnchors { get; }
+      internal List<Vector3>[] ScratchBuckets { get; set; }
+      public bool HasPreferences => (PlayerPoints != null && PlayerPoints.Count > 0) || (OtherLanceAnchors != null && OtherLanceAnchors.Count > 0);
+
+      public CandidateSpacingContext(List<Vector3> playerPoints, List<Vector3> otherLanceAnchors) {
+        PlayerPoints = playerPoints;
+        OtherLanceAnchors = otherLanceAnchors;
+      }
+    }
+
+    protected bool IsLanceHostileToPlayer(GameObject lance, string lanceKey) {
+      if (lance == null) return false;
+      GameObject playerLance = EncounterRules.SpawnerPlayerLanceGo;
+      if (playerLance != null) {
+        if (lance == playerLance || lance.transform.IsChildOf(playerLance.transform)) return false;
+      } else if (!string.IsNullOrEmpty(lanceKey) && IsLancePlayerLance(lanceKey)) {
+        return false;
+      }
+
+      LanceSpawnerGameLogic spawner = lance.GetComponent<LanceSpawnerGameLogic>();
+      if (spawner == null || string.IsNullOrEmpty(spawner.teamDefinitionGuid)) return false;
+
+      string teamGuid = spawner.teamDefinitionGuid;
+      string playerTeamGuid = EncounterRules.PLAYER_TEAM_ID;
+      if (playerLance != null) {
+        LanceSpawnerGameLogic playerSpawner = playerLance.GetComponent<LanceSpawnerGameLogic>();
+        if (playerSpawner != null && !string.IsNullOrEmpty(playerSpawner.teamDefinitionGuid)) {
+          playerTeamGuid = playerSpawner.teamDefinitionGuid;
+        }
+      }
+
+      CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
+      if (combatState?.HostilityMatrix != null) {
+        return combatState.HostilityMatrix.IsEnemy(playerTeamGuid, teamGuid);
+      }
+
+      return teamGuid == EncounterRules.TARGET_TEAM_ID
+        || teamGuid == EncounterRules.TARGETS_ALLY_TEAM_ID
+        || teamGuid == EncounterRules.HOSTILE_TO_ALL_TEAM_ID
+        || teamGuid == EncounterRules.PLAYER_2_TEAM_ID
+        || teamGuid == TeamDefinition.Player2SupportDefinitionGuid;
+    }
+
+    protected bool IsOrientationTargetPlayerLance(GameObject orientationTarget, string orientationTargetKey) {
+      GameObject playerLance = EncounterRules.SpawnerPlayerLanceGo;
+      if (playerLance != null) {
+        if (orientationTarget != null && (orientationTarget == playerLance || orientationTarget.transform.IsChildOf(playerLance.transform))) {
+          return true;
+        }
+        return string.Equals(orientationTargetKey, "SpawnerPlayerLance", StringComparison.Ordinal);
+      }
+      if (!string.IsNullOrEmpty(orientationTargetKey) && IsLancePlayerLance(orientationTargetKey)) return true;
+      return orientationTarget != null && orientationTarget.GetComponent<PlayerLanceSpawnerGameLogic>() != null;
+    }
+
+    protected CandidateSpacingContext BuildCandidateSpacingContext(
+      GameObject lance,
+      string lanceKey,
+      GameObject orientationTarget,
+      string orientationTargetKey
+    ) {
+      EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
+      HashSet<GameObject> targetedLances = CollectTargetedSpawnLances();
+
+      List<Vector3> playerPoints = null;
+      if (IsLanceHostileToPlayer(lance, lanceKey) && !IsOrientationTargetPlayerLance(orientationTarget, orientationTargetKey)) {
+        GameObject playerLance = EncounterRules.SpawnerPlayerLanceGo;
+        bool playerWaitingToMove = playerLance != null
+          && targetedLances.Contains(playerLance)
+          && !PathFinderManager.Instance.HasPlacedLanceAnchor(playerLance);
+        if (playerLance != null && !playerWaitingToMove) {
+          playerPoints = CollectInBoundsUnitPoints(playerLance, encounterLayerData, allowRootFallbackWhenNoSpawns: false);
+        }
+      }
+
+      List<Vector3> otherAnchors = new List<Vector3>(8);
+      PathFinderManager.Instance.CollectSessionPlacedLanceAnchors(lance, otherAnchors);
+
+      if (encounterLayerData != null) {
+        LanceSpawnerGameLogic[] allSpawners = encounterLayerData.GetComponentsInChildren<LanceSpawnerGameLogic>(false);
+        for (int i = 0; i < allSpawners.Length; i++) {
+          LanceSpawnerGameLogic spawner = allSpawners[i];
+          if (spawner == null) continue;
+          GameObject spawnerGo = spawner.gameObject;
+          if (spawnerGo == lance) continue;
+          if (PathFinderManager.Instance.HasPlacedLanceAnchor(spawnerGo)) continue;
+          // Marker-only check: never run this logic block's own snapshot heuristic against another spawner
+          if (spawnerGo.GetComponent<UnplacedGeneratedLanceMarker>() != null) continue;
+          if (targetedLances.Contains(spawnerGo)) continue;
+
+          if (TryComputeInBoundsLanceCentroid(spawnerGo, encounterLayerData, out Vector3 centroid)) {
+            otherAnchors.Add(centroid);
+          }
+        }
+      }
+
+      return new CandidateSpacingContext(playerPoints, otherAnchors);
+    }
+
+    protected static void PrioritiseCandidatesBySpacing(
+      List<Vector3> candidates,
+      CandidateSpacingContext context,
+      bool isLanceAnchor = true,
+      int count = -1
+    ) {
+      if (candidates == null || context == null || !context.HasPreferences) return;
+      int limit = (count < 0 || count > candidates.Count) ? candidates.Count : count;
+      if (limit <= 1) return;
+
+      List<Vector3> playerPoints = context.PlayerPoints;
+      List<Vector3> otherAnchors = context.OtherLanceAnchors;
+      bool checkPlayer = playerPoints != null && playerPoints.Count > 0;
+      bool checkLances = otherAnchors != null && otherAnchors.Count > 0;
+
+      float playerPrimaryDist = isLanceAnchor ? SOFT_ANCHOR_PLAYER_CLEARANCE_DIST : SOFT_PLAYER_CLEARANCE_DIST;
+      float playerSecondaryDist = isLanceAnchor ? SOFT_ANCHOR_PLAYER_FALLBACK_CLEARANCE_DIST : SOFT_PLAYER_FALLBACK_CLEARANCE_DIST;
+      float playerPrimarySqr = playerPrimaryDist * playerPrimaryDist;
+      float playerSecondarySqr = playerSecondaryDist * playerSecondaryDist;
+      float interLanceSqr = SOFT_INTER_LANCE_ANCHOR_SPACING * SOFT_INTER_LANCE_ANCHOR_SPACING;
+
+      List<Vector3>[] buckets = context.ScratchBuckets;
+      if (buckets == null) {
+        buckets = new List<Vector3>[6];
+        context.ScratchBuckets = buckets;
+      } else {
+        for (int b = 0; b < buckets.Length; b++) {
+          buckets[b]?.Clear();
+        }
+      }
+
+      for (int i = 0; i < limit; i++) {
+        Vector3 cand = candidates[i];
+
+        int playerTier = 0;
+        if (checkPlayer) {
+          float minPlayerSqr = GetMinFlatDistSqr(cand, playerPoints);
+          if (minPlayerSqr >= playerPrimarySqr) {
+            playerTier = 0;
+          } else if (minPlayerSqr >= playerSecondarySqr) {
+            playerTier = 1;
+          } else {
+            playerTier = 2;
+          }
+        }
+
+        int lanceTier = (checkLances && GetMinFlatDistSqr(cand, otherAnchors) < interLanceSqr) ? 1 : 0;
+        int bucketIdx = (playerTier * 2) + lanceTier;
+
+        List<Vector3> bucket = buckets[bucketIdx];
+        if (bucket == null) {
+          bucket = new List<Vector3>(32);
+          buckets[bucketIdx] = bucket;
+        }
+        bucket.Add(cand);
+      }
+
+      int writeIdx = 0;
+      for (int b = 0; b < buckets.Length; b++) {
+        List<Vector3> bucket = buckets[b];
+        if (bucket == null) continue;
+        for (int i = 0; i < bucket.Count; i++) {
+          candidates[writeIdx++] = bucket[i];
+        }
+      }
+    }
+
+    private static float GetMinFlatDistSqr(Vector3 candidate, List<Vector3> points) {
+      float minSqr = float.MaxValue;
+      for (int i = 0; i < points.Count; i++) {
+        float dx = candidate.x - points[i].x;
+        float dz = candidate.z - points[i].z;
+        float sqr = (dx * dx) + (dz * dz);
+        if (sqr < minSqr) minSqr = sqr;
+      }
+      return minSqr;
+    }
+
+    private HashSet<GameObject> CollectTargetedSpawnLances() {
+      HashSet<GameObject> targeted = new HashSet<GameObject>();
+      if (this.EncounterRules == null || this.EncounterRules.EncounterLogic == null || this.EncounterRules.ObjectLookup == null) {
+        return targeted;
+      }
+
+      for (int i = 0; i < this.EncounterRules.EncounterLogic.Count; i++) {
+        if (this.EncounterRules.EncounterLogic[i] is SpawnLanceLogic spawnLogic) {
+          string key = spawnLogic.TargetLanceKey;
+          if (!string.IsNullOrEmpty(key) && this.EncounterRules.ObjectLookup.TryGetValue(key, out GameObject go) && go != null) {
+            targeted.Add(go);
+          }
+        }
+      }
+      return targeted;
+    }
+
+    private static List<Vector3> CollectInBoundsUnitPoints(GameObject lance, EncounterLayerData encounterLayerData, bool allowRootFallbackWhenNoSpawns) {
+      List<Vector3> points = new List<Vector3>(4);
+      if (lance == null) return points;
+
+      UnitSpawnPointGameLogic[] spawns = lance.GetComponentsInChildren<UnitSpawnPointGameLogic>(false);
+      for (int i = 0; i < spawns.Length; i++) {
+        if (spawns[i] == null) continue;
+        Vector3 pos = spawns[i].transform.position;
+        if (encounterLayerData == null || encounterLayerData.IsInEncounterBounds(pos)) {
+          points.Add(pos);
+        }
+      }
+
+      if (points.Count == 0 && allowRootFallbackWhenNoSpawns && spawns.Length == 0) {
+        Vector3 rootPos = lance.transform.position;
+        if (encounterLayerData == null || encounterLayerData.IsInEncounterBounds(rootPos)) {
+          points.Add(rootPos);
+        }
+      }
+      return points;
+    }
+
+    protected static bool TryComputeInBoundsLanceCentroid(GameObject lance, EncounterLayerData encounterLayerData, out Vector3 centroid) {
+      centroid = Vector3.zero;
+      if (lance == null) return false;
+
+      List<Vector3> points = CollectInBoundsUnitPoints(lance, encounterLayerData, allowRootFallbackWhenNoSpawns: true);
+      if (points.Count == 0) return false;
+
+      centroid = ComputePositionsCentroid(points);
+      return true;
+    }
+
+    protected static Vector3 ComputePositionsCentroid(List<Vector3> positions) {
+      if (positions == null || positions.Count == 0) return Vector3.zero;
+      float sumX = 0f;
+      float sumY = 0f;
+      float sumZ = 0f;
+      for (int i = 0; i < positions.Count; i++) {
+        sumX += positions[i].x;
+        sumY += positions[i].y;
+        sumZ += positions[i].z;
+      }
+      float inv = 1f / positions.Count;
+      return new Vector3(sumX * inv, sumY * inv, sumZ * inv);
     }
 
     protected static UnitType GetSpawnPointUnitType(GameObject spawnPointGo) {
