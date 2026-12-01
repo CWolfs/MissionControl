@@ -16,6 +16,7 @@ namespace MissionControl.Result {
   public static class TeamRelationshipRefreshHelper {
     private static readonly FieldInfo AuraOwnerIsAllyField = AccessTools.Field(typeof(CombatAuraReticle), "ownerIsAlly");
     private static readonly FieldInfo IconTrackerIconField = AccessTools.Field(typeof(CombatHUDIconTracker), "Icon");
+    private static readonly FieldInfo PhaseTrackIconTrackersField = AccessTools.Field(typeof(CombatHUDPhaseTrack), "IconTrackers");
     private static readonly FieldInfo PhaseIconHostileAllField = AccessTools.Field(typeof(UILookAndColorConstants), "PhaseIconHostileAll");
     private static readonly FieldInfo PhaseIconEnemyField = AccessTools.Field(typeof(UILookAndColorConstants), "PhaseIconEnemy");
     private static readonly FieldInfo PhaseIconNeutralField = AccessTools.Field(typeof(UILookAndColorConstants), "PhaseIconNeutral");
@@ -65,6 +66,10 @@ namespace MissionControl.Result {
             : (combat.LocalPlayerTeam != null ? combat.LocalPlayerTeam.VisibilityToTarget(actor) : VisibilityLevel.None);
 
           actor.OnPlayerVisibilityChanged(newLevel);
+          if (actor.GameRep != null && actor.team != null) {
+            // Updates MechEdgeSelection _SelectedID on both the 3D outline and sensor blips (BlipObjectIdentified/BlipObjectUnknown)
+            actor.GameRep.SetHighlightColor(combat, actor.team);
+          }
           combat.MessageCenter?.PublishMessage(new PlayerVisibilityChangedMessage(actor.GUID));
           combat.MessageCenter?.PublishMessage(new CombatantSwitchedTeams(actor.GUID, actor.TeamId));
         }
@@ -75,6 +80,9 @@ namespace MissionControl.Result {
         for (int i = 0; i < miscCombatants.Count; i++) {
           ICombatant misc = miscCombatants[i];
           if (misc != null && !misc.IsDead) {
+            if (misc is BattleTech.Building building && building.GameRep != null && building.team != null) {
+              building.GameRep.SetHighlightColor(combat, building.team);
+            }
             combat.MessageCenter?.PublishMessage(new PlayerVisibilityChangedMessage(misc.GUID));
           }
         }
@@ -149,13 +157,21 @@ namespace MissionControl.Result {
       UIManager uiManager = LazySingletonBehavior<UIManager>.Instance;
       if (uiManager == null || uiManager.UILookAndColorConstants == null) return;
 
-      CombatHUDIconTracker[] trackers = UnityEngine.Object.FindObjectsOfType<CombatHUDIconTracker>();
+      // Prefer CombatHUDPhaseTrack.IconTrackers so hidden/unspotted trackers also get updated icon shapes
+      IList<CombatHUDIconTracker> trackers = null;
+      CombatHUDPhaseTrack phaseTrack = UnityEngine.Object.FindObjectOfType<CombatHUDPhaseTrack>();
+      if (phaseTrack != null && PhaseTrackIconTrackersField != null) {
+        trackers = PhaseTrackIconTrackersField.GetValue(phaseTrack) as List<CombatHUDIconTracker>;
+      }
+      if (trackers == null) {
+        trackers = UnityEngine.Object.FindObjectsOfType<CombatHUDIconTracker>();
+      }
       if (trackers == null) return;
 
       HostilityMatrix hostilityMatrix = combat.HostilityMatrix;
       UILookAndColorConstants constants = uiManager.UILookAndColorConstants;
 
-      for (int i = 0; i < trackers.Length; i++) {
+      for (int i = 0; i < trackers.Count; i++) {
         CombatHUDIconTracker tracker = trackers[i];
         if (tracker == null || tracker.Actor == null || tracker.Actor.team == null) continue;
 
