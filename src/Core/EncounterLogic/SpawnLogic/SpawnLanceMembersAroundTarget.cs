@@ -30,8 +30,8 @@ namespace MissionControl.Logic {
       this.orientationTargetKey = orientationTargetKey;
       this.lookTargetKey = lookTargetKey;
       this.lookDirection = lookDirection;
-      this.mustBeBeyondDistance = mustBeBeyondDistance;
-      this.mustBeWithinDistance = mustBeWithinDistance;
+      this.mustBeBeyondDistance = Mathf.Min(mustBeBeyondDistance, mustBeWithinDistance);
+      this.mustBeWithinDistance = Mathf.Max(mustBeBeyondDistance, mustBeWithinDistance);
     }
 
     public override string TargetLanceKey => lanceKey;
@@ -105,6 +105,7 @@ namespace MissionControl.Logic {
 
         float minDist = mustBeBeyondDistance;
         float maxDist = mustBeWithinDistance;
+        float maxDistCap = Mathf.Max(700f, mustBeWithinDistance);
         int nextMember = 0;
         bool requireNonTrivialSecondary = secondaryReachTarget.HasValue;
         int probeBudget = 180;
@@ -151,7 +152,57 @@ namespace MissionControl.Logic {
           }
 
           minDist = Mathf.Max(10f, minDist - 25f);
-          maxDist = Mathf.Min(700f, maxDist + 50f);
+          maxDist = Mathf.Min(maxDistCap, maxDist + 50f);
+        }
+
+        // Small-map / high-minDist fallback (e.g. Blackout 600-1000m on a 450x450 boundary):
+        // fill remaining members from untried reachable hexes ordered closest to the requested [min, max] band
+        if (nextMember < spawnPoints.Count && probeBudget > 0) {
+          ringCandidates.Clear();
+          for (int i = 0; i < reachableHexes.Count; i++) {
+            if (!tried.Contains(reachableHexes[i])) {
+              ringCandidates.Add(reachableHexes[i]);
+            }
+          }
+
+          if (ringCandidates.Count > 0) {
+            ringCandidates.Sort((a, b) => GetDistanceBandPenalty(a, orientationTargetPosition).CompareTo(GetDistanceBandPenalty(b, orientationTargetPosition)));
+
+            // Lightly shuffle within the best 48m penalty slice so members do not stack deterministically on one corner
+            float bestPenalty = GetDistanceBandPenalty(ringCandidates[0], orientationTargetPosition);
+            int bandEnd = 1;
+            while (bandEnd < ringCandidates.Count && bandEnd < 32) {
+              if (bandEnd >= spawnPoints.Count * 2 && GetDistanceBandPenalty(ringCandidates[bandEnd], orientationTargetPosition) > bestPenalty + 48f) {
+                break;
+              }
+              bandEnd++;
+            }
+            ShuffleRange(ringCandidates, 0, bandEnd);
+
+            for (int i = 0; i < ringCandidates.Count && nextMember < spawnPoints.Count && probeBudget > 0; i++) {
+              Vector3 hex = ringCandidates[i];
+              if (!tried.Add(hex)) continue;
+              if (IsTooCloseToPlacedHexes(hex, placed)) continue;
+
+              GameObject sp = spawnPoints[nextMember];
+              if (hex.IsTooCloseToAnotherSpawn(sp)) continue;
+              probeBudget--;
+              if (!PathFinderManager.Instance.IsHexValidForSpawnSession(
+                hex,
+                primaryReachTarget,
+                secondaryReachTarget,
+                ignoreSpawnGo: sp,
+                requireNonTrivialPrimary: true,
+                requireNonTrivialSecondary: requireNonTrivialSecondary)) {
+                continue;
+              }
+
+              sp.transform.position = hex;
+              RotateSpawnToPosition(sp, capturedLookTargetPos, lookDirection);
+              placed.Add(hex);
+              nextMember++;
+            }
+          }
         }
 
         if (nextMember < spawnPoints.Count) {
@@ -167,6 +218,23 @@ namespace MissionControl.Logic {
         if (!committed) {
           RestoreSpawnPositions(lance);
         }
+      }
+    }
+
+    private float GetDistanceBandPenalty(Vector3 candidate, Vector3 origin) {
+      float dist = candidate.DistanceFlat(origin);
+      if (dist < mustBeBeyondDistance) return mustBeBeyondDistance - dist;
+      if (dist > mustBeWithinDistance) return dist - mustBeWithinDistance;
+      return 0f;
+    }
+
+    private static void ShuffleRange(List<Vector3> list, int startIndex, int count) {
+      int end = System.Math.Min(list.Count, startIndex + count);
+      for (int i = end - 1; i > startIndex; i--) {
+        int j = UnityEngine.Random.Range(startIndex, i + 1);
+        Vector3 tmp = list[i];
+        list[i] = list[j];
+        list[j] = tmp;
       }
     }
 

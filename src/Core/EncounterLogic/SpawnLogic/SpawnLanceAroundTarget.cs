@@ -33,8 +33,8 @@ namespace MissionControl.Logic {
     public SpawnLanceAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, LookDirection lookDirection, float minDistance, float maxDistance, bool fitLanceMembers, bool clusterUnits, bool preferNearTargetFallback) : base(encounterRules) {
       this.lanceKey = lanceKey;
       this.orientationTargetKey = orientationTargetKey;
-      this.minDistanceFromTarget = minDistance;
-      this.maxDistanceFromTarget = maxDistance;
+      this.minDistanceFromTarget = Mathf.Min(minDistance, maxDistance);
+      this.maxDistanceFromTarget = Mathf.Max(minDistance, maxDistance);
       this.lookDirection = lookDirection;
       this.fitLanceMembers = fitLanceMembers;
       this.clusterUnits = clusterUnits;
@@ -121,7 +121,44 @@ namespace MissionControl.Logic {
         maxDist += 50f;
       }
 
+      // Small-map / tight-band fallback: pick from reachable hexes closest to the requested [min, max] band
+      // rather than dropping into unconstrained SpawnAnywhere (e.g. FireMission 500-700m on a 450x450 map)
+      if (probeBudget > 0 && reachableHexes.Count > 0) {
+        List<Vector3> closestToBand = new List<Vector3>(reachableHexes);
+        closestToBand.Sort((a, b) => GetDistanceBandPenalty(a).CompareTo(GetDistanceBandPenalty(b)));
+        float bestPenalty = GetDistanceBandPenalty(closestToBand[0]);
+        int bandEnd = 1;
+        while (bandEnd < closestToBand.Count && bandEnd < 24) {
+          if (bandEnd >= 8 && GetDistanceBandPenalty(closestToBand[bandEnd]) > bestPenalty + 48f) {
+            break;
+          }
+          bandEnd++;
+        }
+        ShuffleRange(closestToBand, 0, bandEnd);
+        if (TrySelectAndPackFromAnchors(lance, closestToBand, 8, orientationTarget, true, lookDirection, primaryReachTarget, secondaryReachTarget, ref probeBudget, allowMemberRepacking: fitLanceMembers, sharedFailedAnchors: failedAnchors)) {
+          Main.Logger.Log("[SpawnLanceAroundTarget] Lance spawn complete (closest-to-band)");
+          return true;
+        }
+      }
+
       return false;
+    }
+
+    private float GetDistanceBandPenalty(Vector3 candidate) {
+      float dist = candidate.DistanceFlat(validOrientationTargetPosition);
+      if (dist < minDistanceFromTarget) return minDistanceFromTarget - dist;
+      if (dist > maxDistanceFromTarget) return dist - maxDistanceFromTarget;
+      return 0f;
+    }
+
+    private static void ShuffleRange(List<Vector3> list, int startIndex, int count) {
+      int end = System.Math.Min(list.Count, startIndex + count);
+      for (int i = end - 1; i > startIndex; i--) {
+        int j = UnityEngine.Random.Range(startIndex, i + 1);
+        Vector3 tmp = list[i];
+        list[i] = list[j];
+        list[j] = tmp;
+      }
     }
 
     protected override bool GetObjectReferences() {

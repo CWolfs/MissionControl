@@ -148,6 +148,23 @@ namespace MissionControl {
       return navMap.TryGetReachableHexes(targetPosition, allowTargetZoneFallback, results);
     }
 
+    internal bool TryCanReachTargetInSession(
+      Vector3 candidatePosition,
+      Vector3 targetPosition,
+      bool allowTargetZoneFallback,
+      bool requireNonTrivialPath,
+      out bool reachable
+    ) {
+      reachable = false;
+      CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
+      EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
+      SpawnNavigationMap navMap = GetOrCreateSpawnNavigationMap(combatState, encounterLayerData, candidatePosition);
+      if (navMap == null) return false;
+
+      reachable = navMap.CanReachTarget(candidatePosition, targetPosition, allowTargetZoneFallback, requireNonTrivialPath, out _);
+      return true;
+    }
+
     public bool IsHexValidForSpawnSession(
       Vector3 candidatePosition,
       Vector3 primaryTarget,

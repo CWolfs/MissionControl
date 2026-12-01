@@ -287,27 +287,57 @@ namespace MissionControl.Logic {
       return true;
     }
 
+    private const int MIN_PLAYABLE_ANCHOR_COMPONENT_HEXES = 20;
+
     private bool TryFindVerifiedAnchor(GameObject targetGo, string keyPrefix, EncounterLayerData encounterLayerData, Vector3 connectivityReference, out Vector3 verifiedAnchor) {
       verifiedAnchor = Vector3.zero;
       if (targetGo == null) return false;
 
       CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
+      List<Vector3> componentScratch = new List<Vector3>(256);
 
-      // For a lance, prefer an actual child spawn point that is on the walkable path grid with valid neighbours (not an isolated ledge)
+      // For a lance, prefer an actual child spawn point that is on the playable landmass (not an isolated courtyard/ledge)
       List<GameObject> childSpawnPoints = targetGo.FindAllContains("SpawnPoint");
-      Vector3 firstWalkableCandidate = Vector3.zero;
-      bool hasWalkableCandidate = false;
+      Vector3 bestFallbackCandidate = Vector3.zero;
+      int bestFallbackComponentSize = -1;
+
+      bool EvaluateAnchorCandidate(GameObject ownerGo, Vector3 candidatePos) {
+        if (!encounterLayerData.IsInEncounterBounds(candidatePos)) return false;
+        if (!PathFinderManager.Instance.HasValidPathNodeAndNeighbours(combatState, candidatePos, UnitType.Mech)) return false;
+
+        if (connectivityReference != Vector3.zero) {
+          // Use session navigation map without unit-occupancy filtering so an active turret next to a PlotBase
+          // does not reject the plot reference anchor, while still requiring a non-trivial path to connectivityReference
+          if (PathFinderManager.Instance.TryCanReachTargetInSession(
+            candidatePos,
+            connectivityReference,
+            allowTargetZoneFallback: true,
+            requireNonTrivialPath: true,
+            out bool reachableInSession)) {
+            return reachableInSession;
+          }
+
+          return PathFinderManager.Instance.IsSpawnValid(ownerGo, candidatePos, connectivityReference, UnitType.Mech, keyPrefix);
+        }
+
+        // Without a connectivity reference, prefer a hex on a playable landmass (>= 20 hexes);
+        // if no session nav map is active, accept the first locally walkable candidate immediately
+        if (!PathFinderManager.Instance.TryGetReachableHexes(candidatePos, componentScratch, allowTargetZoneFallback: false)) {
+          return true;
+        }
+
+        int compSize = componentScratch.Count;
+        if (compSize > bestFallbackComponentSize) {
+          bestFallbackComponentSize = compSize;
+          bestFallbackCandidate = candidatePos;
+        }
+
+        return compSize >= MIN_PLAYABLE_ANCHOR_COMPONENT_HEXES;
+      }
 
       foreach (GameObject child in childSpawnPoints) {
         Vector3 childPos = child.transform.position.GetClosestHexLerpedPointOnGrid();
-        if (!encounterLayerData.IsInEncounterBounds(childPos)) continue;
-        if (!PathFinderManager.Instance.HasValidPathNodeAndNeighbours(combatState, childPos, UnitType.Mech)) continue;
-
-        if (!hasWalkableCandidate) {
-          firstWalkableCandidate = childPos;
-          hasWalkableCandidate = true;
-        }
-        if (connectivityReference == Vector3.zero || PathFinderManager.Instance.IsSpawnValid(child, childPos, connectivityReference, UnitType.Mech, keyPrefix)) {
+        if (EvaluateAnchorCandidate(child, childPos)) {
           verifiedAnchor = childPos;
           return true;
         }
@@ -315,52 +345,47 @@ namespace MissionControl.Logic {
 
       // Check the target's own snapped hex directly
       Vector3 rootPos = targetGo.transform.position.GetClosestHexLerpedPointOnGrid();
-      if (encounterLayerData.IsInEncounterBounds(rootPos) && PathFinderManager.Instance.HasValidPathNodeAndNeighbours(combatState, rootPos, UnitType.Mech)) {
-        if (!hasWalkableCandidate) {
-          firstWalkableCandidate = rootPos;
-          hasWalkableCandidate = true;
-        }
-        if (connectivityReference == Vector3.zero || PathFinderManager.Instance.IsSpawnValid(targetGo, rootPos, connectivityReference, UnitType.Mech, keyPrefix)) {
-          verifiedAnchor = rootPos;
-          return true;
-        }
-      }
-
-      if (hasWalkableCandidate) {
-        verifiedAnchor = firstWalkableCandidate;
+      if (EvaluateAnchorCandidate(targetGo, rootPos)) {
+        verifiedAnchor = rootPos;
         return true;
       }
 
-      // If the target itself sits on a non-walkable footprint (e.g. a large base plot whose centre is >25m inside impassable buildings),
-      // find the nearest walkable perimeter hex independently of the blocked centre, preferring one connected to the playable landmass
+      // Widen perimeter search around blocked/isolated plot footprints (radius 5 then radius 12 covers large urban bases),
+      // with separate per-pass budgets so disconnected inner courtyards cannot starve the outer ring search
       Vector3 referenceTarget = (childSpawnPoints.Count > 0)
         ? childSpawnPoints[0].transform.position.GetClosestHexLerpedPointOnGrid()
         : rootPos;
 
-      List<Vector3> nearbyHexes = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(referenceTarget, 5);
-      nearbyHexes.Sort((a, b) => (a - referenceTarget).sqrMagnitude.CompareTo((b - referenceTarget).sqrMagnitude));
-      int perimeterChecks = 0;
-      foreach (Vector3 rawHex in nearbyHexes) {
-        if (perimeterChecks >= 30) break;
-        Vector3 hex = rawHex.GetClosestHexLerpedPointOnGrid();
-        if (!encounterLayerData.IsInEncounterBounds(hex)) continue;
-        if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
+      int[] searchRadii = new int[] { 5, 12 };
+      int[] perPassBudgets = new int[] { 25, 25 };
+      HashSet<Vector3> checkedHexes = new HashSet<Vector3>();
 
-        perimeterChecks++;
-        if (!PathFinderManager.Instance.HasValidPathNodeAndNeighbours(combatState, hex, UnitType.Mech)) continue;
+      for (int pass = 0; pass < searchRadii.Length; pass++) {
+        List<Vector3> nearbyHexes = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(referenceTarget, searchRadii[pass]);
+        nearbyHexes.Sort((a, b) => {
+          float da = ((a.x - referenceTarget.x) * (a.x - referenceTarget.x)) + ((a.z - referenceTarget.z) * (a.z - referenceTarget.z));
+          float db = ((b.x - referenceTarget.x) * (b.x - referenceTarget.x)) + ((b.z - referenceTarget.z) * (b.z - referenceTarget.z));
+          return da.CompareTo(db);
+        });
 
-        if (!hasWalkableCandidate) {
-          firstWalkableCandidate = hex;
-          hasWalkableCandidate = true;
-        }
-        if (connectivityReference == Vector3.zero || PathFinderManager.Instance.IsSpawnValid(targetGo, hex, connectivityReference, UnitType.Mech, keyPrefix)) {
-          verifiedAnchor = hex;
-          return true;
+        int passChecks = 0;
+        for (int i = 0; i < nearbyHexes.Count && passChecks < perPassBudgets[pass]; i++) {
+          Vector3 hex = nearbyHexes[i].GetClosestHexLerpedPointOnGrid();
+          if (!checkedHexes.Add(hex)) continue;
+          if (!encounterLayerData.IsInEncounterBounds(hex)) continue;
+          if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
+
+          passChecks++;
+          if (EvaluateAnchorCandidate(targetGo, hex)) {
+            verifiedAnchor = hex;
+            return true;
+          }
         }
       }
 
-      if (hasWalkableCandidate) {
-        verifiedAnchor = firstWalkableCandidate;
+      // Only degrade to largest local component when no connectivityReference was supplied
+      if (connectivityReference == Vector3.zero && bestFallbackComponentSize >= 0) {
+        verifiedAnchor = bestFallbackCandidate;
         return true;
       }
 
