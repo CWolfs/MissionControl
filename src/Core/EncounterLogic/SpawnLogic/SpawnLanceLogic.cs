@@ -307,6 +307,13 @@ namespace MissionControl.Logic {
         );
       }
 
+      if (memberUnitType == UnitType.Vehicle) {
+        CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
+        if (combatState != null && !PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex, UnitType.Vehicle)) {
+          return false;
+        }
+      }
+
       remainingPathfindBudget--;
       if (!PathFinderManager.Instance.IsSpawnValid(spawnPoint, hex, primaryTarget, UnitType.Mech, spawnPoint.name)) {
         return false;
@@ -613,8 +620,11 @@ namespace MissionControl.Logic {
       List<Vector3> failedAnchors = sharedFailedAnchors ?? new List<Vector3>(maxAnchorsToTry);
       const float minFailedSpacingSqr = 48f * 48f;
       int attempts = 0;
+      int dryCheckBudget = Math.Max(maxAnchorsToTry * 8, 64);
+      CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
+      UnitType anchorDryProfile = LanceHasVehicles(lance) ? UnitType.Vehicle : UnitType.Mech;
 
-      for (int i = 0; i < candidateAnchors.Count && attempts < maxAnchorsToTry && localProbeBudget > 0; i++) {
+      for (int i = 0; i < candidateAnchors.Count && attempts < maxAnchorsToTry && localProbeBudget > 0 && dryCheckBudget > 0; i++) {
         Vector3 anchor = candidateAnchors[i];
 
         bool nearFailed = false;
@@ -627,6 +637,15 @@ namespace MissionControl.Logic {
           }
         }
         if (nearFailed) continue;
+
+        // Skip non-dry traversable hexes (e.g. bridges over deep water or street-connected urban building rooftops)
+        // before counting an anchor packing attempt, while bounding worst-case cold raycast scans
+        if (combatState != null) {
+          dryCheckBudget--;
+          if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, anchor, anchorDryProfile)) {
+            continue;
+          }
+        }
 
         attempts++;
         if (TryPackLanceAroundAnchor(lance, anchor, orientationTarget, rotateLance, lookDirection, primaryReachTarget, secondaryReachTarget, ref localProbeBudget, requireNonTrivialPrimary, allowMemberRepacking)) {

@@ -676,14 +676,11 @@ namespace MissionControl {
         }
       }
 
-      if (cellData.cachedSteepness > MAX_SLOPE_FOR_PATHFINDING) {
-        Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Spawn point of '{cellData.cachedSteepness}' is too steep (> {MAX_SLOPE_FOR_PATHFINDING}). Not a valid spawn");
+      float nonSessionMaxSlope = (type == UnitType.Vehicle) ? 30f : MAX_SLOPE_FOR_PATHFINDING;
+      if (!EvaluateDrySpawnLive(combatState, position, nonSessionMaxSlope)) {
+        Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Spawn point at '{position}' failed dry-spawn / surface validation. Not a valid spawn");
         return false;
       }
-
-      if (IsCellImpassableOrDeepWater(combatState, cellData, allowTraversableStructureOverWater: false)) return false;
-      if (cellData.cachedHeight > (cellData.terrainHeight + 50f)) return false;
-      if (HasTerrainHeightMismatch(combatState, cellData, position)) return false;
 
       float pathFindingZoneRadius = 25f;
       AbstractActor pathfindingActor = null;
@@ -930,6 +927,123 @@ namespace MissionControl {
       return false;
     }
 
+    private struct SupportingGroundHit {
+      public bool HasHit;
+      public float Height;
+      public bool IsTerrainHit;
+      public Collider Collider;
+      public ObstructionGameLogic Obstruction;
+      public bool HasCloseUnderlyingRealBuilding;
+    }
+
+    private static bool IsSafeRealBuilding(ObstructionGameLogic obs) {
+      return obs != null && !string.IsNullOrEmpty(obs.buildingDefId) && obs.IsRealBuilding;
+    }
+
+    private static bool IsKnownWalkableDeckDef(string buildingDefId) {
+      if (string.IsNullOrEmpty(buildingDefId)) return false;
+      return buildingDefId == ObstructionGameLogic.buildingdef_Road
+        || buildingDefId == ObstructionGameLogic.buildingDef_SolidGroundPlate
+        || buildingDefId == ObstructionGameLogic.buildingDef_SolidFoundation
+        || buildingDefId == ObstructionGameLogic.buildingdef_SolidIce;
+    }
+
+    private static bool IsSolidDesignMaskDef(string buildingDefId) {
+      return !string.IsNullOrEmpty(buildingDefId)
+        && buildingDefId.StartsWith(ObstructionGameLogic.buildingDef_SolidDesignMask, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static ObstructionGameLogic ResolveBuildingHitObstruction(CombatGameState combatState, BuildingRaycastHit hit) {
+      if (hit == null) return null;
+      if (hit.obstructionGameLogic != null) return hit.obstructionGameLogic;
+      if (combatState?.ItemRegistry != null && !string.IsNullOrEmpty(hit.buildingGuid)) {
+        return combatState.ItemRegistry.GetItemByGUID<ObstructionGameLogic>(hit.buildingGuid);
+      }
+      return null;
+    }
+
+    private static int GetSupportClassificationPriority(bool isTerrainHit, ObstructionGameLogic obs) {
+      if (obs != null) {
+        if (obs.isBridge) return 3;
+        if (IsSafeRealBuilding(obs)) return 4;
+        if (IsKnownWalkableDeckDef(obs.buildingDefId)) return 2;
+        if (IsSolidDesignMaskDef(obs.buildingDefId)) return 0;
+        return 1;
+      }
+      return isTerrainHit ? 2 : 1;
+    }
+
+    private bool IsUnsupportedBuildingSurface(
+      CombatGameState combatState,
+      MapTerrainDataCell cellData,
+      SupportingGroundHit supportHit,
+      out bool isPositivelyWalkableSurface
+    ) {
+      isPositivelyWalkableSurface = false;
+      ObstructionGameLogic colliderObs = supportHit.Obstruction;
+
+      // Explicit ObstructionGameLogic ownership takes precedence over layer-only terrain classification
+      if (colliderObs == null && supportHit.IsTerrainHit) {
+        isPositivelyWalkableSurface = true;
+        return false;
+      }
+
+      bool needsStackResolution = true;
+      if (colliderObs != null) {
+        if (colliderObs.isBridge) {
+          isPositivelyWalkableSurface = true;
+          return false;
+        }
+        if (IsSafeRealBuilding(colliderObs)) {
+          return true;
+        }
+        if (IsKnownWalkableDeckDef(colliderObs.buildingDefId)) {
+          isPositivelyWalkableSurface = true;
+          needsStackResolution = false;
+        } else {
+          // SolidDesignMask overlay or unresolved SolidObstruction: reject if a real building collider sits immediately underneath at this exact X/Z
+          if (supportHit.HasCloseUnderlyingRealBuilding) {
+            return true;
+          }
+          needsStackResolution = true;
+        }
+      } else if (supportHit.HasCloseUnderlyingRealBuilding) {
+        return true;
+      }
+
+      MapEncounterLayerDataCell encounterCell = cellData.MapEncounterLayerDataCell;
+      if (needsStackResolution && encounterCell != null && encounterCell.HasBuilding && encounterCell.buildingList != null) {
+        // Walk topmost-first over enabled building hits matching the selected support elevation
+        // (skipping SolidDesignMask overlays so a decal painted on a roof resolves the real building underneath)
+        List<BuildingRaycastHit> list = encounterCell.buildingList;
+        for (int i = list.Count - 1; i >= 0; i--) {
+          BuildingRaycastHit hit = list[i];
+          if (hit == null || !hit.enabled) continue;
+
+          float delta = hit.buildingHeight - supportHit.Height;
+          if (delta < -2.0f || delta > 3.5f) continue;
+
+          ObstructionGameLogic obs = ResolveBuildingHitObstruction(combatState, hit);
+          if (obs == null) continue;
+          if (IsSolidDesignMaskDef(obs.buildingDefId)) continue;
+
+          if (obs.isBridge) {
+            isPositivelyWalkableSurface = true;
+            return false;
+          }
+          if (IsSafeRealBuilding(obs)) {
+            return true;
+          }
+          if (IsKnownWalkableDeckDef(obs.buildingDefId)) {
+            isPositivelyWalkableSurface = true;
+            return false;
+          }
+        }
+      }
+
+      return false;
+    }
+
     private bool HasTerrainHeightMismatch(CombatGameState combatState, MapTerrainDataCell cellData, Vector3 position) {
       float mapMetaHeight = combatState.MapMetaData.GetLerpedHeightAt(position);
       bool hasBuilding = cellData.MapEncounterLayerDataCell != null && cellData.MapEncounterLayerDataCell.HasBuilding;
@@ -937,27 +1051,39 @@ namespace MissionControl {
         ? BUILDING_SAMPLE_OFFSET_DIAG * Mathf.Tan(Mathf.Clamp(cellData.cachedSteepness, 0f, MAX_SLOPE_FOR_PATHFINDING) * Mathf.Deg2Rad)
         : 0f);
 
-      float? liveGroundHeight = GetSupportingGroundHeight(position, mapMetaHeight);
-      if (!liveGroundHeight.HasValue) {
+      SupportingGroundHit supportHit = GetSupportingGroundHit(position, mapMetaHeight);
+      if (!supportHit.HasHit) {
         Main.LogDebug($"[PFM.HasTerrainHeightMismatch] No supporting ground collider found for MapMetaData height '{mapMetaHeight}' at '{position}'. Rejecting spawn.");
         return true;
       }
 
-      float heightDelta = Mathf.Abs(liveGroundHeight.Value - mapMetaHeight);
+      float heightDelta = Mathf.Abs(supportHit.Height - mapMetaHeight);
       if (heightDelta > maxMismatch) {
-        Main.LogDebug($"[PFM.HasTerrainHeightMismatch] Live ground height '{liveGroundHeight.Value}' differs from MapMetaData height '{mapMetaHeight}' by '{heightDelta}' (> {maxMismatch}) at '{position}'. Rejecting spawn.");
+        Main.LogDebug($"[PFM.HasTerrainHeightMismatch] Live ground height '{supportHit.Height}' differs from MapMetaData height '{mapMetaHeight}' by '{heightDelta}' (> {maxMismatch}) at '{position}'. Rejecting spawn.");
         return true;
       }
 
-      if (HasOverheadObstructionOverlap(position, liveGroundHeight.Value)) {
-        Main.LogDebug($"[PFM.HasTerrainHeightMismatch] Solid obstruction overlaps unit clearance above '{liveGroundHeight.Value}' at '{position}'. Rejecting spawn.");
+      if (IsUnsupportedBuildingSurface(combatState, cellData, supportHit, out bool isPositivelyWalkableSurface)) {
+        Main.LogDebug($"[PFM.HasTerrainHeightMismatch] Supporting surface at '{position}' (y={supportHit.Height}) is an intact real building rooftop. Rejecting spawn.");
+        return true;
+      }
+
+      // Keep the +50m elevation cap as a safety net for unlabelled/ambiguous colliders (e.g. SolidObstruction),
+      // while allowing positively identified walkable decks (terrain, bridges, urban streets/ground plates/foundations)
+      if (!isPositivelyWalkableSurface && cellData.cachedHeight > (cellData.terrainHeight + 50f)) {
+        Main.LogDebug($"[PFM.HasTerrainHeightMismatch] Unresolved elevated surface '{cellData.cachedHeight}' exceeds terrain '{cellData.terrainHeight}' by > 50m at '{position}'. Rejecting spawn.");
+        return true;
+      }
+
+      if (HasOverheadObstructionOverlap(position, supportHit.Height)) {
+        Main.LogDebug($"[PFM.HasTerrainHeightMismatch] Solid obstruction overlaps unit clearance above '{supportHit.Height}' at '{position}'. Rejecting spawn.");
         return true;
       }
 
       return false;
     }
 
-    private float? GetSupportingGroundHeight(Vector3 position, float referenceHeight) {
+    private SupportingGroundHit GetSupportingGroundHit(Vector3 position, float referenceHeight) {
       float rayOriginY = referenceHeight + SnapToTerrain.terrainDistance;
       Vector3 rayOrigin = new Vector3(position.x, rayOriginY, position.z);
       float rayDistance = SnapToTerrain.terrainDistance * 2f;
@@ -977,22 +1103,68 @@ namespace MissionControl {
         hitCount = hits.Length;
       }
 
-      float? highestSupportY = null;
+      // Order-independent selection: track absolute highest qualifying surface, highest real building, and highest verified deck separately
+      SupportingGroundHit highestOverall = default;
+      int highestOverallPriority = -1;
+      SupportingGroundHit highestRealBuilding = default;
+      float highestVerifiedDeckY = float.MinValue;
+
       for (int i = 0; i < hitCount; i++) {
         Collider hitCollider = hits[i].collider;
         if (!IsValidGroundCollider(hitCollider, out bool isTerrainHit)) continue;
-        if (!isTerrainHit
+
+        ObstructionGameLogic obs = hitCollider.GetComponentInParent<ObstructionGameLogic>();
+        bool genuineTerrain = isTerrainHit && obs == null;
+        if (!genuineTerrain
             && hits[i].point.y > referenceHeight + MAX_OVERHEAD_CLEARANCE
             && HasOpenClearanceBelow(hitCollider, position, referenceHeight, hits[i].point.y)) {
           continue;
         }
 
-        if (!highestSupportY.HasValue || hits[i].point.y > highestSupportY.Value) {
-          highestSupportY = hits[i].point.y;
+        float hitY = hits[i].point.y;
+        int priority = GetSupportClassificationPriority(genuineTerrain, obs);
+
+        if (!highestOverall.HasHit
+            || hitY > highestOverall.Height + 0.001f
+            || (Mathf.Abs(hitY - highestOverall.Height) <= 0.001f && priority > highestOverallPriority)) {
+          highestOverall.HasHit = true;
+          highestOverall.Height = hitY;
+          highestOverall.IsTerrainHit = genuineTerrain;
+          highestOverall.Collider = hitCollider;
+          highestOverall.Obstruction = obs;
+          highestOverallPriority = priority;
+        }
+
+        if (obs != null && !obs.isBridge && IsSafeRealBuilding(obs)) {
+          if (!highestRealBuilding.HasHit || hitY > highestRealBuilding.Height) {
+            highestRealBuilding.HasHit = true;
+            highestRealBuilding.Height = hitY;
+            highestRealBuilding.IsTerrainHit = false;
+            highestRealBuilding.Collider = hitCollider;
+            highestRealBuilding.Obstruction = obs;
+          }
+        } else if (genuineTerrain || (obs != null && (obs.isBridge || IsKnownWalkableDeckDef(obs.buildingDefId)))) {
+          if (hitY > highestVerifiedDeckY) {
+            highestVerifiedDeckY = hitY;
+          }
         }
       }
 
-      return highestSupportY;
+      if (!highestOverall.HasHit) return default;
+
+      // Deterministic 5 cm tie-break against the absolute highest elevation (never order-dependent)
+      if (highestRealBuilding.HasHit && highestRealBuilding.Height >= highestOverall.Height - 0.05f) {
+        return highestRealBuilding;
+      }
+
+      // Record if a real building sits immediately below an overlay/ambiguous cap with no verified walkable deck between them
+      if (highestRealBuilding.HasHit
+          && highestRealBuilding.Height >= highestOverall.Height - 1.5f
+          && highestRealBuilding.Height > highestVerifiedDeckY + 0.05f) {
+        highestOverall.HasCloseUnderlyingRealBuilding = true;
+      }
+
+      return highestOverall;
     }
 
     private bool HasOpenClearanceBelow(Collider roofCollider, Vector3 position, float referenceHeight, float roofY) {
@@ -1053,12 +1225,12 @@ namespace MissionControl {
     }
 
     internal bool EvaluateDrySpawnLive(CombatGameState combatState, Vector3 position, float? maxSlopeOverride = null) {
+      if (combatState?.MapMetaData == null) return false;
       MapTerrainDataCell cellData = combatState.MapMetaData.GetCellAt(position);
       if (cellData == null) return false;
       float maxSlope = maxSlopeOverride ?? MAX_SLOPE_FOR_PATHFINDING;
       if (cellData.cachedSteepness > maxSlope) return false;
       if (IsCellImpassableOrDeepWater(combatState, cellData, allowTraversableStructureOverWater: false)) return false;
-      if (cellData.cachedHeight > (cellData.terrainHeight + 50f)) return false;
       if (HasTerrainHeightMismatch(combatState, cellData, position)) return false;
       return true;
     }
