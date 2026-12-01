@@ -128,7 +128,7 @@ namespace MissionControl.Logic {
         if (candidates.Count > 0) {
           candidates.Shuffle();
           PrioritiseCandidatesBySpacing(candidates, spacingContext, isLanceAnchor: true);
-          if (TrySelectAndPackFromAnchors(lance, candidates, 8, orientationTarget, useOrientationTarget, LookDirection.TOWARDS_TARGET, primaryReachTarget, secondaryReachTarget, ref probeBudget, sharedFailedAnchors: failedAnchors)) {
+          if (TrySelectAndPackFromAnchors(lance, candidates, 8, orientationTarget, useOrientationTarget, LookDirection.TOWARDS_TARGET, primaryReachTarget, secondaryReachTarget, ref probeBudget, requireNonTrivialPrimary: true, allowMemberRepacking: true, sharedFailedAnchors: failedAnchors, spacingContext: spacingContext)) {
             Main.Logger.Log("[SpawnLanceAnywhere] Lance spawn complete");
             return true;
           }
