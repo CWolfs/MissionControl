@@ -106,6 +106,7 @@ namespace MissionControl.EncounterFactories {
       unitSpawnPoint.encounterObjectGuid = encounterObjectGuid;
 
       unitSpawnPointGo.AddComponent<SnapToTerrain>();
+      PathFinderManager.InvalidateSpawnPointCache();
 
       return unitSpawnPoint;
     }

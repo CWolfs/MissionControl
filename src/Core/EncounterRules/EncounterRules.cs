@@ -155,12 +155,16 @@ namespace MissionControl.Rules {
       }
 
       if (State == EncounterState.RUNNING) {
+        PathFinderManager.Instance.BeginSpawnSession();
         try {
           foreach (SceneManipulationLogic sceneManipulationLogic in logicBlocks) {
+            PathFinderManager.InvalidateSpawnPointCache();
             sceneManipulationLogic.Run(payload);
           }
         } catch (Exception e) {
           Main.Logger.LogError($"[{this.GetType().Name}] Encounter has failed. A LogicBlock failed. Full stack trace - {e}");
+        } finally {
+          PathFinderManager.Instance.EndSpawnSession();
         }
       } else {
         Main.Logger.LogError($"[{this.GetType().Name}] Encounter has failed");

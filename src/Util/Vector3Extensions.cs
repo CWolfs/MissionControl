@@ -24,20 +24,25 @@ public static class Vector3Extensions {
     return origin;
   }
 
-  // TODO: Find a better way to do this that caches things in a good way. Not so easy as new spawns can be created at any point
   public static bool IsTooCloseToAnotherSpawn(this Vector3 position, GameObject ignoreGo = null) {
-    UnitSpawnPointGameLogic[] unitSpawns = MissionControl.MissionControl.Instance.EncounterLayerData.GetComponentsInChildren<UnitSpawnPointGameLogic>();
-    // MissionControl.Main.LogDebug($"[IsTooCloseToAnotherSpawn] There are {unitSpawns.Length} unit spawns found.");
+    EncounterLayerData encounterLayerData = MissionControl.MissionControl.Instance.EncounterLayerData;
+    if (encounterLayerData == null) return false;
 
-    foreach (UnitSpawnPointGameLogic unitSpawn in unitSpawns) {
+    UnitSpawnPointGameLogic[] unitSpawns = MissionControl.PathFinderManager.GetUnitSpawnPointsForOccupancyCheck(encounterLayerData);
+    const float minDistSqr = 13f * 13f;
+
+    Transform layerTransform = encounterLayerData.transform;
+    for (int i = 0; i < unitSpawns.Length; i++) {
+      UnitSpawnPointGameLogic unitSpawn = unitSpawns[i];
+      if (unitSpawn == null || !unitSpawn.gameObject.activeInHierarchy || !unitSpawn.transform.IsChildOf(layerTransform)) continue;
+
       // Guard: Ignore the object that the position originated from
       if ((ignoreGo != null) && (unitSpawn.gameObject == ignoreGo)) {
-        // MissionControl.Main.LogDebug($"[IsTooCloseToAnotherSpawn] Checked target position '{position}' and found object the position originated from. Safely ignoring this for '{unitSpawn.name}'");
         continue;
       }
 
-      float distance = Vector3.Distance(unitSpawn.transform.position, position);
-      if (distance < 13) {
+      Vector3 delta = unitSpawn.transform.position - position;
+      if (delta.sqrMagnitude < minDistSqr) {
         MissionControl.Main.LogDebug($"[IsTooCloseToAnotherSpawn] Too close to another spawn. Focus target is '{position}' and checked against '{unitSpawn.transform.position}'");
         return true;
       }

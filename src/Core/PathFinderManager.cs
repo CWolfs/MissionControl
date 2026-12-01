@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 
 using BattleTech;
 using BattleTech.Rendering.UrbanWarfare;
@@ -27,6 +28,9 @@ namespace MissionControl {
     private const float MAX_TERRAIN_HEIGHT_MISMATCH = 1.0f;
     private const float BUILDING_SAMPLE_OFFSET_DIAG = 2.13f; // 1.5m X/Z building raycast offset in MapMetaDataExporter
     private const float MAX_OVERHEAD_CLEARANCE = 15f;
+    private const int MAX_PHYSICS_BUFFER_SIZE = 1024;
+    private static readonly FieldInfo PathNodeGridOpenField = AccessTools.Field(typeof(PathNodeGrid), "open");
+    private static readonly MethodInfo AbstractActorSubscribeMessagesMethod = AccessTools.Method(typeof(AbstractActor), "SubscribeMessages");
     private static bool layersInitialised = false;
     private static int terrainLayer = -1;
     private static int obstructionLayer = -1;
@@ -53,6 +57,12 @@ namespace MissionControl {
     }
 
     private Mech pathFinderMech;
+    private bool pathFinderMechInitialised = false;
+    private bool isSpawnSessionActive = false;
+    private UnitSpawnPointGameLogic[] cachedUnitSpawns;
+    private EncounterLayerData cachedUnitSpawnsLayer;
+    private RaycastHit[] groundRaycastHits = new RaycastHit[32];
+    private Collider[] overheadOverlapBuffer = new Collider[32];
     // private Vehicle pathFinderVehicle;
 
     private Dictionary<string, float> estimatesOfBadPathfings = new Dictionary<string, float>();
@@ -63,7 +73,42 @@ namespace MissionControl {
 
     public void Init() {
       pathFinderMech = CreatePathFinderMech();
+      pathFinderMechInitialised = false;
       // pathFinderVehicle = CreatePathFindingVehicle();
+    }
+
+    public void BeginSpawnSession() {
+      isSpawnSessionActive = true;
+      cachedUnitSpawns = null;
+      cachedUnitSpawnsLayer = null;
+      estimatesOfBadPathfings.Clear();
+    }
+
+    public void EndSpawnSession() {
+      isSpawnSessionActive = false;
+      cachedUnitSpawns = null;
+      cachedUnitSpawnsLayer = null;
+      Array.Clear(overheadOverlapBuffer, 0, overheadOverlapBuffer.Length);
+      Array.Clear(groundRaycastHits, 0, groundRaycastHits.Length);
+      Reset();
+    }
+
+    public static void InvalidateSpawnPointCache() {
+      if (instance == null) return;
+      instance.cachedUnitSpawns = null;
+      instance.cachedUnitSpawnsLayer = null;
+    }
+
+    public static UnitSpawnPointGameLogic[] GetUnitSpawnPointsForOccupancyCheck(EncounterLayerData encounterLayerData) {
+      if (encounterLayerData == null) return Array.Empty<UnitSpawnPointGameLogic>();
+      if (instance != null && instance.isSpawnSessionActive) {
+        if (instance.cachedUnitSpawns == null || instance.cachedUnitSpawnsLayer != encounterLayerData) {
+          instance.cachedUnitSpawns = encounterLayerData.GetComponentsInChildren<UnitSpawnPointGameLogic>(true);
+          instance.cachedUnitSpawnsLayer = encounterLayerData;
+        }
+        return instance.cachedUnitSpawns;
+      }
+      return encounterLayerData.GetComponentsInChildren<UnitSpawnPointGameLogic>(false);
     }
 
     private Mech CreatePathFinderMech() {
@@ -121,6 +166,7 @@ namespace MissionControl {
 
     private AbstractActor GetPathFindingActor(UnitType type) {
       if (type == UnitType.Mech) {
+        if (pathFinderMech == null) Init();
         return pathFinderMech;
         // } else if (type == UnitType.Vehicle) {
         //   return pathFinderVehicle;
@@ -129,15 +175,36 @@ namespace MissionControl {
       return null;
     }
 
+    private void RemovePathingFromManager(AbstractActor pathfindingActor) {
+      if (pathfindingActor?.Pathing == null || pathfindingActor.Combat?.PathingManager == null) return;
+      pathfindingActor.Combat.PathingManager.PathsToBuild.Remove(pathfindingActor.Pathing);
+      pathfindingActor.Combat.PathingManager.BlockingPaths.Remove(pathfindingActor.Pathing);
+    }
+
     private void SetupPathfindingActor(Vector3 position, AbstractActor pathfindingActor) {
-      if (pathfindingActor.GameRep == null) {
-        pathfindingActor.Init(position, 0, true);
-        pathfindingActor.InitGameRep(null);
+      if (!pathFinderMechInitialised && ReferenceEquals(pathfindingActor, pathFinderMech)) {
+        pathfindingActor.Init(position, 0, false);
+        pathFinderMechInitialised = true;
+        UnsubscribePathfinders();
       } else {
         pathfindingActor.CurrentPosition = position;
-        pathfindingActor.GameRep.transform.position = position;
-        pathfindingActor.ResetPathing(false);
       }
+
+      if (pathfindingActor.GameRep == null) {
+        pathfindingActor.InitGameRep(null);
+      } else {
+        pathfindingActor.GameRep.transform.position = position;
+      }
+
+      pathfindingActor.Pathing.SetWalking();
+      pathfindingActor.Pathing.CurrentGrid.ResetPathGrid(
+        position,
+        0f,
+        pathfindingActor.PathingCaps,
+        pathfindingActor.MaxWalkDistance,
+        MoveType.Walking
+      );
+      RemovePathingFromManager(pathfindingActor);
     }
 
     public bool IsSpawnValid(GameObject spawnGo, Vector3 position, Vector3 validityPosition, UnitType type, string identifier) {
@@ -178,12 +245,14 @@ namespace MissionControl {
       } catch (Exception e) {
         Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Caught error in 'pathfinderPathGrid.GetValidPathNodeAt' chunk. Flagging as invalid spawn. Select a new spawn point. {e.Message}, {e.StackTrace}");
         WasABadPathfindTest(validityPosition);
+        CleanupStandaloneReps();
         return false;
       }
 
       if (positionPathNode == null) {
         Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] PositionPathNode not set from 'pathfinderPathGrid.GetValidPathNodeAt'. No valid path found so not a valid spawn.");
         WasABadPathfindTest(validityPosition);
+        CleanupStandaloneReps();
         return false;
       }
 
@@ -213,12 +282,14 @@ namespace MissionControl {
         // I need a way to hard abort out of this and either use the original origin of the focus or trigger the rule logic again (random, around a position etc)
         Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Caught error in 'DynamicLongRangePathfinder' chunk. Flagging as invalid spawn. Select a new spawn point. {e.Message}, {e.StackTrace}");
         WasABadPathfindTest(validityPosition);
+        CleanupStandaloneReps();
         return false;
       }
 
       if (path == null) {
         Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Path not set from DynamicLongRangePathfinder so not a valid spawn.");
         WasABadPathfindTest(validityPosition);
+        CleanupStandaloneReps();
         return false;
       }
 
@@ -239,10 +310,10 @@ namespace MissionControl {
         Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Last point is '{path[path.Count - 1]}', Validity position is '{validityPosition}'");
         Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Distance from last path to valdity position is: '{(path[path.Count - 1].DistanceFlat(validityPosition))}' and is it within zone radius? '{(path[path.Count - 1].DistanceFlat(validityPosition) <= pathFindingZoneRadius)}'");
         Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Has valid long range path finding");
-        if (HasValidNeighbours(positionPathNode, validityPosition, type)) {
+        if (HasValidNeighboursOnPreparedGrid(pathfindingActor, positionPathNode)) {
           Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Has at least two valid neighbours");
 
-          if (HasValidLocalPathfinding(positionPathNode, validityPosition, type)) {
+          if (HasValidLocalPathfindingOnPreparedGrid(pathfindingActor, validityPosition)) {
             Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Has a valid path");
             Reset();
             Main.LogDebug($"-------- END [PFM.IsSpawnValid] [{identifier}] END --------");
@@ -436,10 +507,25 @@ namespace MissionControl {
     private float? GetSupportingGroundHeight(Vector3 position, float referenceHeight) {
       float rayOriginY = referenceHeight + SnapToTerrain.terrainDistance;
       Vector3 rayOrigin = new Vector3(position.x, rayOriginY, position.z);
-      RaycastHit[] hits = Physics.RaycastAll(rayOrigin, Vector3.down, SnapToTerrain.terrainDistance * 2f, GroundRaycastMask, QueryTriggerInteraction.Ignore);
+      float rayDistance = SnapToTerrain.terrainDistance * 2f;
+
+      int hitCount;
+      while (true) {
+        hitCount = Physics.RaycastNonAlloc(rayOrigin, Vector3.down, groundRaycastHits, rayDistance, GroundRaycastMask, QueryTriggerInteraction.Ignore);
+        if (hitCount < groundRaycastHits.Length || groundRaycastHits.Length >= MAX_PHYSICS_BUFFER_SIZE) {
+          break;
+        }
+        groundRaycastHits = new RaycastHit[Math.Min(groundRaycastHits.Length * 2, MAX_PHYSICS_BUFFER_SIZE)];
+      }
+
+      RaycastHit[] hits = groundRaycastHits;
+      if (hitCount >= groundRaycastHits.Length) {
+        hits = Physics.RaycastAll(rayOrigin, Vector3.down, rayDistance, GroundRaycastMask, QueryTriggerInteraction.Ignore);
+        hitCount = hits.Length;
+      }
 
       float? highestSupportY = null;
-      for (int i = 0; i < hits.Length; i++) {
+      for (int i = 0; i < hitCount; i++) {
         Collider hitCollider = hits[i].collider;
         if (!IsValidGroundCollider(hitCollider, out bool isTerrainHit)) continue;
         if (!isTerrainHit
@@ -473,9 +559,23 @@ namespace MissionControl {
       const float capsuleRadius = 1.5f;
       Vector3 bottom = new Vector3(position.x, groundHeight + 3.0f, position.z);
       Vector3 top = new Vector3(position.x, groundHeight + MAX_OVERHEAD_CLEARANCE - capsuleRadius, position.z);
-      Collider[] overlaps = Physics.OverlapCapsule(bottom, top, capsuleRadius, GroundRaycastMask, QueryTriggerInteraction.Ignore);
 
-      for (int i = 0; i < overlaps.Length; i++) {
+      int overlapCount;
+      while (true) {
+        overlapCount = Physics.OverlapCapsuleNonAlloc(bottom, top, capsuleRadius, overheadOverlapBuffer, GroundRaycastMask, QueryTriggerInteraction.Ignore);
+        if (overlapCount < overheadOverlapBuffer.Length || overheadOverlapBuffer.Length >= MAX_PHYSICS_BUFFER_SIZE) {
+          break;
+        }
+        overheadOverlapBuffer = new Collider[Math.Min(overheadOverlapBuffer.Length * 2, MAX_PHYSICS_BUFFER_SIZE)];
+      }
+
+      Collider[] overlaps = overheadOverlapBuffer;
+      if (overlapCount >= overheadOverlapBuffer.Length) {
+        overlaps = Physics.OverlapCapsule(bottom, top, capsuleRadius, GroundRaycastMask, QueryTriggerInteraction.Ignore);
+        overlapCount = overlaps.Length;
+      }
+
+      for (int i = 0; i < overlapCount; i++) {
         if (!IsValidGroundCollider(overlaps[i], out bool isTerrainHit)) continue;
         if (isTerrainHit) continue;
         return true;
@@ -507,7 +607,7 @@ namespace MissionControl {
           Reset();
           return false;
         }
-        bool hasNeighbours = HasValidNeighbours(positionPathNode, position, type);
+        bool hasNeighbours = HasValidNeighboursOnPreparedGrid(pathfindingActor, positionPathNode);
         Reset();
         return hasNeighbours;
       } catch (Exception e) {
@@ -517,18 +617,9 @@ namespace MissionControl {
       }
     }
 
-    private bool HasValidLocalWalkingRoute(CombatGameState combatState, Vector3 fromPos, Vector3 toPos, UnitType type) {
-      AbstractActor pathfindingActor = GetPathFindingActor(type);
-      if (pathfindingActor == null) return false;
-
-      SetupPathfindingActor(fromPos, pathfindingActor);
-      pathfindingActor.Pathing.SetWalking();
+    private bool HasValidLocalWalkingRouteOnPreparedGrid(CombatGameState combatState, AbstractActor pathfindingActor, Vector3 toPos) {
       PathNodeGrid pathGrid = pathfindingActor.Pathing.CurrentGrid;
-      PathNode startNode = pathGrid.GetValidPathNodeAt(fromPos, pathfindingActor.Pathing.MaxCost);
-      if (startNode == null) return false;
-
-      // Expand only the walking grid rather than sprinting/backwards grids
-      AccessTools.Field(typeof(PathNodeGrid), "open").SetValue(pathGrid, new List<PathNode>() { startNode });
+      // Continue expanding only the walking grid rather than sprinting/backwards grids
       pathGrid.UpdateBuild(10000);
       float maxStepCost = Mathf.Min(pathfindingActor.MaxWalkDistance, MIN_MECH_WALK_DISTANCE);
       PathNode targetNode = pathGrid.GetValidPathNodeAt(toPos, maxStepCost);
@@ -557,39 +648,33 @@ namespace MissionControl {
 
       try {
         SetupPathfindingActor(position, pathfindingActor);
-        pathfindingActor.Pathing.SetWalking();
         PathNodeGrid pathGrid = pathfindingActor.Pathing.CurrentGrid;
         PathNode positionPathNode = pathGrid.GetValidPathNodeAt(position, pathfindingActor.Pathing.MaxCost);
-        if (positionPathNode == null || !HasValidNeighbours(positionPathNode, targetPosition, type)) {
+        if (positionPathNode == null || !HasValidNeighboursOnPreparedGrid(pathfindingActor, positionPathNode)) {
           Reset();
           return false;
         }
 
-        bool localRouteValid = HasValidLocalWalkingRoute(combatState, position, targetPosition, type);
+        bool localRouteValid = HasValidLocalWalkingRouteOnPreparedGrid(combatState, pathfindingActor, targetPosition);
         if (!localRouteValid) {
           // If the local grid rejected targetPosition (e.g. occupied by a live actor or longer detour), try exact-goal long-range FindPath
-          SetupPathfindingActor(position, pathfindingActor);
-          pathfindingActor.Pathing.SetWalking();
-          PathNode startNode = pathfindingActor.Pathing.CurrentGrid.GetValidPathNodeAt(position, pathfindingActor.Pathing.MaxCost);
-          if (startNode != null) {
-            DynamicLongRangePathfinder.PointWithCost startPwc = new DynamicLongRangePathfinder.PointWithCost(
-              combatState.HexGrid.GetClosestHexPoint3OnGrid(startNode.Position),
-              0,
-              (targetPosition - startNode.Position).magnitude
-            );
-            HBS.Math.HexPoint3 goalHex = combatState.HexGrid.GetClosestHexPoint3OnGrid(targetPosition);
-            List<DynamicLongRangePathfinder.PointWithCost> rawPath = DynamicLongRangePathfinder.FindPath(
-              new List<DynamicLongRangePathfinder.PointWithCost>() { startPwc },
-              goalHex,
-              pathfindingActor,
-              MoveType.Walking,
-              0f,
-              actorAware: false
-            );
-            if (rawPath != null && rawPath.Count > 1 && rawPath[rawPath.Count - 1].point.Equals(goalHex)) {
-              List<Vector3> fallbackPath = rawPath.ConvertAll(p => combatState.HexGrid.HexPoint3ToCartesianWorld(p.point));
-              localRouteValid = !HasPathImpassableOrDeepWaterTiles(combatState, pathfindingActor.Pathing.CurrentGrid, fallbackPath, targetPosition);
-            }
+          DynamicLongRangePathfinder.PointWithCost startPwc = new DynamicLongRangePathfinder.PointWithCost(
+            combatState.HexGrid.GetClosestHexPoint3OnGrid(positionPathNode.Position),
+            0,
+            (targetPosition - positionPathNode.Position).magnitude
+          );
+          HBS.Math.HexPoint3 goalHex = combatState.HexGrid.GetClosestHexPoint3OnGrid(targetPosition);
+          List<DynamicLongRangePathfinder.PointWithCost> rawPath = DynamicLongRangePathfinder.FindPath(
+            new List<DynamicLongRangePathfinder.PointWithCost>() { startPwc },
+            goalHex,
+            pathfindingActor,
+            MoveType.Walking,
+            0f,
+            actorAware: false
+          );
+          if (rawPath != null && rawPath.Count > 1 && rawPath[rawPath.Count - 1].point.Equals(goalHex)) {
+            List<Vector3> fallbackPath = rawPath.ConvertAll(p => combatState.HexGrid.HexPoint3ToCartesianWorld(p.point));
+            localRouteValid = !HasPathImpassableOrDeepWaterTiles(combatState, pathfindingActor.Pathing.CurrentGrid, fallbackPath, targetPosition);
           }
         }
         Reset();
@@ -640,18 +725,17 @@ namespace MissionControl {
       return !obstruction.IsRealBuilding;
     }
 
-    public bool HasValidNeighbours(PathNode positionNode, Vector3 validityPosition, UnitType type) {
+    private bool HasValidNeighboursOnPreparedGrid(AbstractActor pathfindingActor, PathNode positionNode) {
       int count = 0;
-      AbstractActor pathfindingActor = GetPathFindingActor(type);
-      SetupPathfindingActor(positionNode.Position, pathfindingActor);
-
-      AccessTools.Field(typeof(PathNodeGrid), "open").SetValue(pathfindingActor.Pathing.CurrentGrid, new List<PathNode>() { positionNode });
-      pathfindingActor.Pathing.CurrentGrid.UpdateBuild(1);
-      List<PathNode> neighbours = AccessTools.Field(typeof(PathNodeGrid), "open").GetValue(pathfindingActor.Pathing.CurrentGrid) as List<PathNode>;
+      PathNodeGrid currentGrid = pathfindingActor.Pathing.CurrentGrid;
+      currentGrid.UpdateBuild(1);
+      List<PathNode> neighbours = PathNodeGridOpenField?.GetValue(currentGrid) as List<PathNode>;
+      if (neighbours == null) return false;
 
       float maxNeighbourStepCost = Mathf.Min(pathfindingActor.MaxWalkDistance, MIN_MECH_WALK_DISTANCE);
-      foreach (PathNode neighbourNode in neighbours) {
-        float cost = pathfindingActor.Pathing.CurrentGrid.GetTerrainModifiedCost(positionNode, neighbourNode, maxNeighbourStepCost);
+      for (int i = 0; i < neighbours.Count; i++) {
+        PathNode neighbourNode = neighbours[i];
+        float cost = currentGrid.GetTerrainModifiedCost(positionNode, neighbourNode, maxNeighbourStepCost);
         Main.LogDebug($"[PFM.HasValidNeighbours] Cost of neighbour is {cost} with max pathfinder cost being {maxNeighbourStepCost}");
         if (cost < maxNeighbourStepCost) count++;
         if (count >= 2) return true;
@@ -659,77 +743,109 @@ namespace MissionControl {
       return false;
     }
 
+    private bool HasValidLocalPathfindingOnPreparedGrid(AbstractActor pathfindingActor, Vector3 validityPosition) {
+      // Expand only the walking grid (UpdateFreePath queries CurrentGrid which is WalkingGrid)
+      pathfindingActor.Pathing.CurrentGrid.UpdateBuild(10000);
+      pathfindingActor.Pathing.UpdateFreePath(validityPosition, validityPosition, false, false);
+      return pathfindingActor.Pathing.HasPath;
+    }
+
+    public bool HasValidNeighbours(PathNode positionNode, Vector3 validityPosition, UnitType type) {
+      AbstractActor pathfindingActor = GetPathFindingActor(type);
+      if (pathfindingActor == null || positionNode == null) return false;
+
+      SetupPathfindingActor(positionNode.Position, pathfindingActor);
+      PathNode startNode = pathfindingActor.Pathing.CurrentGrid.StartNode ?? positionNode;
+      if (startNode != positionNode) {
+        PathNodeGridOpenField?.SetValue(pathfindingActor.Pathing.CurrentGrid, new List<PathNode>() { positionNode });
+        startNode = positionNode;
+      }
+      return HasValidNeighboursOnPreparedGrid(pathfindingActor, startNode);
+    }
+
     public bool HasValidLocalPathfinding(PathNode positionNode, Vector3 validityPosition, UnitType type) {
       AbstractActor pathfindingActor = GetPathFindingActor(type);
+      if (pathfindingActor == null || positionNode == null) return false;
+
       SetupPathfindingActor(positionNode.Position, pathfindingActor);
-
-      AccessTools.Field(typeof(PathNodeGrid), "open").SetValue(pathfindingActor.Pathing.CurrentGrid, new List<PathNode>() { positionNode });
-      pathfindingActor.Pathing.UpdateBuild(10000);
-      pathfindingActor.Pathing.UpdateFreePath(validityPosition, validityPosition, false, false);
-
-      Vector3 vectorToTarget = pathfindingActor.Pathing.ResultDestination - pathfindingActor.CurrentPosition;
-      float distanceToTarget = vectorToTarget.magnitude;
-      if (distanceToTarget > pathfindingActor.MaxWalkDistance) {
-        vectorToTarget = vectorToTarget.normalized * pathfindingActor.MaxWalkDistance;
+      if (pathfindingActor.Pathing.CurrentGrid.StartNode != positionNode) {
+        PathNodeGridOpenField?.SetValue(pathfindingActor.Pathing.CurrentGrid, new List<PathNode>() { positionNode });
       }
-
-      pathfindingActor.Pathing.UpdateFreePath(validityPosition, validityPosition, false, false);
-      if (pathfindingActor.Pathing.HasPath) return true;
-
-      return false;
+      return HasValidLocalPathfindingOnPreparedGrid(pathfindingActor, validityPosition);
     }
 
     public void WasABadPathfindTest(Vector3 pathfindTarget) {
-      if (!estimatesOfBadPathfings.ContainsKey(pathfindTarget.ToString())) {
-        estimatesOfBadPathfings.Add(pathfindTarget.ToString(), 0);
+      string key = pathfindTarget.ToString();
+      if (!estimatesOfBadPathfings.ContainsKey(key)) {
+        estimatesOfBadPathfings.Add(key, 0);
       }
 
-      estimatesOfBadPathfings[pathfindTarget.ToString()] = estimatesOfBadPathfings[pathfindTarget.ToString()] + 0.3f;
+      estimatesOfBadPathfings[key] = estimatesOfBadPathfings[key] + 0.3f;
     }
 
     public bool IsProbablyABadPathfindTest(Vector3 pathfindTarget) {
-      if (!estimatesOfBadPathfings.ContainsKey(pathfindTarget.ToString())) {
+      string key = pathfindTarget.ToString();
+      if (!estimatesOfBadPathfings.TryGetValue(key, out float estimate)) {
         return false;
       }
 
-      float estimate = estimatesOfBadPathfings[pathfindTarget.ToString()];
-      if (estimate < 1f) return false;
-
-      return true;
+      return estimate >= 1f;
     }
 
     public void Reset() {
+      estimatesOfBadPathfings.Clear();
+      if (isSpawnSessionActive) {
+        // Keep the single dummy actor alive across the SCENE_MANIPULATION session
+        return;
+      }
+
+      DestroyPathfinderReps();
+    }
+
+    public void FullReset() {
+      isSpawnSessionActive = false;
+      cachedUnitSpawns = null;
+      cachedUnitSpawnsLayer = null;
+      estimatesOfBadPathfings.Clear();
+      Array.Clear(overheadOverlapBuffer, 0, overheadOverlapBuffer.Length);
+      Array.Clear(groundRaycastHits, 0, groundRaycastHits.Length);
+      try {
+        DestroyPathfinderReps();
+      } catch (Exception e) {
+        Main.LogDebugWarning($"[PFM.FullReset] Ignored error while cleaning up previous pathfinder rep: {e.Message}");
+      } finally {
+        pathFinderMech = null;
+        pathFinderMechInitialised = false;
+        // pathFinderVehicle = null;
+      }
+    }
+
+    private void CleanupStandaloneReps() {
+      if (!isSpawnSessionActive) {
+        DestroyPathfinderReps();
+      }
+    }
+
+    private void DestroyPathfinderReps() {
       UnsubscribePathfinders();
+      RemovePathingFromManager(pathFinderMech);
 
       if (pathFinderMech != null && pathFinderMech.GameRep != null) {
         GameObject pathFinderGo = pathFinderMech.GameRep.gameObject;
-        GameObject blipUnknownGo = pathFinderMech.GameRep.BlipObjectUnknown.gameObject;
-        GameObject blipIdentified = pathFinderMech.GameRep.BlipObjectIdentified.gameObject;
+        GameObject blipUnknownGo = pathFinderMech.GameRep.BlipObjectUnknown != null ? pathFinderMech.GameRep.BlipObjectUnknown.gameObject : null;
+        GameObject blipIdentified = pathFinderMech.GameRep.BlipObjectIdentified != null ? pathFinderMech.GameRep.BlipObjectIdentified.gameObject : null;
         if (pathFinderGo) GameObject.Destroy(pathFinderGo);
         if (blipUnknownGo) GameObject.Destroy(blipUnknownGo);
         if (blipIdentified) GameObject.Destroy(blipIdentified);
       }
-
-      // if (pathFinderVehicle != null && pathFinderVehicle.GameRep != null) {
-      //   GameObject pathFinderVehicleGo = pathFinderVehicle.GameRep.gameObject;
-      //   GameObject vehicleBlipUnknownGo = pathFinderVehicle.GameRep.BlipObjectUnknown.gameObject;
-      //   GameObject vehicleBlipIdentified = pathFinderVehicle.GameRep.BlipObjectIdentified.gameObject;
-      //   if (pathFinderVehicleGo) GameObject.Destroy(pathFinderVehicleGo);
-      //   if (vehicleBlipUnknownGo) GameObject.Destroy(vehicleBlipUnknownGo);
-      //   if (vehicleBlipIdentified) GameObject.Destroy(vehicleBlipIdentified);
-      // }
-
-      estimatesOfBadPathfings.Clear();
-    }
-
-    public void FullReset() {
-      pathFinderMech = null;
-      // pathFinderVehicle = null;
     }
 
     private void UnsubscribePathfinders() {
-      if (pathFinderMech != null) AccessTools.Method(typeof(AbstractActor), "SubscribeMessages").Invoke(pathFinderMech, new object[] { false });
-      /// if (pathFinderVehicle != null) AccessTools.Method(typeof(AbstractActor), "SubscribeMessages").Invoke(pathFinderVehicle, new object[] { false });
+      // Combat.MessageCenter dereferences Combat.BattleTechGame, which vanilla nulls on combat teardown
+      if (pathFinderMech != null && pathFinderMech.Combat != null && pathFinderMech.Combat.BattleTechGame != null) {
+        AbstractActorSubscribeMessagesMethod?.Invoke(pathFinderMech, new object[] { false });
+      }
+      /// if (pathFinderVehicle != null && pathFinderVehicle.Combat != null && pathFinderVehicle.Combat.BattleTechGame != null) AbstractActorSubscribeMessagesMethod?.Invoke(pathFinderVehicle, new object[] { false });
     }
   }
 }
