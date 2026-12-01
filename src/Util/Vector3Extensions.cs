@@ -12,7 +12,8 @@ public static class Vector3Extensions {
   }
 
   public static Vector3 GetClosestHexLerpedPointOnGrid(this Vector3 origin) {
-    CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
+    CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
+    if (combatState == null || combatState.HexGrid == null || combatState.MapMetaData == null) return origin;
     Vector3 originOnGrid = combatState.HexGrid.GetClosestPointOnGrid(origin);
     originOnGrid.y = combatState.MapMetaData.GetLerpedHeightAt(originOnGrid);
     return originOnGrid;

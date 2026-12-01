@@ -1,10 +1,5 @@
 using UnityEngine;
-using System;
-using System.Collections;
 using System.Collections.Generic;
-
-using BattleTech;
-using BattleTech.Designed;
 
 using MissionControl.Rules;
 using MissionControl.Utils;
@@ -21,14 +16,7 @@ namespace MissionControl.Logic {
     private LookDirection lookDirection;
     private float mustBeBeyondDistance = 50f;
     private float mustBeWithinDistance = 100f;
-    private List<Vector3> invalidSpawnLocations = new List<Vector3>();
 
-    private int AttemptCountMax { get; set; } = 5;
-    private int AttemptCount { get; set; } = 0;
-    private int TotalAttemptMax { get; set; } = 20;
-    private int TotalAttemptCount { get; set; } = 0;
-
-    private RunPayload payload;
     private Vector3 playableAreaReference = Vector3.zero;
 
     public SpawnLanceMembersAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, LookDirection lookDirection) :
@@ -51,35 +39,31 @@ namespace MissionControl.Logic {
     public override void Run(RunPayload payload) {
       if (!GetObjectReferences()) return;
 
-      this.payload = payload;
-      SaveSpawnPositions(lance);
-      Main.Logger.Log($"[SpawnLanceMembersAroundTarget] Attempting for '{lance.name}'");
-      CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
+      bool startedLocalSession = BeginLocalSpawnSessionIfNeeded();
+      try {
+        SaveSpawnPositions(lance);
+        Main.Logger.Log($"[SpawnLanceMembersAroundTarget] Attempting for '{lance.name}'");
 
-      playableAreaReference = Vector3.zero;
-      if (IsLancePlayerLance(lanceKey)) {
-        if (lookTarget != null && lookTarget != orientationTarget && lookTarget != lance) {
-          playableAreaReference = ResolveVerifiedOrientationTargetPosition(lookTarget, $"PlayableRef.{lookTarget.name}");
-        } else if (HasSavedOriginalPositions() && !IsUnplacedGeneratedLance(lance)) {
-          playableAreaReference = ResolveVerifiedOrientationTargetPosition(lance, $"PlayableRef.{lance.name}");
+        playableAreaReference = Vector3.zero;
+        if (IsLancePlayerLance(lanceKey)) {
+          if (lookTarget != null && lookTarget != orientationTarget && lookTarget != lance) {
+            playableAreaReference = ResolveVerifiedOrientationTargetPosition(lookTarget, $"PlayableRef.{lookTarget.name}");
+          } else if (HasSavedOriginalPositions() && !IsUnplacedGeneratedLance(lance)) {
+            playableAreaReference = ResolveVerifiedOrientationTargetPosition(lance, $"PlayableRef.{lance.name}");
+          }
         }
+
+        Vector3 validOrientationTargetPosition = ResolveVerifiedOrientationTargetPosition(orientationTarget, $"OrientationTarget.{orientationTarget.name}");
+        List<GameObject> spawnPoints = lance.FindAllContains("SpawnPoint");
+
+        if (TrySpawnMembersFromNavigationPool(spawnPoints, validOrientationTargetPosition)) {
+          return;
+        }
+
+        HandleFallback(payload, this.lanceKey, this.orientationTargetKey, preferNearTargetFallback: false, fallbackLookDirection: this.lookDirection, fallbackLookTargetKey: this.lookTargetKey);
+      } finally {
+        EndLocalSpawnSessionIfNeeded(startedLocalSession);
       }
-
-      Vector3 validOrientationTargetPosition = ResolveVerifiedOrientationTargetPosition(orientationTarget, $"OrientationTarget.{orientationTarget.name}");
-
-      List<GameObject> spawnPoints = lance.FindAllContains("SpawnPoint");
-      if (TrySpawnMembersFromNavigationPool(spawnPoints, validOrientationTargetPosition)) {
-        invalidSpawnLocations.Clear();
-        return;
-      }
-
-      lance.transform.position = validOrientationTargetPosition;
-      foreach (GameObject spawnPoint in spawnPoints) {
-        bool success = SpawnLanceMember(spawnPoint, validOrientationTargetPosition, lookTarget, lookDirection);
-        if (!success) break;
-      }
-
-      invalidSpawnLocations.Clear();
     }
 
     private bool TrySpawnMembersFromNavigationPool(List<GameObject> spawnPoints, Vector3 orientationTargetPosition) {
@@ -212,84 +196,11 @@ namespace MissionControl.Logic {
       }
 
       if (lookTarget == null) {
-        Main.Logger.LogWarning($"[SpawnLanceMembersAroundTarget] Object reference for look target '{lookTarget}' is null. This will be handled gracefully.");
+        Main.Logger.LogWarning($"[SpawnLanceMembersAroundTarget] Object reference for look target '{lookTargetKey}' is null. This will be handled gracefully.");
         return false;
       }
 
       return true;
-    }
-
-    public bool SpawnLanceMember(GameObject spawnPoint, Vector3 orientationTargetPosition, GameObject lookTarget, LookDirection lookDirection) {
-      CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
-      MissionControl encounterManager = MissionControl.Instance;
-
-      if (TotalAttemptCount >= TotalAttemptMax) {
-        HandleFallback(this.payload, this.lanceKey, this.orientationTargetKey);
-        return false;
-      }
-
-      Vector3 newSpawnPosition = GetRandomPositionFromTarget(orientationTargetPosition, mustBeBeyondDistance, mustBeWithinDistance);
-      Vector3 pathfindTarget = IsLancePlayerLance(lanceKey) ? orientationTargetPosition : Vector3.zero;
-      bool foundSpawn = TryGetClosestValidPathFindingHex(spawnPoint, newSpawnPosition, $"NewRandomSpawnPositionFromOrientationTarget.{orientationTarget.name}", pathfindTarget, out newSpawnPosition, 2);
-
-      if (foundSpawn && encounterManager.EncounterLayerData.IsInEncounterBounds(newSpawnPosition)) {
-        if (!IsWithinDistanceOfInvalidPosition(newSpawnPosition) && !newSpawnPosition.IsTooCloseToAnotherSpawn(spawnPoint)) {
-          spawnPoint.transform.position = newSpawnPosition;
-
-          if (lookDirection == LookDirection.TOWARDS_TARGET) {
-            RotateToTarget(spawnPoint, lookTarget);
-          } else {
-            RotateAwayFromTarget(spawnPoint, lookTarget);
-          }
-
-          bool validForPlayableArea = (playableAreaReference == Vector3.zero)
-            || (playableAreaReference.DistanceFlat(orientationTargetPosition) <= 1f)
-            || IsSpawnValid(spawnPoint, playableAreaReference);
-
-          if (!IsSpawnValid(spawnPoint, orientationTargetPosition) || !validForPlayableArea) {
-            CheckAttempts();
-            return SpawnLanceMember(spawnPoint, orientationTargetPosition, lookTarget, lookDirection);
-          } else {
-            invalidSpawnLocations.Add(newSpawnPosition);
-            AttemptCount = 0;
-            Main.Logger.Log("[SpawnLanceMembersAroundTarget] Lance member spawn complete");
-          }
-        } else {
-          Main.LogDebugWarning("[SpawnLanceMembersAroundTarget] Cannot spawn a lance member on an invalid spawn. Finding new spawn point.");
-          CheckAttempts();
-          return SpawnLanceMember(spawnPoint, orientationTargetPosition, lookTarget, lookDirection);
-        }
-      } else {
-        Main.LogDebugWarning("[SpawnLanceMembersAroundTarget] Selected lance spawn point is invalid or outside of the boundary. Select a new lance spawn point.");
-        CheckAttempts();
-        return SpawnLanceMember(spawnPoint, orientationTargetPosition, lookTarget, lookDirection);
-      }
-
-      return true;
-    }
-
-    private bool IsWithinDistanceOfInvalidPosition(Vector3 newSpawn) {
-      foreach (Vector3 invalidSpawn in invalidSpawnLocations) {
-        Vector3 vectorToInvalidSpawn = newSpawn - invalidSpawn;
-        vectorToInvalidSpawn.y = 0;
-        float distanceToInvalidSpawn = vectorToInvalidSpawn.magnitude;
-        if (distanceToInvalidSpawn < minDistanceToSpawnFromInvalidSpawn) return true;
-      }
-      return false;
-    }
-
-    private void CheckAttempts() {
-      AttemptCount++;
-      TotalAttemptCount++;
-
-      if (AttemptCount > AttemptCountMax) {
-        AttemptCount = 0;
-        Main.Logger.Log($"[SpawnLanceMembersAroundTarget] Cannot find a suitable lance member spawn within the boundaries of {mustBeBeyondDistance} and {mustBeWithinDistance}. Widening search");
-        mustBeBeyondDistance -= 10;
-        if (mustBeBeyondDistance <= 10) mustBeBeyondDistance = 10;
-        mustBeWithinDistance += 25;
-        if (mustBeWithinDistance > 700) mustBeWithinDistance = 700;
-      }
     }
   }
 }

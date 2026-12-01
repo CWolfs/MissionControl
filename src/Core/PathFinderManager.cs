@@ -352,9 +352,13 @@ namespace MissionControl {
     }
 
     public bool IsSpawnValid(GameObject spawnGo, Vector3 position, Vector3 validityPosition, UnitType type, string identifier) {
-      CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
+      CombatGameState combatState = UnityGameInstance.BattleTechGame?.Combat;
       EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
+      if (combatState == null || combatState.MapMetaData == null || combatState.HexGrid == null || encounterLayerData == null) {
+        return false;
+      }
       MapTerrainDataCell cellData = combatState.MapMetaData.GetCellAt(position);
+      if (cellData == null) return false;
 
       Main.LogDebug($"");
       Main.LogDebug($"-------- [PFM.IsSpawnValid] [{identifier}] --------");
@@ -399,11 +403,12 @@ namespace MissionControl {
       if (HasTerrainHeightMismatch(combatState, cellData, position)) return false;
 
       float pathFindingZoneRadius = 25f;
-      AbstractActor pathfindingActor = GetPathFindingActor(type);
-      SetupPathfindingActor(position, pathfindingActor);
-
+      AbstractActor pathfindingActor = null;
       PathNode positionPathNode = null;
       try {
+        pathfindingActor = GetPathFindingActor(type);
+        if (pathfindingActor == null) return false;
+        SetupPathfindingActor(position, pathfindingActor);
         PathNodeGrid pathfinderPathGrid = pathfindingActor.Pathing.CurrentGrid;
         positionPathNode = pathfinderPathGrid.GetValidPathNodeAt(position, pathfindingActor.Pathing.MaxCost);
         if (positionPathNode == null) {
@@ -445,9 +450,6 @@ namespace MissionControl {
           path = rawPath.ConvertAll(p => combatState.HexGrid.HexPoint3ToCartesianWorld(p.point));
         }
       } catch (Exception e) {
-        // TODO: Sometimes this gets triggered in very large amounts. It's usually because the SpawnLogic.GetClosestValidPathFindingHex is increasing
-        // the radius larger and larger and the checks keep going off the map
-        // I need a way to hard abort out of this and either use the original origin of the focus or trigger the rule logic again (random, around a position etc)
         Main.LogDebug($"[PFM.IsSpawnValid] [{identifier}] Caught error in 'DynamicLongRangePathfinder' chunk. Flagging as invalid spawn. Select a new spawn point. {e.Message}, {e.StackTrace}");
         WasABadPathfindTest(validityPosition);
         CleanupStandaloneReps();

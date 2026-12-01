@@ -1,10 +1,5 @@
 using UnityEngine;
-using System;
-using System.Collections;
 using System.Collections.Generic;
-
-using BattleTech;
-using BattleTech.Designed;
 
 using MissionControl.Rules;
 using MissionControl.Utils;
@@ -23,11 +18,6 @@ namespace MissionControl.Logic {
     private float mustBeBeyondDistance = 400f;
 
     private bool clusterUnits = false;
-
-    private int AttemptCountMax { get; set; } = 3;
-    private int AttemptCount { get; set; } = 0;
-    private int TotalAttemptMax { get; set; } = 9;
-    private int TotalAttemptCount { get; set; } = 0;
 
     private bool inited = false;
     private bool hasOrientationTarget = false;
@@ -76,6 +66,35 @@ namespace MissionControl.Logic {
       }
     }
 
+    public override void Run(RunPayload payload) {
+      if (!GetObjectReferences()) return;
+
+      bool startedLocalSession = BeginLocalSpawnSessionIfNeeded();
+      try {
+        SaveSpawnPositions(lance);
+        Main.Logger.Log($"[SpawnLanceAnywhere] Attempting for '{lance.name}'");
+
+        Init();
+
+        if (clusterUnits) {
+          Main.LogDebug($"[SpawnLanceAnywhere] Clustering lance '{lance.name}'");
+          ClusterLanceMembers(lance);
+          clusterUnits = false;
+          Main.LogDebug($"[SpawnLanceAnywhere] Finished clustering lance '{lance.name}'");
+        }
+
+        SaveAttemptFormation(lance);
+
+        if (TrySpawnFromNavigationPool()) {
+          return;
+        }
+
+        HandleFallback(payload, this.lanceKey, this.orientationTargetKey);
+      } finally {
+        EndLocalSpawnSessionIfNeeded(startedLocalSession);
+      }
+    }
+
     private bool TrySpawnFromNavigationPool() {
       if (distanceCheckType != WithinOrBeyondDistanceType.NONE && !hasOrientationTarget) {
         return false;
@@ -121,6 +140,12 @@ namespace MissionControl.Logic {
       return false;
     }
 
+    public bool IsDistanceSetupValid(Vector3 newSpawnPosition) {
+      float beyond = (distanceCheckType == WithinOrBeyondDistanceType.MUST_BE_BEYOND) ? distanceCheck : mustBeBeyondDistance;
+      float within = (distanceCheckType == WithinOrBeyondDistanceType.MUST_BE_WITHIN) ? distanceCheck : mustBeWithinDistance;
+      return MatchesDistance(newSpawnPosition, beyond, within);
+    }
+
     private bool MatchesDistance(Vector3 candidate, float beyondDist, float withinDist) {
       if (distanceCheckType == WithinOrBeyondDistanceType.NONE) return true;
       if (!hasOrientationTarget) return false;
@@ -134,136 +159,6 @@ namespace MissionControl.Logic {
           return dist >= beyondDist && dist <= withinDist;
         default:
           return false;
-      }
-    }
-
-    public override void Run(RunPayload payload) {
-      if (!GetObjectReferences()) return;
-
-      SaveSpawnPositions(lance);
-      Main.Logger.Log($"[SpawnLanceAnywhere] Attemping for '{lance.name}'");
-
-      Init();
-
-      // Cluster units to make a tigher spread - makes hitting a successful spawn position generally easier
-      if (clusterUnits) {
-        Main.LogDebug($"[SpawnLanceAnywhere] Clustering lance '{lance.name}'");
-        ClusterLanceMembers(lance);
-        clusterUnits = false;
-        Main.LogDebug($"[SpawnLanceAnywhere] Finished clustering lance '{lance.name}'");
-      }
-
-      SaveAttemptFormation(lance);
-
-      if (TotalAttemptCount == 0 && TrySpawnFromNavigationPool()) {
-        return;
-      }
-
-      if (TotalAttemptCount > TotalAttemptMax) {
-        HandleFallback(payload, this.lanceKey, this.orientationTargetKey);
-        return;
-      }
-
-      Vector3 newPosition = GetRandomPositionWithinBounds();
-      if (!MatchesDistanceWithSlack(newPosition, 50f)) {
-        Main.LogDebug("[SpawnLanceAnywhere] Pre-check position failed distance constraint. Selecting a new spawn.");
-        CheckAttempts();
-        Run(payload);
-        return;
-      }
-
-      Vector3 pathfindTarget = IsLancePlayerLance(lanceKey) ? validOrientationTargetPosition : Vector3.zero;
-      if (!TryGetClosestValidPathFindingHex(null, newPosition, $"NewSpawnPosition.{lance.name}", pathfindTarget, out newPosition, 2)) {
-        Main.LogDebugWarning("[SpawnLanceAnywhere] Could not find valid spawn position. Selecting a new spawn.");
-        CheckAttempts();
-        Run(payload);
-        return;
-      }
-      Main.LogDebug($"[SpawnLanceAnywhere] Attempting selection of random position in bounds. Selected position '{newPosition}'");
-
-      if (IsDistanceSetupValid(newPosition)) {
-        if (PathFinderManager.Instance.IsSpawnSessionActive
-            && ResolveLanceReachabilityTargets(lanceKey, validOrientationTargetPosition, out Vector3 primaryReachTarget, out Vector3? secondaryReachTarget)
-            && TryPackLanceAroundAnchor(lance, newPosition, orientationTarget, useOrientationTarget, LookDirection.TOWARDS_TARGET, primaryReachTarget, secondaryReachTarget)) {
-          Main.Logger.Log("[SpawnLanceAnywhere] Lance spawn complete");
-          return;
-        }
-
-        lance.transform.position = newPosition;
-        if (useOrientationTarget && orientationTarget != null) RotateToTarget(lance, orientationTarget);
-
-        if (!AreLanceMemberSpawnsValid(lance, validOrientationTargetPosition)) {
-          RestoreAttemptFormation(lance);
-          CheckAttempts();
-          Run(payload);
-        } else {
-          Main.Logger.Log("[SpawnLanceAnywhere] Lance spawn complete");
-          CorrectLanceMemberSpawns(lance);
-        }
-      } else {
-        Main.Logger.Log("[SpawnLanceAnywhere] Spawn is too close to the target. Selecting a new spawn.");
-        RestoreAttemptFormation(lance);
-        CheckAttempts();
-        Run(payload);
-      }
-    }
-
-    private bool MatchesDistanceWithSlack(Vector3 candidate, float slack) {
-      if (distanceCheckType == WithinOrBeyondDistanceType.NONE) return true;
-      if (!hasOrientationTarget) return false;
-      float dist = candidate.DistanceFlat(validOrientationTargetPosition);
-      switch (distanceCheckType) {
-        case WithinOrBeyondDistanceType.MUST_BE_WITHIN:
-          return dist <= (distanceCheck + slack);
-        case WithinOrBeyondDistanceType.MUST_BE_BEYOND:
-          return dist >= Mathf.Max(0f, distanceCheck - slack);
-        case WithinOrBeyondDistanceType.BOTH:
-          return dist >= Mathf.Max(0f, mustBeBeyondDistance - slack) && dist <= (mustBeWithinDistance + slack);
-        default:
-          return false;
-      }
-    }
-
-
-    public bool IsDistanceSetupValid(Vector3 newSpawnPosition) {
-      if (distanceCheckType == WithinOrBeyondDistanceType.NONE) return true;
-      if (!hasOrientationTarget) return false;
-
-      switch (distanceCheckType) {
-        case WithinOrBeyondDistanceType.NONE: return true;
-        case WithinOrBeyondDistanceType.MUST_BE_WITHIN: {
-          return IsWithinBoundedDistanceOfTarget(newSpawnPosition, validOrientationTargetPosition, distanceCheck);
-        }
-        case WithinOrBeyondDistanceType.MUST_BE_BEYOND: {
-          return IsBeyondBoundedDistanceOfTarget(newSpawnPosition, validOrientationTargetPosition, distanceCheck);
-        }
-        case WithinOrBeyondDistanceType.BOTH: {
-          bool success = IsWithinBoundedDistanceOfTarget(newSpawnPosition, validOrientationTargetPosition, mustBeWithinDistance);
-          if (success) success = IsBeyondBoundedDistanceOfTarget(newSpawnPosition, validOrientationTargetPosition, mustBeBeyondDistance);
-          return success;
-        }
-        default: return false;
-      }
-    }
-
-    private void CheckAttempts() {
-      AttemptCount++;
-      TotalAttemptCount++;
-
-      if (AttemptCount >= AttemptCountMax) {
-        AttemptCount = 0;
-        Main.LogDebug($"[SpawnLanceAnywhere] Cannot find a suitable lance spawn within distance constraints. Widening search");
-        if (distanceCheckType == WithinOrBeyondDistanceType.MUST_BE_BEYOND) {
-          distanceCheck = Mathf.Max(10f, distanceCheck - 50f);
-          mustBeBeyondDistance = distanceCheck;
-        } else if (distanceCheckType == WithinOrBeyondDistanceType.MUST_BE_WITHIN) {
-          distanceCheck += 50f;
-          mustBeWithinDistance = distanceCheck;
-        } else if (distanceCheckType == WithinOrBeyondDistanceType.BOTH) {
-          mustBeBeyondDistance = Mathf.Max(10f, mustBeBeyondDistance - 50f);
-          mustBeWithinDistance += 50f;
-          distanceCheck = mustBeBeyondDistance;
-        }
       }
     }
 

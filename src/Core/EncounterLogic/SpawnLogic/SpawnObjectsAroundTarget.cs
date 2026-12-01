@@ -32,11 +32,6 @@ namespace MissionControl.Logic {
     private float maxDistanceFromTarget = 150f;
     private LookDirection lookDirection = LookDirection.TOWARDS_TARGET;
 
-    private int AttemptCountMax { get; set; } = 3;
-    private int AttemptCount { get; set; } = 0;
-    private int TotalAttemptMax { get; set; } = 9;
-    private int TotalAttemptCount { get; set; } = 0;
-
     public SpawnObjectsAroundTarget(EncounterRules encounterRules, string objectKey, string orientationTargetKey, LookDirection lookDirection) : base(encounterRules) {
       this.configuredObjectKeys = new List<string> { objectKey };
       this.defaultOrientationTargetKey = orientationTargetKey;
@@ -95,33 +90,37 @@ namespace MissionControl.Logic {
         return;
       }
 
-      RefreshCachedSpawnOccupancy();
-      hasResolvedPlayerConnectivityTarget = false;
-      cachedPlayerConnectivityTarget = Vector3.zero;
+      bool startedLocalSession = BeginLocalSpawnSessionIfNeeded();
+      try {
+        RefreshCachedSpawnOccupancy();
+        hasResolvedPlayerConnectivityTarget = false;
+        cachedPlayerConnectivityTarget = Vector3.zero;
 
-      for (int i = 0; i < objectGos.Count; i++) {
-        GameObject objectGo = objectGos[i];
-        if (objectGo == null) {
-          Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Found a null object. Skipping.'");
-          continue;
+        for (int i = 0; i < objectGos.Count; i++) {
+          GameObject objectGo = objectGos[i];
+          if (objectGo == null) {
+            Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Found a null object. Skipping.'");
+            continue;
+          }
+          Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Attempting for '{objectGo.name}'");
+
+          string objectKey = (objectKeys.Count > i) ? objectKeys[i] : "INVALID";
+          Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] With key '{objectKey}'");
+          string orientationTargetKey = orientationTargetKeys[i];
+          Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] And orientation target '{orientationTargetKey}'");
+
+          if (!orientationTargets.ContainsKey(orientationTargetKey) || orientationTargets[orientationTargetKey] == null) {
+            Main.Logger.LogError($"[SpawnObjectsAroundTarget] Orientation target with key '{orientationTargetKey}' does not exist. This is required for this spawner to work correctly.");
+            continue;
+          }
+
+          GameObject orientationTarget = orientationTargets[orientationTargetKey];
+          Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Using orientation target key '{orientationTargetKey}' and Go name '{orientationTarget.transform.name}'");
+
+          SpawnObjectAroundTarget(objectGo, orientationTarget);
         }
-        Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Attempting for '{objectGo.name}'");
-
-
-        string objectKey = (objectKeys.Count > i) ? objectKeys[i] : "INVALID";
-        Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] With key '{objectKey}'");
-        string orientationTargetKey = orientationTargetKeys[i];
-        Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] And orientation target '{orientationTargetKey}'");
-
-        if (!orientationTargets.ContainsKey(orientationTargetKey) || orientationTargets[orientationTargetKey] == null) {
-          Main.Logger.LogError($"[SpawnObjectsAroundTarget] Orientation target with key '{orientationTargetKey}' does not exist. This is required for this spawner to work correctly.");
-          continue;
-        }
-
-        GameObject orientationTarget = orientationTargets[orientationTargetKey];
-        Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Using orientation target key '{orientationTargetKey}' and Go name '{orientationTarget.transform.name}'");
-
-        SpawnObjectAroundTarget(objectGo, orientationTarget);
+      } finally {
+        EndLocalSpawnSessionIfNeeded(startedLocalSession);
       }
     }
 
@@ -161,52 +160,7 @@ namespace MissionControl.Logic {
       }
 
       if (TryPlaceObjectFromNavigationPool(combatState, objectGo, orientationTarget, validOrientationTargetPosition, playerConnectivityTarget, originalRotation)) {
-        ResetAttempts();
         return;
-      }
-
-      float currentMinDistance = minDistanceFromTarget;
-      float currentMaxDistance = maxDistanceFromTarget;
-
-      while (TotalAttemptCount < TotalAttemptMax) {
-        Vector3 newSpawnPosition = GetRandomPositionFromTarget(validOrientationTargetPosition, currentMinDistance, currentMaxDistance);
-        bool verifiedCandidateTarget = false;
-        bool foundSpawn = false;
-
-        if (candidatePathfindTarget != Vector3.zero
-            && newSpawnPosition.DistanceFlat(candidatePathfindTarget) <= 25f
-            && !IsHexOccupiedByAnotherSpawn(newSpawnPosition, objectGo)
-            && PathFinderManager.Instance.IsAdjacentReachableSpawn(combatState, objectGo, newSpawnPosition, candidatePathfindTarget, UnitType.Mech)) {
-          foundSpawn = true;
-          verifiedCandidateTarget = true;
-        } else {
-          foundSpawn = TryGetClosestValidPathFindingHex(objectGo, newSpawnPosition, $"NewRandomSpawnPositionFromOrientationTarget.{orientationTarget.name}", candidatePathfindTarget, out newSpawnPosition, out verifiedCandidateTarget, 2);
-        }
-
-        if (foundSpawn && encounterLayerData.IsInEncounterBounds(newSpawnPosition) && !IsHexOccupiedByAnotherSpawn(newSpawnPosition, objectGo)) {
-          objectGo.transform.position = newSpawnPosition;
-
-          if (onlyRepositionIfInvalid) {
-            objectGo.transform.rotation = originalRotation;
-          } else if (lookDirection == LookDirection.TOWARDS_TARGET) {
-            RotateToTarget(objectGo, orientationTarget);
-          } else {
-            RotateAwayFromTarget(objectGo, orientationTarget);
-          }
-
-          bool skipOrientation = verifiedCandidateTarget && isPlayerObject;
-          bool skipPlayer = verifiedCandidateTarget && !isPlayerObject && playerConnectivityTarget != Vector3.zero;
-          if (IsObjectPositionReachable(combatState, objectGo, newSpawnPosition, validOrientationTargetPosition, playerConnectivityTarget, skipOrientation, skipPlayer)) {
-            UpdateCachedSpawnOccupancy(objectGo, newSpawnPosition);
-            Main.Logger.Log("[SpawnObjectsAroundTarget] Object spawn complete");
-            ResetAttempts();
-            return;
-          }
-        } else {
-          Main.LogDebugWarning("[SpawnObjectsAroundTarget] Selected object spawn point is invalid or outside of the boundary. Select a new object spawn point.");
-        }
-
-        CheckAttempts(ref currentMinDistance, ref currentMaxDistance);
       }
 
       // Bounded nearest-first ring search around the verified orientation target before falling back to the original position
@@ -237,16 +191,14 @@ namespace MissionControl.Logic {
             RotateAwayFromTarget(objectGo, orientationTarget);
           }
           Main.Logger.LogWarning($"[SpawnObjectsAroundTarget] Placed '{objectGo.name}' at nearest reachable fallback '{hex}'.");
-          ResetAttempts();
           return;
         }
       }
 
-      Main.Logger.LogWarning($"[SpawnObjectsAroundTarget] Could not find a valid spawn for '{objectGo.name}' after '{TotalAttemptCount}' attempts. Restoring its original position.");
+      Main.Logger.LogWarning($"[SpawnObjectsAroundTarget] Could not find a valid spawn for '{objectGo.name}'. Restoring its original position.");
       RestoreSpawnPosition(objectGo);
       objectGo.transform.rotation = originalRotation;
       UpdateCachedSpawnOccupancy(objectGo, objectGo.transform.position.GetClosestHexLerpedPointOnGrid());
-      ResetAttempts();
     }
 
     private bool TryPlaceObjectFromNavigationPool(
@@ -268,8 +220,9 @@ namespace MissionControl.Logic {
       float curMax = maxDistanceFromTarget;
       List<Vector3> candidates = new List<Vector3>(128);
       HashSet<Vector3> tried = new HashSet<Vector3>();
+      int probeBudget = 120;
 
-      for (int widen = 0; widen < 8; widen++) {
+      for (int widen = 0; widen < 8 && probeBudget > 0; widen++) {
         candidates.Clear();
         float minSqr = curMin * curMin;
         float maxSqr = curMax * curMax;
@@ -286,11 +239,12 @@ namespace MissionControl.Logic {
         }
 
         candidates.Shuffle();
-        for (int i = 0; i < candidates.Count; i++) {
+        for (int i = 0; i < candidates.Count && probeBudget > 0; i++) {
           Vector3 hex = candidates[i];
           if (!tried.Add(hex)) continue;
           if (IsHexOccupiedByAnotherSpawn(hex, objectGo)) continue;
           if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
+          probeBudget--;
           if (!IsObjectPositionReachable(combatState, objectGo, hex, validOrientationTargetPosition, playerConnectivityTarget, skipOrientationCheck: false, skipPlayerCheck: false)) {
             continue;
           }
@@ -404,24 +358,6 @@ namespace MissionControl.Logic {
       validOrientationTargetPositions[orientationTarget] = validOrientationTargetPosition;
 
       return validOrientationTargetPosition;
-    }
-
-    private void CheckAttempts(ref float currentMinDistance, ref float currentMaxDistance) {
-      AttemptCount++;
-      TotalAttemptCount++;
-
-      if (AttemptCount >= AttemptCountMax && TotalAttemptCount < TotalAttemptMax) {
-        AttemptCount = 0;
-        Main.LogDebug($"[SpawnObjectsAroundTarget] Cannot find a suitable object spawn within the boundaries of {currentMinDistance} and {currentMaxDistance}. Widening search");
-        currentMinDistance -= 10;
-        if (currentMinDistance <= 10) currentMinDistance = 10;
-        currentMaxDistance += 25;
-      }
-    }
-
-    private void ResetAttempts() {
-      AttemptCount = 0;
-      TotalAttemptCount = 0;
     }
 
     protected override bool GetObjectReferences() {
