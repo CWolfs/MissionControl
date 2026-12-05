@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 
 using MissionControl.Result;
+using MissionControl.AI;
 using MissionControl.Data;
 using MissionControl.Data.Refs;
 
@@ -775,12 +776,22 @@ namespace MissionControl.ContractTypeBuilders {
 
     private void BuildSetAIBehaviourTreeResult(JObject resultObject) {
       Main.LogDebug("[BuildSetAIBehaviourTree] Building 'BuildSetAIBehaviourTree' result");
-      string unitGroupTypeRaw = resultObject["UnitGroupType"].ToString();
-      UnitGroupType unitGroupType = (UnitGroupType)Enum.Parse(typeof(UnitGroupType), unitGroupTypeRaw);
+      string unitGroupTypeRaw = resultObject["UnitGroupType"]?.ToString();
+      if (string.IsNullOrWhiteSpace(unitGroupTypeRaw) || !Enum.TryParse(unitGroupTypeRaw, out UnitGroupType unitGroupType) || !Enum.IsDefined(typeof(UnitGroupType), unitGroupType)) {
+        Main.Logger.LogError($"[BuildSetAIBehaviourTree.{contractTypeBuilder.ContractTypeKey}] Invalid UnitGroupType '{unitGroupTypeRaw ?? "<null>"}'. Ignoring result.");
+        return;
+      }
 
-      string unitTypeGUID = resultObject["UnitTypeGuid"].ToString();
-      string behaviourTreeRaw = resultObject["BehaviourTree"].ToString();
-      BehaviorTreeIDEnum behaviourTree = (BehaviorTreeIDEnum)Enum.Parse(typeof(BehaviorTreeIDEnum), behaviourTreeRaw);
+      string unitTypeGUID = resultObject["UnitTypeGuid"]?.ToString()?.Trim();
+      if (string.IsNullOrWhiteSpace(unitTypeGUID)) {
+        Main.Logger.LogError($"[BuildSetAIBehaviourTree.{contractTypeBuilder.ContractTypeKey}] Missing UnitTypeGuid for UnitGroupType '{unitGroupType}'. Ignoring result.");
+        return;
+      }
+      string behaviourTreeRaw = resultObject["BehaviourTree"]?.ToString();
+      if (!CustomBehaviourTreeRegistry.TryParseBehaviourTree(behaviourTreeRaw, out BehaviorTreeIDEnum behaviourTree)) {
+        Main.Logger.LogError($"[BuildSetAIBehaviourTree.{contractTypeBuilder.ContractTypeKey}] Invalid BehaviourTree '{behaviourTreeRaw ?? "<null>"}'. Ignoring result.");
+        return;
+      }
 
       SetAIBehaviourTreeResult result = ScriptableObject.CreateInstance<SetAIBehaviourTreeResult>();
       result.UnitGroupType = unitGroupType;

@@ -1,6 +1,7 @@
 
 using UnityEngine;
 
+using MissionControl.AI;
 using MissionControl.Data;
 
 /**
@@ -13,7 +14,7 @@ namespace MissionControl.Result {
     public BehaviorTreeIDEnum BehaviourTree { get; set; } = BehaviorTreeIDEnum.CoreAITree;
 
     public override void Trigger(MessageCenterMessage inMessage, string triggeringName) {
-      Main.LogDebug("[SetAIBehaviourTreeResult] Triggering using tree " + BehaviourTree.ToString());
+      Main.LogDebug("[SetAIBehaviourTreeResult] Triggering using tree " + CustomBehaviourTreeRegistry.GetDisplayName(BehaviourTree));
 
       SetBehaviorTreeAIOrder order = ScriptableObject.CreateInstance<SetBehaviorTreeAIOrder>();
       order.BehaviorTreeID = BehaviourTree;
