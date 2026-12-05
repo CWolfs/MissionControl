@@ -47,7 +47,7 @@ namespace MissionControl.EncounterFactories {
       return contractObjectiveGameLogic;
     }
 
-    public static EmptyObjectiveObjective CreateEmptyObjective(string objectiveGuid, GameObject parent, string contractObjectiveGuid, string objectName, string title, string description, bool isPrimaryObjectve, int priority, bool displayToUser) {
+    public static EmptyObjectiveObjective CreateEmptyObjective(string objectiveGuid, GameObject parent, string contractObjectiveGuid, string objectName, string title, string description, bool isPrimaryObjectve, int priority, bool displayToUser, string regionGuid = null) {
       GameObject emptyObjectiveGo = CreateGameObject(parent, objectName);
 
       EmptyObjectiveObjective emptyObjective = emptyObjectiveGo.AddComponent<EmptyObjectiveObjective>();
@@ -57,6 +57,12 @@ namespace MissionControl.EncounterFactories {
       emptyObjective.primary = isPrimaryObjectve;
       emptyObjective.priority = priority;
       emptyObjective.displayToUser = displayToUser;
+
+      if (!string.IsNullOrWhiteSpace(regionGuid)) {
+        emptyObjective.useBeacon = true;
+        GenericObjectiveRegionLink regionLink = emptyObjectiveGo.AddComponent<GenericObjectiveRegionLink>();
+        regionLink.RegionGuid = regionGuid.Trim();
+      }
 
       AttachRequiredReferences(emptyObjective, contractObjectiveGuid);
 

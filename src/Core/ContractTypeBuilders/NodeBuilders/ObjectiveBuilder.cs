@@ -62,8 +62,9 @@ namespace MissionControl.ContractTypeBuilders {
       bool isPrimaryObjectve, int priority, bool displayToUser, string contractObjectiveGuid) {
 
       string description = (objective.ContainsKey("Description") ? objective["Description"].ToString() : title);
+      string regionGuid = (objective.ContainsKey("RegionGuid") ? objective["RegionGuid"]?.ToString() : null);
 
-      EmptyObjectiveObjective objectiveLogic = ObjectiveFactory.CreateEmptyObjective(guid, parent, contractObjectiveGuid, name, title, description, isPrimaryObjectve, priority, displayToUser);
+      EmptyObjectiveObjective objectiveLogic = ObjectiveFactory.CreateEmptyObjective(guid, parent, contractObjectiveGuid, name, title, description, isPrimaryObjectve, priority, displayToUser, regionGuid);
     }
 
     private void BuildDestroyWholeLanceObjective(GameObject parent, JObject objective, string name, string title, string guid,
