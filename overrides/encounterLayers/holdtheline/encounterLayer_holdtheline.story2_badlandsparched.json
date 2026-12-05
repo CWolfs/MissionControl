@@ -1,6 +1,6 @@
 {
   "EncounterLayerID": "mapStory_StoryEncounter2_aDes.261c6b2c-5fdf-57ed-9146-9de38db070d1",
-  "MapID": "mapStory_StoryEncounter2_aDes",
+  "MapID": "MapStory_StoryEncounter2_aDes",
   "Name": "encMC_HoldTheLine",
   "FriendlyName": "Hold the Line",
   "Description": "Player must stop an OpFor column reaching its staging ground.",
