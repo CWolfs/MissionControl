@@ -26,20 +26,37 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
 
 ## Flow
 
-1. Intro complete: `SetStatusAtRandom` picks wave 1's start from `Chunk_Wave1_A/B/C`, the split column chunk is set
-   active (ignored if the contract turned it off) and the breach counter stat is reset.
+1. Intro complete: `Dialogue_MissionStart` plays first (framing `Region_Staging` and, where turrets are enabled,
+   `Spawner_Friendly_Turrets`). When `Dialogue_MissionStart` completes, `Trigger_Wave1_Start` fires `SetStatusAtRandom`
+   to pick wave 1's start from `Chunk_Wave1_A/B/C`, activates the split column chunk (ignored if the contract turned it
+   off) and resets the breach counter stat.
 2. Each column lance (tagged `htl_column`) follows a `OneWay` `Route` from its start to `Region_Staging`.
-3. Waves 2 and 3 and the ally drop are `Delay`s from the intro (3, 6 and 4 rounds). Each wave's trigger chunk picks one
-   of its three start chunks.
-4. Primary objective is whichever variant chunk the contract enabled (Delay 6 rounds, Delay 9 rounds, Destroy 4, Destroy 8).
-5. Breaches: every column unit entering the staging ground adds 1 to the encounter stat `htl_staging_breaches`.
+3. Waves 2 and 3 and the ally drop are `Delay`s from the intro (3, 6 and 4 rounds). Wave 1 records its chosen lane in
+   encounter stat `htl_wave1_lane` (`1`/`2`/`3`), so Wave 2 always picks randomly from the other two lanes (guaranteed
+   different approach angle). Wave 3 picks from all three start chunks. Wave 2 and 3 incoming callouts live inside
+   `Chunk_Wave2_A/B/C` and `Chunk_Wave3_A/B/C` so the camera pans to the chosen drop lane (`Far`/`High`,
+   `revealRadius: 120`).
+4. Primary objective is whichever variant chunk the contract enabled (Delay 8 rounds, Delay 10 rounds, Destroy 4, Destroy 8).
+   On Delay variants, wiping every `htl_column` vanguard unit after all scheduled waves have arrived (`htl_wave2_arrived`
+   for short Delay, `htl_wave3_arrived` for long Delay) auto-completes the Delay objective on `OnRoundEnd` so the player
+   does not have to brace through empty rounds.
+5. When Wave 1 activates, `Dialogue_Wave1_Approach_A/B/C` (`OnActiveExecute` inside the chosen wave 1 chunk) frames
+   that lane's mid-corridor waypoint (`Medium`/`Default`, `revealRadius: 140`) with a temporary FoW spotlight and a
+   Darius callout showing where the lead column is approaching from without revealing the units further back. Where the
+   split column is enabled, `Dialogue_Split_Column` similarly spotlights `Route_Split`'s mid-corridor waypoint.
+6. Breaches: every column unit entering the staging ground adds 1 to the encounter stat `htl_staging_breaches`.
    The first breach fails the bonus objective and warns the player. One short of the limit warns again. At the limit
    (3 for the short delay, 4 for the long one) the Delay objective fails. Destroy variants only lose the bonus.
-6. Primary succeeds: `SetStatusAtRandom` over the three ending chunks activates whichever the contract enabled - normal
-   extraction, or one of the two Leopard pads at random.
+7. Primary succeeds: `SetStatusAtRandom` over the three ending chunks activates whichever the contract enabled - normal
+   flyby dropship extraction (`OccupyRegion` with `UseDropship: true`, waiting for all surviving player units), or one
+   of the two landed OpFor Leopard pads at random. Surviving column units continue their staging-ground march while the
+   player withdraws. At the same time, Darius warns that the main column is 4 rounds out, and a 4-round `Delay`
+   activates `Chunk_Optional_Main_Force` (three `+2` difficulty `CoreAITree` lances dropping by Leopard across
+   `Start A/B/C`, tagged `htl_main_force`) to force the player off the field.
 
-Contract objectives: "Hold the Line" (primary: the variant objective, plus the non-primary artillery objectives),
-"Withdraw" (primary: extraction objectives), "Bonus" (secondary: keep the staging ground clear, 25% bonus).
+Contract objectives: "Hold the Line" (primary: the variant objective, non-primary artillery objectives, and the
+secondary 25% bonus "Keep the staging ground clear" attached directly so it appears once on the Mission Report) and
+"Withdraw" (primary: extraction objective).
 
 ## Optional chunks
 
@@ -60,10 +77,7 @@ Contract objectives: "Hold the Line" (primary: the variant objective, plus the n
 
 ## Decisions
 
-- **Routed AI and the staging ground.** In `CoreAITree` the patrol branch comes after every combat branch, so a column
-  lance on a `SetPatrolRoute` stops to fight once it is alerted and goes back to the route when nothing is around.
-  With a `OneWay` route, a lance that completes it braces where it ends, so it holds the staging ground without a
-  `StayInsideRegion` order.
+- **Routed AI and the staging ground.** All ten enemy column spawners use `BreakthroughAITree` (MC custom behaviour tree ID `1000`) paired with `SetPatrolRoute` (`OneWay`, `ShouldSprint: false`, `StartAtClosestPoint: false`). While a column unit still has an incomplete route, `BreakthroughMoveAlongRouteNode` automatically sprints out of contact to close across empty ground quickly, then drops to walking once a hostile is in direct LOS within direct weapon + walk range, spotted/sensor-locked within indirect weapon + walk range, or sensor-detected within 240 m close-contact range, taking opportunistic ranged fire on the move (respecting overheat/unsteady bracing, ECM ghosting, priority targets, Sensor Lock fallback, and CleverGirl/BetterAI/RolePlayer/CAC/CBTBE patches without detouring or jumping off-route). As soon as an individual unit finishes its route at the staging ground, it switches cleanly to normal `CoreAITree` combat to contest the area.
 - **A breach is not an instant loss.** One unit slipping through only costs the bonus. The Delay fails after 3 (or 4)
   breaches.
 - **The staging Leopards are always there.** A landing spot's `ContractInitialize` runs even when its chunk is turned

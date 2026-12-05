@@ -71,7 +71,8 @@
       "isPrimary": true,
       "forPlayer": "Player1",
       "objectiveGuids": [
-        "b414bdd2-841e-574c-a808-a3ba480b934e"
+        "b414bdd2-841e-574c-a808-a3ba480b934e",
+        "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078"
       ]
     },
     {
@@ -83,20 +84,7 @@
       "isPrimary": true,
       "forPlayer": "Player1",
       "objectiveGuids": [
-        "03fdf181-eafa-52d1-81c8-9e823b5af489",
         "c5499d44-6914-5ac6-957b-5bb2410ce773"
-      ]
-    },
-    {
-      "contractObjective": {
-        "EncounterObjectGuid": "d57de06a-ccab-5f9c-b794-a4445fe3c97e"
-      },
-      "title": "Bonus",
-      "description": "Keep every part of the column off the staging ground.",
-      "isPrimary": false,
-      "forPlayer": "Player1",
-      "objectiveGuids": [
-        "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078"
       ]
     }
   ],
@@ -105,20 +93,8 @@
       "objective": {
         "EncounterObjectGuid": "b414bdd2-841e-574c-a808-a3ba480b934e"
       },
-      "title": "Hold the line for 9 rounds",
-      "description": "Hold for 9 rounds. If 4 of the column reach the staging ground first, the line is broken.",
-      "isPrimary": true,
-      "OnSuccessResults": [],
-      "OnFailureResults": [],
-      "OnSuccessDialogueGUID": null,
-      "OnFailureDialogueGUID": null
-    },
-    {
-      "objective": {
-        "EncounterObjectGuid": "03fdf181-eafa-52d1-81c8-9e823b5af489"
-      },
-      "title": "Call the dropship",
-      "description": "Get a unit to the extraction zone.",
+      "title": "Hold the line for 10 rounds",
+      "description": "Hold for 10 rounds. If 4 of the column reach the staging ground first, the line is broken.",
       "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
@@ -129,8 +105,8 @@
       "objective": {
         "EncounterObjectGuid": "c5499d44-6914-5ac6-957b-5bb2410ce773"
       },
-      "title": "Board the dropship",
-      "description": "Get the lance aboard the dropship.",
+      "title": "Extract to the evac zone",
+      "description": "Move all surviving units into the evac zone for dropship pickup.",
       "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
@@ -291,6 +267,16 @@
         "EncounterObjectGuid": "0a69889e-f98f-5887-96af-c149a14e7c23"
       },
       "enableChunkFromContract": false
+    },
+    {
+      "name": "Chunk_Optional_Main_Force",
+      "encounterChunk": {
+        "EncounterObjectGuid": "9d281152-18b2-5401-8d47-81a7bacdd4c0"
+      },
+      "enableChunkFromContract": true,
+      "controlledByContractChunkGroupList": [
+        "Inactive"
+      ]
     }
   ],
   "cameraFocusHelperList": [
@@ -316,7 +302,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Two approaches to cover and nine rounds to hold. The employer's turrets will help, and they've promised us a lance.",
+          "words": "Two approaches to cover and ten rounds to hold. The employer's turrets will help, and they've promised us a lance.",
           "wordsColor": {
             "r": 1,
             "g": 1,
@@ -326,8 +312,8 @@
           "selectedCastDefId": "castDef_DariusDefault",
           "emote": "Default",
           "audioName": "NONE",
-          "cameraFocusGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
-          "cameraDistance": "Far",
+          "cameraFocusGuid": "0ca36074-02b8-596a-99ed-66bfd39e8cc5",
+          "cameraDistance": "Medium",
           "cameraHeight": "Default",
           "revealRadius": -1
         },
@@ -342,8 +328,8 @@
           "selectedCastDefId": "castDef_TeamLeader_Employer",
           "emote": "Default",
           "audioName": "NONE",
-          "cameraFocusGuid": "",
-          "cameraDistance": "Medium",
+          "cameraFocusGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "cameraDistance": "Far",
           "cameraHeight": "Default",
           "revealRadius": -1
         }
@@ -357,7 +343,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Nine rounds. I wasn't sure we'd see the end of that one. Well fought.",
+          "words": "Ten rounds. I wasn't sure we'd see the end of that one. Well fought.",
           "wordsColor": {
             "r": 1,
             "g": 1,
@@ -417,60 +403,10 @@
           "selectedCastDefId": "castDef_DariusDefault",
           "emote": "Default",
           "audioName": "NONE",
-          "cameraFocusGuid": "",
+          "cameraFocusGuid": "b98f5898-821e-5705-a4c9-835f2398630d",
           "cameraDistance": "Medium",
           "cameraHeight": "Default",
-          "revealRadius": -1
-        }
-      ]
-    },
-    {
-      "dialogue": {
-        "EncounterObjectGuid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a"
-      },
-      "name": "Dialogue_Wave2_Incoming",
-      "overrideDialogueBucketId": "",
-      "dialogueContent": [
-        {
-          "words": "Second wave dropping now. Here we go again.",
-          "wordsColor": {
-            "r": 1,
-            "g": 1,
-            "b": 1,
-            "a": 1
-          },
-          "selectedCastDefId": "castDef_DariusDefault",
-          "emote": "Default",
-          "audioName": "NONE",
-          "cameraFocusGuid": "",
-          "cameraDistance": "Far",
-          "cameraHeight": "Default",
-          "revealRadius": -1
-        }
-      ]
-    },
-    {
-      "dialogue": {
-        "EncounterObjectGuid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc"
-      },
-      "name": "Dialogue_Wave3_Incoming",
-      "overrideDialogueBucketId": "",
-      "dialogueContent": [
-        {
-          "words": "Third wave! How many more have they got?",
-          "wordsColor": {
-            "r": 1,
-            "g": 1,
-            "b": 1,
-            "a": 1
-          },
-          "selectedCastDefId": "castDef_DariusDefault",
-          "emote": "Default",
-          "audioName": "NONE",
-          "cameraFocusGuid": "",
-          "cameraDistance": "Far",
-          "cameraHeight": "Default",
-          "revealRadius": -1
+          "revealRadius": 140.0
         }
       ]
     },
@@ -507,7 +443,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Time's up and we're still standing. Get to the LZ.",
+          "words": "Time's up and we're still standing - now move! Their main column is four rounds out. Get to the LZ!",
           "wordsColor": {
             "r": 1,
             "g": 1,
@@ -571,6 +507,256 @@
           "cameraDistance": "Medium",
           "cameraHeight": "Default",
           "revealRadius": -1
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "1a4c6e80-7b2d-5e1f-9a3b-111111111101"
+      },
+      "name": "Dialogue_Wave1_Approach_A",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Long-range scans just picked up movement along this approach, Commander. That's where the lead column is coming from.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "dab7e958-8d4b-5257-912c-24a5193ca125",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": 140.0
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "1a4c6e80-7b2d-5e1f-9a3b-111111111102"
+      },
+      "name": "Dialogue_Wave1_Approach_B",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Long-range scans just picked up movement along this approach, Commander. That's where the lead column is coming from.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "af501bc3-4fff-5ca4-8fae-56ba3f77e2b1",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": 140.0
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "1a4c6e80-7b2d-5e1f-9a3b-111111111103"
+      },
+      "name": "Dialogue_Wave1_Approach_C",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Long-range scans just picked up movement along this approach, Commander. That's where the lead column is coming from.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "2eeaf5ea-df55-5d04-a392-9bfc88581cbc",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": 140.0
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a"
+      },
+      "name": "Dialogue_Wave2_Incoming_A",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Second wave dropping now. Here we go again.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "3a0fcfad-9514-5af5-a386-1a10315f62ff",
+          "cameraDistance": "Far",
+          "cameraHeight": "High",
+          "revealRadius": 120.0
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "d06d371a-02df-53a8-b7c6-5f9b7501ea3b"
+      },
+      "name": "Dialogue_Wave2_Incoming_B",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Second wave dropping now. Here we go again.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "3f91ef68-48a9-5eea-92e2-7bb79d888ca6",
+          "cameraDistance": "Far",
+          "cameraHeight": "High",
+          "revealRadius": 120.0
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "65615697-d3b6-5516-87f1-04795f76c611"
+      },
+      "name": "Dialogue_Wave2_Incoming_C",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Second wave dropping now. Here we go again.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "d24761ef-12a8-5728-b54d-55c7fa7f6d3c",
+          "cameraDistance": "Far",
+          "cameraHeight": "High",
+          "revealRadius": 120.0
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc"
+      },
+      "name": "Dialogue_Wave3_Incoming_A",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Third wave! How many more have they got?",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "77a85231-2052-53ee-ba0e-2100788a07e7",
+          "cameraDistance": "Far",
+          "cameraHeight": "High",
+          "revealRadius": 120.0
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "4a1ccc72-534e-56e7-8ce0-f8110b32d362"
+      },
+      "name": "Dialogue_Wave3_Incoming_B",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Third wave! How many more have they got?",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "f3219e08-3769-5773-a027-e2e647300c68",
+          "cameraDistance": "Far",
+          "cameraHeight": "High",
+          "revealRadius": 120.0
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "11c6bf4e-d6b9-5a8c-a3c2-27b938028330"
+      },
+      "name": "Dialogue_Wave3_Incoming_C",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "Third wave! How many more have they got?",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "a6efaec6-8135-59fc-8927-cd9d1eb99bdd",
+          "cameraDistance": "Far",
+          "cameraHeight": "High",
+          "revealRadius": 120.0
+        }
+      ]
+    },
+    {
+      "dialogue": {
+        "EncounterObjectGuid": "126b607b-7c18-591e-859f-415a683d715c"
+      },
+      "name": "Dialogue_MainForce_Arrived",
+      "overrideDialogueBucketId": "",
+      "dialogueContent": [
+        {
+          "words": "That's the main body dropping across the ridge, Commander! Three full lances - we can't fight them all, get to extraction now!",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "6e2a33ef-f25a-555c-983d-648c2efc7202",
+          "cameraDistance": "Far",
+          "cameraHeight": "High",
+          "revealRadius": 120.0
         }
       ]
     }
@@ -2618,6 +2804,480 @@
           {
             "unitSpawnPoint": {
               "EncounterObjectGuid": "befea042-e957-5cfb-9896-b28542584763"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          }
+        ]
+      },
+      {
+        "lanceSpawner": {
+          "EncounterObjectGuid": "5532abb0-6ef5-5f46-a706-3bfe69bdabf1"
+        },
+        "name": "Lance_Enemy_MainForce_A",
+        "lanceDefId": "Tagged",
+        "lanceTagSet": {
+          "items": [
+            "lance_type_dynamic_difficulty"
+          ],
+          "tagSetSourceFile": "tags/LanceTags"
+        },
+        "lanceExcludedTagSet": {
+          "items": [],
+          "tagSetSourceFile": "tags/LanceTags"
+        },
+        "spawnEffectTags": {
+          "items": [],
+          "tagSetSourceFile": "tags/SpawnEffectTags"
+        },
+        "lanceDifficultyAdjustment": 2,
+        "selectedLanceDefId": "",
+        "selectedLanceDifficulty": 0,
+        "unitSpawnPointOverrideList": [
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "e24f3e83-cecc-5bff-b829-f2e9da473326"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          },
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "17cadf8b-1102-5886-89d0-02fc4e1dcbdf"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          },
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "5cbe448a-2fe6-5ba6-a78a-67beb2a93b52"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          },
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "9e56d1ac-389f-5863-9c05-0108d9b410d1"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          }
+        ]
+      },
+      {
+        "lanceSpawner": {
+          "EncounterObjectGuid": "6e2a33ef-f25a-555c-983d-648c2efc7202"
+        },
+        "name": "Lance_Enemy_MainForce_B",
+        "lanceDefId": "Tagged",
+        "lanceTagSet": {
+          "items": [
+            "lance_type_dynamic_difficulty"
+          ],
+          "tagSetSourceFile": "tags/LanceTags"
+        },
+        "lanceExcludedTagSet": {
+          "items": [],
+          "tagSetSourceFile": "tags/LanceTags"
+        },
+        "spawnEffectTags": {
+          "items": [],
+          "tagSetSourceFile": "tags/SpawnEffectTags"
+        },
+        "lanceDifficultyAdjustment": 2,
+        "selectedLanceDefId": "",
+        "selectedLanceDifficulty": 0,
+        "unitSpawnPointOverrideList": [
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "03274caa-447f-568e-bc53-ab712963a23e"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          },
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "2d1f2e80-26a7-5ccd-8d04-5ef7c135c313"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          },
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "f438c618-540b-5afa-b0bc-e0660b37dcac"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          },
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "ec3442dc-c924-5882-822f-12186f47660f"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          }
+        ]
+      },
+      {
+        "lanceSpawner": {
+          "EncounterObjectGuid": "5d927f48-af7f-5db7-9ee5-1df221d6a9f8"
+        },
+        "name": "Lance_Enemy_MainForce_C",
+        "lanceDefId": "Tagged",
+        "lanceTagSet": {
+          "items": [
+            "lance_type_dynamic_difficulty"
+          ],
+          "tagSetSourceFile": "tags/LanceTags"
+        },
+        "lanceExcludedTagSet": {
+          "items": [],
+          "tagSetSourceFile": "tags/LanceTags"
+        },
+        "spawnEffectTags": {
+          "items": [],
+          "tagSetSourceFile": "tags/SpawnEffectTags"
+        },
+        "lanceDifficultyAdjustment": 2,
+        "selectedLanceDefId": "",
+        "selectedLanceDifficulty": 0,
+        "unitSpawnPointOverrideList": [
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "8ea210fc-7a69-50e9-b85d-0731367e3c47"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          },
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "ad335159-8c7e-5464-88b0-30e8b9dc6c18"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          },
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "28673900-1d9f-581a-b0f7-bc5481757fd8"
+            },
+            "customUnitName": null,
+            "customHeraldryDefId": "",
+            "unitType": "Mech",
+            "unitDefId": "mechDef_InheritLance",
+            "unitTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "unitExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/UnitTags"
+            },
+            "spawnEffectTags": {
+              "items": [],
+              "tagSetSourceFile": "tags/SpawnEffectTags"
+            },
+            "pilotDefId": "pilotDef_InheritLance",
+            "pilotTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "pilotExcludedTagSet": {
+              "items": [],
+              "tagSetSourceFile": "tags/PilotTags"
+            },
+            "selectedUnitType": "UNDEFINED",
+            "selectedUnitDefId": "",
+            "selectedPilotDefId": ""
+          },
+          {
+            "unitSpawnPoint": {
+              "EncounterObjectGuid": "540ebec4-2e57-5122-ac2d-62ad9525eb7b"
             },
             "customUnitName": null,
             "customHeraldryDefId": "",

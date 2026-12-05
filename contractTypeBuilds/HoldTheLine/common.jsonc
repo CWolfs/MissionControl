@@ -59,11 +59,12 @@
           "SubType": "Generic",
           "Description": "Bonus. Fails as soon as any column unit reaches the staging ground, succeeds when the primary objective does.",
           "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
-          "ContractObjectiveGuid": "d57de06a-ccab-5f9c-b794-a4445fe3c97e",
+          "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
           "Title": "Keep the staging ground clear",
           "Priority": 3,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false
+          "IsPrimaryObjective": false,
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184"
         },
         {
           "Name": "Dialogue_Staging_Breached",
@@ -150,7 +151,7 @@
       "Name": "Chunk_Objective_Delay",
       "Type": "Chunk",
       "SubType": "Container",
-      "Description": "Objective variant: Delay (short). Timer objective, 6 rounds.",
+      "Description": "Objective variant: Delay (short). Timer objective, 8 rounds.",
       "Guid": "7c9b01b8-f96c-5b93-b705-c9e3ccb6394b",
       "ControlledByContract": true,
       "Children": [
@@ -161,12 +162,12 @@
           "Description": "Hold the column off the staging ground until the timer runs out. Fails if 3 column units reach the staging ground first.",
           "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
           "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
-          "Title": "Hold the line for 6 rounds",
+          "Title": "Hold the line for 8 rounds",
           "Priority": 1,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "DurationType": "Rounds",
-          "DurationCount": 6,
+          "DurationCount": 7,
           "RepeatAmount": 0,
           "DurationCompleteType": "SucceedObjective",
           "ProgressFormat": "[durationRemaining] [pluralDurationType] remaining"
@@ -177,7 +178,7 @@
       "Name": "Chunk_Objective_Delay_Long",
       "Type": "Chunk",
       "SubType": "Container",
-      "Description": "Objective variant: Delay (long). Timer objective, 9 rounds.",
+      "Description": "Objective variant: Delay (long). Timer objective, 10 rounds.",
       "Guid": "e9c17398-644e-5691-b1f4-bf21825b5443",
       "ControlledByContract": true,
       "Children": [
@@ -188,7 +189,7 @@
           "Description": "Hold the column off the staging ground until the timer runs out. Fails if 4 column units reach the staging ground first.",
           "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
           "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
-          "Title": "Hold the line for 9 rounds",
+          "Title": "Hold the line for 10 rounds",
           "Priority": 1,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
@@ -261,7 +262,22 @@
       "Description": "Wave 1 from start point A, following Route_A. Picked at random.",
       "Guid": "ff7d4f4e-b0b8-52fe-b5bf-24118aa87edc",
       "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "1a4c6e80-7b2d-5e1f-9a3b-111111111101",
+          "IsInterrupt": true
+        }
+      ],
       "Children": [
+        {
+          "Name": "Dialogue_Wave1_Approach_A",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius highlights Route A's approach corridor when Wave 1 starts at A.",
+          "Guid": "1a4c6e80-7b2d-5e1f-9a3b-111111111101",
+          "ShowGizmoHint": false
+        },
         {
           "Name": "Spawner_Enemy_Wave1_A",
           "Type": "Spawner",
@@ -291,6 +307,10 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
         }
@@ -303,7 +323,22 @@
       "Description": "Wave 1 from start point B, following Route_B. Picked at random.",
       "Guid": "95a38d0b-d962-5aeb-bbbc-7ea58b4e1dcb",
       "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "1a4c6e80-7b2d-5e1f-9a3b-111111111102",
+          "IsInterrupt": true
+        }
+      ],
       "Children": [
+        {
+          "Name": "Dialogue_Wave1_Approach_B",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius highlights Route B's approach corridor when Wave 1 starts at B.",
+          "Guid": "1a4c6e80-7b2d-5e1f-9a3b-111111111102",
+          "ShowGizmoHint": false
+        },
         {
           "Name": "Spawner_Enemy_Wave1_B",
           "Type": "Spawner",
@@ -333,6 +368,10 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
         }
@@ -345,7 +384,22 @@
       "Description": "Wave 1 from start point C, following Route_C. Picked at random.",
       "Guid": "fada1d0a-bbd8-55d7-b54b-77fbef1a43e7",
       "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "1a4c6e80-7b2d-5e1f-9a3b-111111111103",
+          "IsInterrupt": true
+        }
+      ],
       "Children": [
+        {
+          "Name": "Dialogue_Wave1_Approach_C",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius highlights Route C's approach corridor when Wave 1 starts at C.",
+          "Guid": "1a4c6e80-7b2d-5e1f-9a3b-111111111103",
+          "ShowGizmoHint": false
+        },
         {
           "Name": "Spawner_Enemy_Wave1_C",
           "Type": "Spawner",
@@ -375,6 +429,10 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
         }
@@ -388,6 +446,14 @@
       "Guid": "a2ebbee6-0fe1-58d0-ae5c-e4f112c40f87",
       "StartingStatus": "Inactive",
       "Children": [
+        {
+          "Name": "Dialogue_Wave2_Incoming_A",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius calls out Wave 2 dropping on lane A.",
+          "Guid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a",
+          "ShowGizmoHint": false
+        },
         {
           "Name": "Spawner_Enemy_Wave2_A",
           "Type": "Spawner",
@@ -417,8 +483,19 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
+        }
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a",
+          "IsInterrupt": true
         }
       ]
     },
@@ -430,6 +507,14 @@
       "Guid": "f5260b80-4c97-5ecb-9329-03480b2ad6fa",
       "StartingStatus": "Inactive",
       "Children": [
+        {
+          "Name": "Dialogue_Wave2_Incoming_B",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius calls out Wave 2 dropping on lane B.",
+          "Guid": "d06d371a-02df-53a8-b7c6-5f9b7501ea3b",
+          "ShowGizmoHint": false
+        },
         {
           "Name": "Spawner_Enemy_Wave2_B",
           "Type": "Spawner",
@@ -459,8 +544,19 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
+        }
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "d06d371a-02df-53a8-b7c6-5f9b7501ea3b",
+          "IsInterrupt": true
         }
       ]
     },
@@ -472,6 +568,14 @@
       "Guid": "6f5ea0f4-36fd-5b8f-b4b6-3d45c11d6d68",
       "StartingStatus": "Inactive",
       "Children": [
+        {
+          "Name": "Dialogue_Wave2_Incoming_C",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius calls out Wave 2 dropping on lane C.",
+          "Guid": "65615697-d3b6-5516-87f1-04795f76c611",
+          "ShowGizmoHint": false
+        },
         {
           "Name": "Spawner_Enemy_Wave2_C",
           "Type": "Spawner",
@@ -501,8 +605,19 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
+        }
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "65615697-d3b6-5516-87f1-04795f76c611",
+          "IsInterrupt": true
         }
       ]
     },
@@ -513,23 +628,7 @@
       "Description": "Optional: enemy wave 2. Enable with Inactive status. Activated on a Delay from contract start; picks one of Wave2_A/B/C.",
       "Guid": "71bc767d-0459-552e-91e3-7550ca6bb049",
       "ControlledByContract": true,
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a",
-          "IsInterrupt": true
-        }
-      ],
-      "Children": [
-        {
-          "Name": "Dialogue_Wave2_Incoming",
-          "Type": "Dialogue",
-          "SubType": "Simple",
-          "Description": "",
-          "Guid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a",
-          "ShowGizmoHint": false
-        }
-      ]
+      "Children": []
     },
     {
       "Name": "Chunk_Wave3_A",
@@ -539,6 +638,14 @@
       "Guid": "ec2876c7-5122-554b-9ca9-1614706cd055",
       "StartingStatus": "Inactive",
       "Children": [
+        {
+          "Name": "Dialogue_Wave3_Incoming_A",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius calls out Wave 3 dropping on lane A.",
+          "Guid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc",
+          "ShowGizmoHint": false
+        },
         {
           "Name": "Spawner_Enemy_Wave3_A",
           "Type": "Spawner",
@@ -568,8 +675,19 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
+        }
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc",
+          "IsInterrupt": true
         }
       ]
     },
@@ -581,6 +699,14 @@
       "Guid": "dc2f906d-1d87-5184-a485-946256387e55",
       "StartingStatus": "Inactive",
       "Children": [
+        {
+          "Name": "Dialogue_Wave3_Incoming_B",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius calls out Wave 3 dropping on lane B.",
+          "Guid": "4a1ccc72-534e-56e7-8ce0-f8110b32d362",
+          "ShowGizmoHint": false
+        },
         {
           "Name": "Spawner_Enemy_Wave3_B",
           "Type": "Spawner",
@@ -610,8 +736,19 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
+        }
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "4a1ccc72-534e-56e7-8ce0-f8110b32d362",
+          "IsInterrupt": true
         }
       ]
     },
@@ -623,6 +760,14 @@
       "Guid": "454aeb25-3e02-5ff2-a8af-fe5008730727",
       "StartingStatus": "Inactive",
       "Children": [
+        {
+          "Name": "Dialogue_Wave3_Incoming_C",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius calls out Wave 3 dropping on lane C.",
+          "Guid": "11c6bf4e-d6b9-5a8c-a3c2-27b938028330",
+          "ShowGizmoHint": false
+        },
         {
           "Name": "Spawner_Enemy_Wave3_C",
           "Type": "Spawner",
@@ -652,8 +797,19 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
+        }
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "11c6bf4e-d6b9-5a8c-a3c2-27b938028330",
+          "IsInterrupt": true
         }
       ]
     },
@@ -664,23 +820,7 @@
       "Description": "Optional: enemy wave 3. Enable with Inactive status. Activated on a Delay from contract start; picks one of Wave3_A/B/C.",
       "Guid": "d56bce7c-f1c0-5bcd-b29d-ffdb44383e96",
       "ControlledByContract": true,
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc",
-          "IsInterrupt": true
-        }
-      ],
-      "Children": [
-        {
-          "Name": "Dialogue_Wave3_Incoming",
-          "Type": "Dialogue",
-          "SubType": "Simple",
-          "Description": "",
-          "Guid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc",
-          "ShowGizmoHint": false
-        }
-      ]
+      "Children": []
     },
     {
       "Name": "Chunk_Optional_Split_Column",
@@ -726,6 +866,10 @@
               "FollowForward": true,
               "ShouldSprint": false,
               "StartAtClosestPoint": false
+            },
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "BreakthroughAITree"
             }
           ]
         },
@@ -948,77 +1092,25 @@
       ],
       "Children": [
         {
-          "Name": "Dropship_Extraction_LandingSpot",
-          "Type": "Dropship",
-          "SubType": "LandingSpot",
-          "Description": "",
-          "Guid": "0326344c-8831-5268-9d19-a28936552377",
-          "DropshipStates": "OffScreen",
-          "UseDropshipType": "Leopard",
-          "AutomarkLandingZone": true,
-          "Team": "Player1",
-          "DropshipTags": [
-            "htl_extraction_dropship"
-          ]
-        },
-        {
-          "Name": "Dropship_Extraction",
-          "Type": "Dropship",
-          "SubType": "Extraction",
-          "Description": "Calls the company Leopard once a unit reaches the extraction zone, then loads the lance.",
-          "Guid": "0943e28c-3262-547e-a799-5be9ef0282f7",
-          "DropshipLandingSpotGuid": "0326344c-8831-5268-9d19-a28936552377",
-          "CallDropshipObjectiveGuid": "03fdf181-eafa-52d1-81c8-9e823b5af489",
-          "LoadDropshipObjectiveGuid": "c5499d44-6914-5ac6-957b-5bb2410ce773",
-          "ExtractViaDropship": true,
-          "TakeOffImmediately": false,
-          "ShowEscapeMessage": true,
-          "SpawnLancesWhenLanded": false,
-          "RequiredTagsOnLance": []
-        },
-        {
           "Name": "Region_Extraction",
           "Type": "Region",
           "SubType": "Normal",
           "Description": "",
           "Guid": "5962e622-6c73-545a-9525-9da4334e12d8",
-          "Radius": 64.0,
-          "RegionDefId": "regionDef_TargetZone",
+          "Radius": 80.0,
+          "RegionDefId": "regionDef_EvacZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
           "AlwaysShowRegionWhenActive": true
         },
         {
-          "Name": "Objective_Call_Extraction",
-          "Type": "Objective",
-          "SubType": "OccupyRegion",
-          "Description": "Get a unit to the extraction zone to call the dropship in.",
-          "Guid": "03fdf181-eafa-52d1-81c8-9e823b5af489",
-          "ContractObjectiveGuid": "036c44aa-f62e-5a6c-b539-ebab75681a75",
-          "Title": "Call the dropship",
-          "Priority": 0,
-          "DisplayToUser": true,
-          "IsPrimaryObjective": true,
-          "RegionGuid": "5962e622-6c73-545a-9525-9da4334e12d8",
-          "LanceToUseRegionGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
-          "RequiredTagsOnUnit": [
-            "Player 1"
-          ],
-          "RequiredTagsOnOpposingUnits": [],
-          "NumberOfUnitsToOccupy": 1,
-          "DurationToOccupy": 0,
-          "DurationType": "Rounds",
-          "ProgressFormat": "",
-          "UseDropship": false
-        },
-        {
           "Name": "Objective_Load_Extraction",
           "Type": "Objective",
           "SubType": "OccupyRegion",
-          "Description": "Get the lance aboard the dropship.",
+          "Description": "Move all surviving units into the evac zone for dropship pickup.",
           "Guid": "c5499d44-6914-5ac6-957b-5bb2410ce773",
           "ContractObjectiveGuid": "036c44aa-f62e-5a6c-b539-ebab75681a75",
-          "Title": "Board the dropship",
+          "Title": "Extract to the evac zone",
           "Priority": 0,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
@@ -1030,9 +1122,9 @@
           "RequiredTagsOnOpposingUnits": [],
           "NumberOfUnitsToOccupy": 0,
           "DurationToOccupy": 0,
-          "DurationType": "Rounds",
-          "ProgressFormat": "Loading [unitsOccupyingSoFar] / [numberOfUnitsToOccupy] units",
-          "UseDropship": false
+          "DurationType": "Instant",
+          "ProgressFormat": "Evacuating [unitsOccupyingSoFar] / [numberOfUnitsToOccupy] units",
+          "UseDropship": true
         },
         {
           "Name": "Dialogue_Extraction",
@@ -1273,19 +1365,129 @@
           "Description": ""
         }
       ]
+    },
+    {
+      "Name": "Chunk_Optional_Main_Force",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Optional: overwhelming OpFor main force (3 lances) dropping 4 rounds after Hold succeeds to force extraction.",
+      "Guid": "9d281152-18b2-5401-8d47-81a7bacdd4c0",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "126b607b-7c18-591e-859f-415a683d715c",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_MainForce_Arrived",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "Darius warns that the OpFor main body has hit the field.",
+          "Guid": "126b607b-7c18-591e-859f-415a683d715c",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Spawner_Enemy_MainForce_A",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "Overwhelming main force lance dropping on start A after the hold completes.",
+          "Guid": "5532abb0-6ef5-5f46-a706-3bfe69bdabf1",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "e24f3e83-cecc-5bff-b829-f2e9da473326",
+            "17cadf8b-1102-5886-89d0-02fc4e1dcbdf",
+            "5cbe448a-2fe6-5ba6-a78a-67beb2a93b52",
+            "9e56d1ac-389f-5863-9c05-0108d9b410d1"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 400.0,
+          "Tags": [
+            "htl_main_force"
+          ],
+          "AI": [
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "CoreAITree"
+            }
+          ]
+        },
+        {
+          "Name": "Spawner_Enemy_MainForce_B",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "Overwhelming main force lance dropping on start B after the hold completes.",
+          "Guid": "6e2a33ef-f25a-555c-983d-648c2efc7202",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "03274caa-447f-568e-bc53-ab712963a23e",
+            "2d1f2e80-26a7-5ccd-8d04-5ef7c135c313",
+            "f438c618-540b-5afa-b0bc-e0660b37dcac",
+            "ec3442dc-c924-5882-822f-12186f47660f"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 400.0,
+          "Tags": [
+            "htl_main_force"
+          ],
+          "AI": [
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "CoreAITree"
+            }
+          ]
+        },
+        {
+          "Name": "Spawner_Enemy_MainForce_C",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "Overwhelming main force lance dropping on start C after the hold completes.",
+          "Guid": "5d927f48-af7f-5db7-9ee5-1df221d6a9f8",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "8ea210fc-7a69-50e9-b85d-0731367e3c47",
+            "ad335159-8c7e-5464-88b0-30e8b9dc6c18",
+            "28673900-1d9f-581a-b0f7-bc5481757fd8",
+            "540ebec4-2e57-5122-ac2d-62ad9525eb7b"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": true,
+          "DefaultDetectionRange": 400.0,
+          "Tags": [
+            "htl_main_force"
+          ],
+          "AI": [
+            {
+              "Type": "SetBehaviourTree",
+              "BehaviourTree": "CoreAITree"
+            }
+          ]
+        }
+      ]
     }
   ],
   "Triggers": [
     {
       "Name": "Trigger_Wave1_Start",
-      "Description": "Picks the start point for the first wave and brings in the split column if the contract enables it.",
-      "TriggerOn": "OnEncounterIntroComplete",
+      "Description": "Picks the start point for the first wave and brings in the split column once the mission-start briefing finishes.",
+      "TriggerOn": "OnDialogueComplete",
       "SucceedOn": "All",
       "Conditionals": [
         {
           "Name": "",
-          "Type": "AlwaysTrue",
-          "Description": ""
+          "Type": "DialogueMatches",
+          "Description": "",
+          "DialogueGuid": "73df8d9c-a274-48fd-98c9-2bd0d7860e83"
         }
       ],
       "Results": [
@@ -1344,6 +1546,16 @@
               "Description": "",
               "Status": "Active",
               "EncounterGuid": "71bc767d-0459-552e-91e3-7550ca6bb049"
+            },
+            {
+              "Name": "Mark Wave 2 Arrived",
+              "Type": "SetStat",
+              "Description": "",
+              "Scope": "Encounter",
+              "Key": "htl_wave2_arrived",
+              "DataType": "Integer",
+              "Operation": "Set",
+              "Value": "1"
             }
           ]
         },
@@ -1374,14 +1586,105 @@
               "Description": "",
               "Status": "Active",
               "EncounterGuid": "d56bce7c-f1c0-5bcd-b29d-ffdb44383e96"
+            },
+            {
+              "Name": "Mark Wave 3 Arrived",
+              "Type": "SetStat",
+              "Description": "",
+              "Scope": "Encounter",
+              "Key": "htl_wave3_arrived",
+              "DataType": "Integer",
+              "Operation": "Set",
+              "Value": "1"
             }
           ]
         }
       ]
     },
     {
-      "Name": "Trigger_Wave2_Start",
-      "Description": "Picks the start point for wave 2.",
+      "Name": "Trigger_Record_Wave1_A",
+      "Description": "Records that wave 1 started on lane A so wave 2 picks a different approach.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "ff7d4f4e-b0b8-52fe-b5bf-24118aa87edc",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Record Lane A",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave1_lane",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Record_Wave1_B",
+      "Description": "Records that wave 1 started on lane B so wave 2 picks a different approach.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "95a38d0b-d962-5aeb-bbbc-7ea58b4e1dcb",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Record Lane B",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave1_lane",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "2"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Record_Wave1_C",
+      "Description": "Records that wave 1 started on lane C so wave 2 picks a different approach.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "fada1d0a-bbd8-55d7-b54b-77fbef1a43e7",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Record Lane C",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave1_lane",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "3"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Wave2_Start_NotA",
+      "Description": "Picks wave 2 start from B or C when wave 1 used A.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
       "Conditionals": [
@@ -1391,6 +1694,127 @@
           "Description": "",
           "Guid": "71bc767d-0459-552e-91e3-7550ca6bb049",
           "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave1_lane",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Pick Wave 2 Start (B or C)",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "f5260b80-4c97-5ecb-9329-03480b2ad6fa",
+            "6f5ea0f4-36fd-5b8f-b4b6-3d45c11d6d68"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Wave2_Start_NotB",
+      "Description": "Picks wave 2 start from A or C when wave 1 used B.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "71bc767d-0459-552e-91e3-7550ca6bb049",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave1_lane",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "2"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Pick Wave 2 Start (A or C)",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "a2ebbee6-0fe1-58d0-ae5c-e4f112c40f87",
+            "6f5ea0f4-36fd-5b8f-b4b6-3d45c11d6d68"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Wave2_Start_NotC",
+      "Description": "Picks wave 2 start from A or B when wave 1 used C.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "71bc767d-0459-552e-91e3-7550ca6bb049",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave1_lane",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "3"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Pick Wave 2 Start (A or B)",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "a2ebbee6-0fe1-58d0-ae5c-e4f112c40f87",
+            "f5260b80-4c97-5ecb-9329-03480b2ad6fa"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Wave2_Start_Fallback",
+      "Description": "Fallback if wave 1 lane stat was not recorded.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "71bc767d-0459-552e-91e3-7550ca6bb049",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave1_lane",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
         }
       ],
       "Results": [
@@ -1859,6 +2283,109 @@
             "2cc205e9-0786-5cff-903f-15d8231e8d00",
             "0a69889e-f98f-5887-96af-c149a14e7c23"
           ]
+        },
+        {
+          "Name": "Main Force Inbound",
+          "Type": "Delay",
+          "Description": "Bulk forces arrive 4 rounds after Hold succeeds, forcing the player to extract.",
+          "Rounds": 4,
+          "Results": [
+            {
+              "Name": "Activate Main Force",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "9d281152-18b2-5401-8d47-81a7bacdd4c0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Early_Clear",
+      "Description": "Auto-completes short Delay early if all vanguard column units are wiped after Wave 2 has arrived.",
+      "TriggerOn": "OnRoundEnd",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "Status": "InProgress"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave2_arrived",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "htl_column"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Vanguard Wiped",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Long_Early_Clear",
+      "Description": "Auto-completes long Delay early if all vanguard column units are wiped after Wave 3 has arrived.",
+      "TriggerOn": "OnRoundEnd",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "Status": "InProgress"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave3_arrived",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "htl_column"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Vanguard Wiped",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "CompletionType": "Succeed"
         }
       ]
     }
@@ -1882,17 +2409,6 @@
         "Description": "",
         "Guid": "036c44aa-f62e-5a6c-b539-ebab75681a75",
         "IsPrimary": true,
-        "DisplayToUser": true,
-        "ForDisplayPurposesOnly": false,
-        "StartingStatus": "Active",
-        "MustCompleteAll": false
-      },
-      {
-        "Name": "ContractObjective_Bonus",
-        "Title": "Bonus",
-        "Description": "",
-        "Guid": "d57de06a-ccab-5f9c-b794-a4445fe3c97e",
-        "IsPrimary": false,
         "DisplayToUser": true,
         "ForDisplayPurposesOnly": false,
         "StartingStatus": "Active",
