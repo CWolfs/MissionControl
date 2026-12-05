@@ -72,7 +72,7 @@ namespace VanillaPropCatalogueGenerator {
     };
 
     private static int Main(string[] args) {
-      string btData = @"D:\Program Files (x86)\Steam\steamapps\common\BATTLETECH\BattleTech_Data";
+      string btData = @"D:\Program Files\Steam\steamapps\common\BATTLETECH\BattleTech_Data";
       string outDir = null;
       bool includeUrban = false;
       bool overwrite = false;

@@ -22,4 +22,4 @@ dotnet run --project tools/SpawnHarness/SpawnHarness.csproj -c Release -- --vehi
 dotnet run --project tools/SpawnHarness/SpawnHarness.csproj -c Release -- --inspect-local
 ```
 
-By default, the harness reads from `D:\Program Files (x86)\Steam\steamapps\common\BATTLETECH`. Override with `--game-dir <path>` or the `BATTLETECH_DIR` environment variable.
+By default, the harness reads from `D:\Program Files\Steam\steamapps\common\BATTLETECH`. Override with `--game-dir <path>` or the `BATTLETECH_DIR` environment variable.

@@ -27,7 +27,7 @@ dotnet build src/MissionControl.csproj
 ```bash
 ./copy-assets.sh
 # Copies DLL + all data directories to:
-# D:/Program Files (x86)/Steam/steamapps/common/BATTLETECH/Mods/MissionControl/
+# D:/Program Files/Steam/steamapps/common/BATTLETECH/Mods/MissionControl/
 ```
 
 ## Architecture

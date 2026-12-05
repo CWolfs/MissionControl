@@ -7,7 +7,7 @@ using System.Linq;
 namespace SpawnHarness;
 
 internal static class Program {
-  private const string DefaultGameDir = @"D:\Program Files (x86)\Steam\steamapps\common\BATTLETECH";
+  private const string DefaultGameDir = @"D:\Program Files\Steam\steamapps\common\BATTLETECH";
 
   private static int Main(string[] args) {
     string gameDir = Environment.GetEnvironmentVariable("BATTLETECH_DIR");

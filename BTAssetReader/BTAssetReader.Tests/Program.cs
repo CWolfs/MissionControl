@@ -27,7 +27,7 @@ namespace BTAssetReader.Tests {
     private static int Main(string[] args) {
       string btData = args.Length > 0
         ? args[0]
-        : @"D:\Program Files (x86)\Steam\steamapps\common\BATTLETECH\BattleTech_Data";
+        : @"D:\Program Files\Steam\steamapps\common\BATTLETECH\BattleTech_Data";
 
       if (!Directory.Exists(btData)) {
         Console.Error.WriteLine($"BattleTech_Data not found at '{btData}'. Pass path as first argument.");
