@@ -69,5 +69,11 @@
     "Pick your spot, Commander. We'll dig in beside you.",
     "That's a lot of {TEAM_TAR.FactionDef.Demonym} iron coming our way. Good thing we brought friends.",
     "Hold here and they don't reach the staging ground. Simple as that."
+  ],
+
+  "GuerillaWarfare": [
+    "Hit hard and keep moving. We'll cover the fall back.",
+    "Don't get bogged down out there, Commander. Speed is all we've got.",
+    "They won't know which way to look. Let's keep it that way."
   ]
 }

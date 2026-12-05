@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapGeneral_desertDam_aDes.080fad8d-79a1-5601-8d45-133dce64cae9",
+  "MapID": "mapGeneral_desertDam_aDes",
+  "Name": "encMC_GuerillaWarfare",
+  "FriendlyName": "Guerilla Warfare",
+  "Description": "Player must raid three target sites in turn, falling back after each, then return to base.",
+  "BattleValue": "0",
+  "ContractTypeID": "10004",
+  "EncounterLayerGUID": "080fad8d-79a1-5601-8d45-133dce64cae9",
+  "TagSetID": "mapGeneral_desertDam_aDes.080fad8d-79a1-5601-8d45-133dce64cae9",
+  "IncludeInBuild": "1"
+}

@@ -97,8 +97,8 @@ Triggers[]: { TriggerOn, SucceedOn, Conditionals[], Results[] }
 ```
 Each contract type has `common.jsonc` plus optional map-specific overrides.
 
-Custom contract types shipped by MC: SoloDuel (10000), DuoDuel (10001), Blackout (10002), HoldTheLine (10003).
-Design notes for Hold the Line are in `dev-docs/contract-types/hold-the-line.md`.
+Custom contract types shipped by MC: SoloDuel (10000), DuoDuel (10001), Blackout (10002), HoldTheLine (10003), GuerillaWarfare (10004).
+Design notes are in `dev-docs/contract-types/hold-the-line.md` and `dev-docs/contract-types/guerilla-warfare.md`.
 
 ### settings.json
 60+ config options including feature toggles: RandomSpawns, HotDropProtection, AdditionalLances,

@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapGeneral_alpineCathedral_iTnd.320b0263-7fac-5473-8007-ff4236d7b9db",
+  "MapID": "mapGeneral_alpineCathedral_iTnd",
+  "Name": "encMC_GuerillaWarfare",
+  "FriendlyName": "Guerilla Warfare",
+  "Description": "Player must raid three target sites in turn, falling back after each, then return to base.",
+  "BattleValue": "0",
+  "ContractTypeID": "10004",
+  "EncounterLayerGUID": "320b0263-7fac-5473-8007-ff4236d7b9db",
+  "TagSetID": "mapGeneral_alpineCathedral_iTnd.320b0263-7fac-5473-8007-ff4236d7b9db",
+  "IncludeInBuild": "1"
+}
