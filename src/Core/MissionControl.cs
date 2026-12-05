@@ -153,6 +153,7 @@ namespace MissionControl {
 
       // Custom Contract Types
       AddEncounter("Blackout", typeof(BlackoutEncounterRules));
+      AddEncounter("HoldTheLine", typeof(HoldTheLineEncounterRules));
 
       // Skirmish
       if (Main.Settings.DebugSkirmishMode) {

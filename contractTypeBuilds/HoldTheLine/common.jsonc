@@ -1,0 +1,1903 @@
+{
+  "Key": "HoldTheLine",
+  "Metadata": {
+    "DesignerVersion": "1.0",
+    "MinCompatibleMCVersion": "1.6.0",
+    "ContractTypeVersion": "0",
+    "Authors": [
+      "CWolf"
+    ]
+  },
+  "Chunks": [
+    {
+      "Name": "Chunk_PlayerLance",
+      "Type": "Chunk",
+      "SubType": "PlayerLance",
+      "Children": [
+        {
+          "Name": "Spawner_PlayerLance",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "Team": "Player1",
+          "SpawnPointGuids": [
+            "ec9d2280-ca9a-4d90-8a20-963d8a4c0a39",
+            "5df48a48-1840-49b0-84e9-126847053afa",
+            "a55fc76c-c955-4b61-bb64-2608c9beb9f5",
+            "0f10a383-7325-4726-b2c4-a0ef416e4b27"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Staging_Ground",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "The staging ground the OpFor column is heading for, and the routes to it. Always active.",
+      "Children": [
+        {
+          "Name": "Region_Staging",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "Radius": 120.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": true
+        },
+        {
+          "Name": "Objective_Keep_Staging_Clear",
+          "Type": "Objective",
+          "SubType": "Generic",
+          "Description": "Bonus. Fails as soon as any column unit reaches the staging ground, succeeds when the primary objective does.",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "ContractObjectiveGuid": "d57de06a-ccab-5f9c-b794-a4445fe3c97e",
+          "Title": "Keep the staging ground clear",
+          "Priority": 3,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false
+        },
+        {
+          "Name": "Dialogue_Staging_Breached",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "First column unit reached the staging ground.",
+          "Guid": "72670334-13f0-5848-a491-b69742b7d6a2",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_Line_Breaking",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "One more column unit on the staging ground fails a Delay objective.",
+          "Guid": "70cae177-2df0-598e-9d21-2b8e3fef7d30",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Route_A",
+          "Type": "Navigation",
+          "SubType": "Route",
+          "Description": "OneWay route from a start point to the staging ground. Lances that finish it hold there.",
+          "Guid": "12719a0f-0476-55ec-a959-13b20ca6a3d5",
+          "TransitType": "OneWay",
+          "RoutePointGuids": [
+            "1cc02533-76fd-5638-9349-1c2786a8c7c3",
+            "dab7e958-8d4b-5257-912c-24a5193ca125",
+            "ec21b656-d687-5eff-8000-dd355d81e481",
+            "0abe1e21-b820-5877-9672-41657eaf4768",
+            "b30624d2-7107-5e52-8067-f2a9652cfed8"
+          ],
+          "VisualiseRoutePathHint": true
+        },
+        {
+          "Name": "Route_B",
+          "Type": "Navigation",
+          "SubType": "Route",
+          "Description": "OneWay route from a start point to the staging ground. Lances that finish it hold there.",
+          "Guid": "8508e617-7b8f-5c0e-b9cd-355ffc5eecf6",
+          "TransitType": "OneWay",
+          "RoutePointGuids": [
+            "c5e6fecf-d44b-552f-a305-e35bdaaf9065",
+            "af501bc3-4fff-5ca4-8fae-56ba3f77e2b1",
+            "0fa58934-90c1-58f2-897c-f7f93493eea2",
+            "169efc18-db12-53cb-afbc-853cafb4e93a",
+            "494bb895-3a4d-5240-bf36-8cd2e0d0bd8f"
+          ],
+          "VisualiseRoutePathHint": true
+        },
+        {
+          "Name": "Route_C",
+          "Type": "Navigation",
+          "SubType": "Route",
+          "Description": "OneWay route from a start point to the staging ground. Lances that finish it hold there.",
+          "Guid": "92eaaa0a-16b0-5bfd-844c-51d305604da5",
+          "TransitType": "OneWay",
+          "RoutePointGuids": [
+            "1f4e8760-2523-5398-9426-d1dec7904086",
+            "2eeaf5ea-df55-5d04-a392-9bfc88581cbc",
+            "87f6c649-9c74-538f-9603-4bb7a1b53964",
+            "78b81da4-6828-5627-ad6e-4cb990672c7b",
+            "aab13399-1801-5dfb-bd8a-c8dbb477e79a"
+          ],
+          "VisualiseRoutePathHint": true
+        },
+        {
+          "Name": "Route_Split",
+          "Type": "Navigation",
+          "SubType": "Route",
+          "Description": "OneWay route from a start point to the staging ground. Lances that finish it hold there.",
+          "Guid": "83123a1c-7859-546c-aa70-f319fb95f159",
+          "TransitType": "OneWay",
+          "RoutePointGuids": [
+            "802f0a0d-61d5-5e65-8b83-0b6e696b67df",
+            "b98f5898-821e-5705-a4c9-835f2398630d",
+            "ce9b8af8-01d0-5ec7-ab07-f1755a08331f",
+            "fc7b0e4d-502f-5986-b3d3-f892ace8b1f2"
+          ],
+          "VisualiseRoutePathHint": true
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Objective_Delay",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Objective variant: Delay (short). Timer objective, 6 rounds.",
+      "Guid": "7c9b01b8-f96c-5b93-b705-c9e3ccb6394b",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Objective_Delay",
+          "Type": "Objective",
+          "SubType": "Timer",
+          "Description": "Hold the column off the staging ground until the timer runs out. Fails if 3 column units reach the staging ground first.",
+          "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
+          "Title": "Hold the line for 6 rounds",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "DurationType": "Rounds",
+          "DurationCount": 6,
+          "RepeatAmount": 0,
+          "DurationCompleteType": "SucceedObjective",
+          "ProgressFormat": "[durationRemaining] [pluralDurationType] remaining"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Objective_Delay_Long",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Objective variant: Delay (long). Timer objective, 9 rounds.",
+      "Guid": "e9c17398-644e-5691-b1f4-bf21825b5443",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Objective_Delay_Long",
+          "Type": "Objective",
+          "SubType": "Timer",
+          "Description": "Hold the column off the staging ground until the timer runs out. Fails if 4 column units reach the staging ground first.",
+          "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
+          "Title": "Hold the line for 9 rounds",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "DurationType": "Rounds",
+          "DurationCount": 9,
+          "RepeatAmount": 0,
+          "DurationCompleteType": "SucceedObjective",
+          "ProgressFormat": "[durationRemaining] [pluralDurationType] remaining"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Objective_Destroy",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Objective variant: Destroy. 4 column units (one lance worth from any wave).",
+      "Guid": "812e2960-c120-54fa-82c7-7321813e122b",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Objective_Destroy",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "Destroy enough of the column to stop it. Counts any unit tagged htl_column.",
+          "Guid": "1394d10c-cd12-5b5a-94ea-900ae8b04627",
+          "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
+          "Title": "Break the column",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RequiredTagsOnUnit": [
+            "htl_column"
+          ],
+          "NumberOfUnitsToDestroy": 4,
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Objective_Destroy_Column",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Objective variant: Destroy (column). 8 column units. Only use with Wave 2 or Split Column enabled.",
+      "Guid": "dc614475-48d1-50ae-8065-70d5b40a6761",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Objective_Destroy_Column",
+          "Type": "Objective",
+          "SubType": "DestroyXUnits",
+          "Description": "Destroy enough of the column to stop it. Counts any unit tagged htl_column.",
+          "Guid": "724e211c-3b01-571f-a698-54460a8bd08b",
+          "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
+          "Title": "Destroy the column",
+          "Priority": 1,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RequiredTagsOnUnit": [
+            "htl_column"
+          ],
+          "NumberOfUnitsToDestroy": 8,
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Wave1_A",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Wave 1 from start point A, following Route_A. Picked at random.",
+      "Guid": "ff7d4f4e-b0b8-52fe-b5bf-24118aa87edc",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Wave1_A",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "a57f9233-110a-5e6f-adc9-80b85c93c281",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "fbede48b-2657-50f8-907c-095b4ac5f42d",
+            "4c63e09a-6bb1-5dd3-9514-a16921890bdd",
+            "4d00dc1d-1d4b-5fbd-a663-c2d185d007c4",
+            "415b0450-5bd1-5fb9-90fe-01e57d066762"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_wave1"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "12719a0f-0476-55ec-a959-13b20ca6a3d5",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Wave1_B",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Wave 1 from start point B, following Route_B. Picked at random.",
+      "Guid": "95a38d0b-d962-5aeb-bbbc-7ea58b4e1dcb",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Wave1_B",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "fb02fc1a-23a8-551d-89d9-eb9ab835fc2e",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "ed1dc9f5-9cc3-5fe4-8552-2e2a60ba3c6e",
+            "3ddab2ae-8f33-5b84-bce5-76d3c5875491",
+            "0d05a0db-d9c9-597a-bb99-1d928d6a6b92",
+            "0caae6c7-4c14-527f-949b-cef056261995"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_wave1"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "8508e617-7b8f-5c0e-b9cd-355ffc5eecf6",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Wave1_C",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Wave 1 from start point C, following Route_C. Picked at random.",
+      "Guid": "fada1d0a-bbd8-55d7-b54b-77fbef1a43e7",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Wave1_C",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "84dea612-fe5b-5d2e-bbb5-9fab7743405c",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "8d423370-2a0d-5a7f-9d81-9b2aafdb674d",
+            "7f012e16-2ae3-5e6d-addb-552be46b5a44",
+            "516eee3d-f993-5570-9654-c62767597065",
+            "2296d153-5db2-59e8-892b-a91ad6c33cf1"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_wave1"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "92eaaa0a-16b0-5bfd-844c-51d305604da5",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Wave2_A",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Wave 2 from start point A, following Route_A. Picked at random.",
+      "Guid": "a2ebbee6-0fe1-58d0-ae5c-e4f112c40f87",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Wave2_A",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "3a0fcfad-9514-5af5-a386-1a10315f62ff",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "b844658b-be05-5ea2-be35-1cf8bcdceae3",
+            "423f1bad-b911-59c5-ad80-28cb2a3ac6a9",
+            "55cfb9ff-6ee2-5d49-9d28-0311bbf417c7",
+            "d3abc95e-b198-5ebb-80d3-aea9104cf6d2"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_wave2"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "12719a0f-0476-55ec-a959-13b20ca6a3d5",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Wave2_B",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Wave 2 from start point B, following Route_B. Picked at random.",
+      "Guid": "f5260b80-4c97-5ecb-9329-03480b2ad6fa",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Wave2_B",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "3f91ef68-48a9-5eea-92e2-7bb79d888ca6",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "bfcf639a-faf1-54a8-88ca-2d33350400d2",
+            "f4266786-ecde-5a4a-8716-9d87076e6e88",
+            "6b7c6678-568b-5e5e-a567-c4a0cf8483aa",
+            "6cc8aba5-0d81-5781-b1ef-36f470435ce3"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_wave2"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "8508e617-7b8f-5c0e-b9cd-355ffc5eecf6",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Wave2_C",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Wave 2 from start point C, following Route_C. Picked at random.",
+      "Guid": "6f5ea0f4-36fd-5b8f-b4b6-3d45c11d6d68",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Wave2_C",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "d24761ef-12a8-5728-b54d-55c7fa7f6d3c",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "7a26549c-3517-5983-817b-7738c17db13d",
+            "f0632d37-95fc-50dd-9044-13a5b5eef835",
+            "f225b574-8242-5894-81ad-b3a4f8f51c46",
+            "71fb4eb7-7d35-5879-8ee4-96f3b76d4cfc"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_wave2"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "92eaaa0a-16b0-5bfd-844c-51d305604da5",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Wave2",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Optional: enemy wave 2. Enable with Inactive status. Activated on a Delay from contract start; picks one of Wave2_A/B/C.",
+      "Guid": "71bc767d-0459-552e-91e3-7550ca6bb049",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Wave2_Incoming",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Wave3_A",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Wave 3 from start point A, following Route_A. Picked at random.",
+      "Guid": "ec2876c7-5122-554b-9ca9-1614706cd055",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Wave3_A",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "77a85231-2052-53ee-ba0e-2100788a07e7",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "9913e422-0a8a-5d97-9100-03aab794595e",
+            "5a93fca2-03e3-5d78-a1cc-551296a14d08",
+            "95f48d7e-e6b0-5b26-9f9b-4115f6010e35",
+            "2005ecab-5982-5b51-9707-08e96be92ec6"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_wave3"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "12719a0f-0476-55ec-a959-13b20ca6a3d5",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Wave3_B",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Wave 3 from start point B, following Route_B. Picked at random.",
+      "Guid": "dc2f906d-1d87-5184-a485-946256387e55",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Wave3_B",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "f3219e08-3769-5773-a027-e2e647300c68",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "c06c1fb8-f0e8-50d8-974f-5fae0022022a",
+            "72d7e2ad-1dd5-51bd-a4e8-7ffba352876a",
+            "dff1f18b-d96c-5281-adfa-cc051ca2c106",
+            "569de7b7-03d8-5d80-9b1d-c83209c9cac3"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_wave3"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "8508e617-7b8f-5c0e-b9cd-355ffc5eecf6",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Wave3_C",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Wave 3 from start point C, following Route_C. Picked at random.",
+      "Guid": "454aeb25-3e02-5ff2-a8af-fe5008730727",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Wave3_C",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "a6efaec6-8135-59fc-8927-cd9d1eb99bdd",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "f5c493c1-3d1f-54f4-b006-f3c3aea7aaf9",
+            "09938fc7-814e-5872-801a-4bf5478c1e30",
+            "8e7fed6f-67dc-5fb2-9916-4d6140a3b64d",
+            "ca3bd766-8a10-57b1-9e52-f486e2f04bff"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_wave3"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "92eaaa0a-16b0-5bfd-844c-51d305604da5",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Wave3",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Optional: enemy wave 3. Enable with Inactive status. Activated on a Delay from contract start; picks one of Wave3_A/B/C.",
+      "Guid": "d56bce7c-f1c0-5bcd-b29d-ffdb44383e96",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dialogue_Wave3_Incoming",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Split_Column",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Optional: split column. Enable with Inactive status. A second lance on Route_Split arrives with wave 1.",
+      "Guid": "b9aa30c5-6e42-50bb-bc57-44eeba24e976",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "efbda57b-2aba-5da0-b72f-80d6fcebd376",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Spawner_Enemy_Split_Column",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "364117c7-3bb8-56af-97e1-e5d6e9291f1b",
+          "Team": "Target",
+          "SpawnPointGuids": [
+            "13ed342e-44be-5e29-8f50-63e14b41d753",
+            "ff09afe7-c4aa-5de7-b196-512b98224ade",
+            "a6bb85fe-c88f-5fc1-9c19-3c2d6255a443",
+            "befea042-e957-5cfb-9896-b28542584763"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_column",
+            "htl_split"
+          ],
+          "AI": [
+            {
+              "Type": "SetPatrolRoute",
+              "RouteGuid": "83123a1c-7859-546c-aa70-f319fb95f159",
+              "FollowForward": true,
+              "ShouldSprint": false,
+              "StartAtClosestPoint": false
+            }
+          ]
+        },
+        {
+          "Name": "Dialogue_Split_Column",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "efbda57b-2aba-5da0-b72f-80d6fcebd376",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Friendly_Turrets",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Optional: employer turrets dug in at the choke point.",
+      "Guid": "5fd7f548-0390-5b70-b3b6-97beef7f86c5",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Spawner_Friendly_Turrets",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "0ca36074-02b8-596a-99ed-66bfd39e8cc5",
+          "Team": "Employer",
+          "SpawnPointGuids": [
+            "f6316c96-0339-5be5-ab51-cb7cf7567b6f",
+            "d5e40ff3-9dd5-55dd-a676-32fbc9478359",
+            "5b0d97cd-dcf3-5127-b553-77aed5709bde"
+          ],
+          "SpawnType": "Instant",
+          "SpawnUnitTypeHint": "Turret",
+          "PreciseSpawnPoints": true,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 400.0,
+          "Tags": [
+            "htl_friendly_turrets"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Enemy_Artillery",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Optional: enemy artillery on the choke point at intervals.",
+      "Guid": "64b19afe-0868-5129-83b1-45a6df6e2769",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Objective_Enemy_Artillery",
+          "Type": "Objective",
+          "SubType": "Artillery",
+          "Description": "OpFor artillery shells the choke point every 3 rounds for the whole contract.",
+          "Guid": "4b0cadcf-6f71-5c32-b2bc-46c153e11819",
+          "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
+          "Title": "Enemy artillery on the choke point",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "DurationType": "Rounds",
+          "DurationCount": 3,
+          "RepeatAmount": -1,
+          "DurationCompleteType": "IgnoreObjective",
+          "ProgressFormat": "Next barrage in [durationRemaining] [pluralDurationType]",
+          "StartTimerAtRoundEnd": false,
+          "Damage": 30,
+          "HeatDamage": 10,
+          "StabilityDamage": 20,
+          "RegionIDs": [
+            "e15b1638-4b88-5bad-afe9-2078f45427c4",
+            "21e5f76c-471b-586c-b8f2-c1bb6115c8c9"
+          ],
+          "VFXType": "ArtilleryShellBarrage",
+          "AutomarkRegionAsDangerous": true,
+          "ForceShowRegionWhenActive": true
+        },
+        {
+          "Name": "Region_Enemy_Artillery_1",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "e15b1638-4b88-5bad-afe9-2078f45427c4",
+          "Radius": 48.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        },
+        {
+          "Name": "Region_Enemy_Artillery_2",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "21e5f76c-471b-586c-b8f2-c1bb6115c8c9",
+          "Radius": 48.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Friendly_Artillery",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Optional: friendly artillery on a kill zone along the column route.",
+      "Guid": "08e3912f-f306-5d57-aaa3-4481fe4286b7",
+      "ControlledByContract": true,
+      "Children": [
+        {
+          "Name": "Objective_Friendly_Artillery",
+          "Type": "Objective",
+          "SubType": "Artillery",
+          "Description": "Employer artillery lands on a fixed kill zone on the column route every 3 rounds. Bait the column into it.",
+          "Guid": "c171afea-2305-5953-8d2e-74b3d8be6cd9",
+          "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
+          "Title": "Allied barrage on the kill zone",
+          "Priority": 2,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": false,
+          "DurationType": "Rounds",
+          "DurationCount": 3,
+          "RepeatAmount": -1,
+          "DurationCompleteType": "IgnoreObjective",
+          "ProgressFormat": "Next barrage in [durationRemaining] [pluralDurationType]",
+          "StartTimerAtRoundEnd": false,
+          "Damage": 45,
+          "HeatDamage": 15,
+          "StabilityDamage": 30,
+          "RegionIDs": [
+            "8ddef7db-81c9-5069-8038-a83f53911240"
+          ],
+          "VFXType": "ArtilleryShellBarrage",
+          "AutomarkRegionAsDangerous": true,
+          "ForceShowRegionWhenActive": true
+        },
+        {
+          "Name": "Region_Kill_Zone",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "8ddef7db-81c9-5069-8038-a83f53911240",
+          "Radius": 64.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Ally_Reinforcements",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Optional: employer lance arrives by Leopard after a few rounds. Enable with Inactive status.",
+      "Guid": "bb8fbc41-bf8c-528f-acd7-a54eb983b2ae",
+      "ControlledByContract": true,
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "948ad174-01ab-5e11-a2eb-9b89bd2a366f",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Spawner_Ally_Reinforcements",
+          "Type": "Spawner",
+          "SubType": "SimpleLance",
+          "Description": "",
+          "Guid": "cc8ea209-9fa2-5f2a-8081-87a4b330c22e",
+          "Team": "Employer",
+          "SpawnPointGuids": [
+            "ccaf0350-1c12-56c0-befb-e75b693601d4",
+            "f239ee53-34e4-59a9-b782-1bb3810edbbf",
+            "c2c3875b-d824-573e-a634-9b18c362cb54",
+            "80e67c34-bf6c-54ca-b8ca-9ead73605a3e"
+          ],
+          "SpawnType": "Leopard",
+          "SpawnUnitTypeHint": "Mech",
+          "PreciseSpawnPoints": false,
+          "AlertLanceOnSpawn": false,
+          "DefaultDetectionRange": 200.0,
+          "Tags": [
+            "htl_ally"
+          ]
+        },
+        {
+          "Name": "Dialogue_Ally_Reinforcements",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "948ad174-01ab-5e11-a2eb-9b89bd2a366f",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Extraction",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Ending: normal dropship extraction. Activated when the primary objective succeeds.",
+      "Guid": "cbc2e215-bb2c-5e4f-94ac-9c183367ed02",
+      "ControlledByContract": true,
+      "ConflictsWith": [
+        "2cc205e9-0786-5cff-903f-15d8231e8d00",
+        "0a69889e-f98f-5887-96af-c149a14e7c23"
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "890c238b-6ab9-535b-aec8-d5d23e8ec216",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dropship_Extraction_LandingSpot",
+          "Type": "Dropship",
+          "SubType": "LandingSpot",
+          "Description": "",
+          "Guid": "0326344c-8831-5268-9d19-a28936552377",
+          "DropshipStates": "OffScreen",
+          "UseDropshipType": "Leopard",
+          "AutomarkLandingZone": true,
+          "Team": "Player1",
+          "DropshipTags": [
+            "htl_extraction_dropship"
+          ]
+        },
+        {
+          "Name": "Dropship_Extraction",
+          "Type": "Dropship",
+          "SubType": "Extraction",
+          "Description": "Calls the company Leopard once a unit reaches the extraction zone, then loads the lance.",
+          "Guid": "0943e28c-3262-547e-a799-5be9ef0282f7",
+          "DropshipLandingSpotGuid": "0326344c-8831-5268-9d19-a28936552377",
+          "CallDropshipObjectiveGuid": "03fdf181-eafa-52d1-81c8-9e823b5af489",
+          "LoadDropshipObjectiveGuid": "c5499d44-6914-5ac6-957b-5bb2410ce773",
+          "ExtractViaDropship": true,
+          "TakeOffImmediately": false,
+          "ShowEscapeMessage": true,
+          "SpawnLancesWhenLanded": false,
+          "RequiredTagsOnLance": []
+        },
+        {
+          "Name": "Region_Extraction",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "5962e622-6c73-545a-9525-9da4334e12d8",
+          "Radius": 64.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": true
+        },
+        {
+          "Name": "Objective_Call_Extraction",
+          "Type": "Objective",
+          "SubType": "OccupyRegion",
+          "Description": "Get a unit to the extraction zone to call the dropship in.",
+          "Guid": "03fdf181-eafa-52d1-81c8-9e823b5af489",
+          "ContractObjectiveGuid": "036c44aa-f62e-5a6c-b539-ebab75681a75",
+          "Title": "Call the dropship",
+          "Priority": 0,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RegionGuid": "5962e622-6c73-545a-9525-9da4334e12d8",
+          "LanceToUseRegionGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "RequiredTagsOnUnit": [
+            "Player 1"
+          ],
+          "RequiredTagsOnOpposingUnits": [],
+          "NumberOfUnitsToOccupy": 1,
+          "DurationToOccupy": 0,
+          "DurationType": "Rounds",
+          "ProgressFormat": "",
+          "UseDropship": false
+        },
+        {
+          "Name": "Objective_Load_Extraction",
+          "Type": "Objective",
+          "SubType": "OccupyRegion",
+          "Description": "Get the lance aboard the dropship.",
+          "Guid": "c5499d44-6914-5ac6-957b-5bb2410ce773",
+          "ContractObjectiveGuid": "036c44aa-f62e-5a6c-b539-ebab75681a75",
+          "Title": "Board the dropship",
+          "Priority": 0,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RegionGuid": "5962e622-6c73-545a-9525-9da4334e12d8",
+          "LanceToUseRegionGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "RequiredTagsOnUnit": [
+            "Player 1"
+          ],
+          "RequiredTagsOnOpposingUnits": [],
+          "NumberOfUnitsToOccupy": 0,
+          "DurationToOccupy": 0,
+          "DurationType": "Rounds",
+          "ProgressFormat": "Loading [unitsOccupyingSoFar] / [numberOfUnitsToOccupy] units",
+          "UseDropship": false
+        },
+        {
+          "Name": "Dialogue_Extraction",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "890c238b-6ab9-535b-aec8-d5d23e8ec216",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Steal_Leopard_A",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Ending: steal the OpFor Leopard on pad A. Replaces the normal extraction. One pad is picked at random.",
+      "Guid": "2cc205e9-0786-5cff-903f-15d8231e8d00",
+      "ControlledByContract": true,
+      "ConflictsWith": [
+        "cbc2e215-bb2c-5e4f-94ac-9c183367ed02",
+        "0a69889e-f98f-5887-96af-c149a14e7c23"
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "7e347b25-3645-54fe-a632-15efea72243a",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dropship_Steal_A_LandingSpot",
+          "Type": "Dropship",
+          "SubType": "LandingSpot",
+          "Description": "The OpFor Leopard sitting landed on the staging ground.",
+          "Guid": "da017f6f-3cad-5993-8e1f-d811c705b78d",
+          "DropshipStates": "Landed",
+          "UseDropshipType": "Leopard",
+          "AutomarkLandingZone": true,
+          "Team": "Target",
+          "DropshipTags": [
+            "htl_staging_leopard_a"
+          ]
+        },
+        {
+          "Name": "Dropship_Steal_A_Extraction",
+          "Type": "Dropship",
+          "SubType": "Extraction",
+          "Description": "Board the landed OpFor Leopard and it takes off with the lance.",
+          "Guid": "a92775cb-a9ea-5e0a-9475-7afddd9db168",
+          "DropshipLandingSpotGuid": "da017f6f-3cad-5993-8e1f-d811c705b78d",
+          "CallDropshipObjectiveGuid": "931502da-45a3-5d55-9415-b1a29441d179",
+          "LoadDropshipObjectiveGuid": "931502da-45a3-5d55-9415-b1a29441d179",
+          "ExtractViaDropship": true,
+          "TakeOffImmediately": false,
+          "ShowEscapeMessage": true,
+          "SpawnLancesWhenLanded": false,
+          "RequiredTagsOnLance": []
+        },
+        {
+          "Name": "Region_Steal_Leopard_A",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "52b49279-2f74-5f8e-9cbc-0b445f3a51c0",
+          "Radius": 64.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": true
+        },
+        {
+          "Name": "Objective_Steal_Leopard_A",
+          "Type": "Objective",
+          "SubType": "OccupyRegion",
+          "Description": "Fight through to the OpFor Leopard on the staging ground and get the lance aboard.",
+          "Guid": "931502da-45a3-5d55-9415-b1a29441d179",
+          "ContractObjectiveGuid": "036c44aa-f62e-5a6c-b539-ebab75681a75",
+          "Title": "Steal the Leopard",
+          "Priority": 0,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RegionGuid": "52b49279-2f74-5f8e-9cbc-0b445f3a51c0",
+          "LanceToUseRegionGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "RequiredTagsOnUnit": [
+            "Player 1"
+          ],
+          "RequiredTagsOnOpposingUnits": [],
+          "NumberOfUnitsToOccupy": 0,
+          "DurationToOccupy": 0,
+          "DurationType": "Rounds",
+          "ProgressFormat": "Boarding [unitsOccupyingSoFar] / [numberOfUnitsToOccupy] units",
+          "UseDropship": false
+        },
+        {
+          "Name": "Dialogue_Steal_Leopard_A",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "7e347b25-3645-54fe-a632-15efea72243a",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Optional_Steal_Leopard_B",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Ending: steal the OpFor Leopard on pad B. Replaces the normal extraction. One pad is picked at random.",
+      "Guid": "0a69889e-f98f-5887-96af-c149a14e7c23",
+      "ControlledByContract": true,
+      "ConflictsWith": [
+        "cbc2e215-bb2c-5e4f-94ac-9c183367ed02",
+        "2cc205e9-0786-5cff-903f-15d8231e8d00"
+      ],
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "d58befce-4eb9-5ed7-9dc4-3941735bbae6",
+          "IsInterrupt": true
+        }
+      ],
+      "Children": [
+        {
+          "Name": "Dropship_Steal_B_LandingSpot",
+          "Type": "Dropship",
+          "SubType": "LandingSpot",
+          "Description": "The OpFor Leopard sitting landed on the staging ground.",
+          "Guid": "0da0bb3b-13c9-510b-a4c8-e57af2fb42e5",
+          "DropshipStates": "Landed",
+          "UseDropshipType": "Leopard",
+          "AutomarkLandingZone": true,
+          "Team": "Target",
+          "DropshipTags": [
+            "htl_staging_leopard_b"
+          ]
+        },
+        {
+          "Name": "Dropship_Steal_B_Extraction",
+          "Type": "Dropship",
+          "SubType": "Extraction",
+          "Description": "Board the landed OpFor Leopard and it takes off with the lance.",
+          "Guid": "cfd2230e-e9e9-5f54-9203-8daba467a354",
+          "DropshipLandingSpotGuid": "0da0bb3b-13c9-510b-a4c8-e57af2fb42e5",
+          "CallDropshipObjectiveGuid": "d92937f2-661c-5ce3-b07b-820ac639c46f",
+          "LoadDropshipObjectiveGuid": "d92937f2-661c-5ce3-b07b-820ac639c46f",
+          "ExtractViaDropship": true,
+          "TakeOffImmediately": false,
+          "ShowEscapeMessage": true,
+          "SpawnLancesWhenLanded": false,
+          "RequiredTagsOnLance": []
+        },
+        {
+          "Name": "Region_Steal_Leopard_B",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "",
+          "Guid": "f97cad5b-18e2-5c29-8f9f-78e7c1be5225",
+          "Radius": 64.0,
+          "RegionDefId": "regionDef_TargetZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": true
+        },
+        {
+          "Name": "Objective_Steal_Leopard_B",
+          "Type": "Objective",
+          "SubType": "OccupyRegion",
+          "Description": "Fight through to the OpFor Leopard on the staging ground and get the lance aboard.",
+          "Guid": "d92937f2-661c-5ce3-b07b-820ac639c46f",
+          "ContractObjectiveGuid": "036c44aa-f62e-5a6c-b539-ebab75681a75",
+          "Title": "Steal the Leopard",
+          "Priority": 0,
+          "DisplayToUser": true,
+          "IsPrimaryObjective": true,
+          "RegionGuid": "f97cad5b-18e2-5c29-8f9f-78e7c1be5225",
+          "LanceToUseRegionGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "RequiredTagsOnUnit": [
+            "Player 1"
+          ],
+          "RequiredTagsOnOpposingUnits": [],
+          "NumberOfUnitsToOccupy": 0,
+          "DurationToOccupy": 0,
+          "DurationType": "Rounds",
+          "ProgressFormat": "Boarding [unitsOccupyingSoFar] / [numberOfUnitsToOccupy] units",
+          "UseDropship": false
+        },
+        {
+          "Name": "Dialogue_Steal_Leopard_B",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "d58befce-4eb9-5ed7-9dc4-3941735bbae6",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_DefaultDialogue",
+      "Type": "Chunk",
+      "SubType": "Dialogue",
+      "Children": [
+        {
+          "Name": "Dialogue_MissionStart",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "73df8d9c-a274-48fd-98c9-2bd0d7860e83",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_MissionSuccess",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "4011a4c3-cba2-4d22-b2b3-3b19a3297ab9",
+          "ShowGizmoHint": false
+        },
+        {
+          "Name": "Dialogue_MissionFailure",
+          "Type": "Dialogue",
+          "SubType": "Simple",
+          "Description": "",
+          "Guid": "d3d33d95-9ed7-4686-b9eb-954ebe51cc02",
+          "ShowGizmoHint": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_EncounterBoundary",
+      "Type": "Chunk",
+      "SubType": "EncounterBoundary",
+      "Children": [
+        {
+          "Name": "EncounterBoundaryRect",
+          "Type": "Region",
+          "SubType": "Boundary",
+          "Description": ""
+        }
+      ]
+    }
+  ],
+  "Triggers": [
+    {
+      "Name": "Trigger_Wave1_Start",
+      "Description": "Picks the start point for the first wave and brings in the split column if the contract enables it.",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "AlwaysTrue",
+          "Description": ""
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Pick Wave 1 Start",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "ff7d4f4e-b0b8-52fe-b5bf-24118aa87edc",
+            "95a38d0b-d962-5aeb-bbbc-7ea58b4e1dcb",
+            "fada1d0a-bbd8-55d7-b54b-77fbef1a43e7"
+          ]
+        },
+        {
+          "Name": "Split Column",
+          "Type": "SetStatus",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuid": "b9aa30c5-6e42-50bb-bc57-44eeba24e976"
+        },
+        {
+          "Name": "Reset Breach Count",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Schedule_Reinforcements",
+      "Description": "Times the later waves and the ally drop. SetStatus is ignored for chunks the contract disables.",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "AlwaysTrue",
+          "Description": ""
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Wave 2",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 3,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "71bc767d-0459-552e-91e3-7550ca6bb049"
+            }
+          ]
+        },
+        {
+          "Name": "Ally Reinforcements",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 4,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "bb8fbc41-bf8c-528f-acd7-a54eb983b2ae"
+            }
+          ]
+        },
+        {
+          "Name": "Wave 3",
+          "Type": "Delay",
+          "Description": "",
+          "Rounds": 6,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "d56bce7c-f1c0-5bcd-b29d-ffdb44383e96"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Wave2_Start",
+      "Description": "Picks the start point for wave 2.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "71bc767d-0459-552e-91e3-7550ca6bb049",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Pick Wave 2 Start",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "a2ebbee6-0fe1-58d0-ae5c-e4f112c40f87",
+            "f5260b80-4c97-5ecb-9329-03480b2ad6fa",
+            "6f5ea0f4-36fd-5b8f-b4b6-3d45c11d6d68"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Wave3_Start",
+      "Description": "Picks the start point for wave 3.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "d56bce7c-f1c0-5bcd-b29d-ffdb44383e96",
+          "Status": "Active"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Pick Wave 3 Start",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "ec2876c7-5122-554b-9ca9-1614706cd055",
+            "dc2f906d-1d87-5184-a485-946256387e55",
+            "454aeb25-3e02-5ff2-a8af-fe5008730727"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Staging_Breach_Count",
+      "Description": "Counts every column unit that reaches the staging ground.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "TriggerOnlyOnce": false,
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Count Breach",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Staging_First_Breach",
+      "Description": "First column unit on the staging ground. Loses the bonus objective and warns the player.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Lost",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Failed"
+        },
+        {
+          "Name": "Warn",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "72670334-13f0-5848-a491-b69742b7d6a2",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Line_Breaking",
+      "Description": "One breach short of failing the delay objective.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Warn",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "70cae177-2df0-598e-9d21-2b8e3fef7d30",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Line_Broken",
+      "Description": "3 column units reached the staging ground while the delay timer was running. The line is broken.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Line Broken",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "CompletionType": "Failed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Long_Line_Breaking",
+      "Description": "One breach short of failing the delay objective.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "3"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Warn",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "70cae177-2df0-598e-9d21-2b8e3fef7d30",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Long_Line_Broken",
+      "Description": "4 column units reached the staging ground while the delay timer was running. The line is broken.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column"
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_staging_breaches",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "4"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Line Broken",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "CompletionType": "Failed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Staging_Held",
+      "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
+      "TriggerOn": "OnObjectiveSucceeded",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Earned",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Delay_Long_Staging_Held",
+      "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
+      "TriggerOn": "OnObjectiveSucceeded",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Earned",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Destroy_Staging_Held",
+      "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
+      "TriggerOn": "OnObjectiveSucceeded",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "1394d10c-cd12-5b5a-94ea-900ae8b04627",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Earned",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Destroy_Column_Staging_Held",
+      "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
+      "TriggerOn": "OnObjectiveSucceeded",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "724e211c-3b01-571f-a698-54460a8bd08b",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Bonus Earned",
+          "Type": "CompleteObjective",
+          "Description": "",
+          "ObjectiveGuid": "0d4a2d3f-6a6b-5a0f-a77b-13c3e17d4078",
+          "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Hold_Complete",
+      "Description": "Primary objective done. Activates whichever ending the contract enabled (a random pad for the Leopard).",
+      "TriggerOn": "OnObjectiveSucceeded",
+      "SucceedOn": "Any",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "393d0dec-4a11-52a6-8b3e-77cfd6c49e72",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b414bdd2-841e-574c-a808-a3ba480b934e",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "1394d10c-cd12-5b5a-94ea-900ae8b04627",
+          "Status": "Success"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "724e211c-3b01-571f-a698-54460a8bd08b",
+          "Status": "Success"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Activate Ending",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "cbc2e215-bb2c-5e4f-94ac-9c183367ed02",
+            "2cc205e9-0786-5cff-903f-15d8231e8d00",
+            "0a69889e-f98f-5887-96af-c149a14e7c23"
+          ]
+        }
+      ]
+    }
+  ],
+  "GlobalData": {
+    "ContractObjectives": [
+      {
+        "Name": "ContractObjective_HoldTheLine",
+        "Title": "Hold the Line",
+        "Description": "",
+        "Guid": "c99502cb-840e-576c-9b73-1fb736c389f0",
+        "IsPrimary": true,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      },
+      {
+        "Name": "ContractObjective_Withdraw",
+        "Title": "Withdraw",
+        "Description": "",
+        "Guid": "036c44aa-f62e-5a6c-b539-ebab75681a75",
+        "IsPrimary": true,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      },
+      {
+        "Name": "ContractObjective_Bonus",
+        "Title": "Bonus",
+        "Description": "",
+        "Guid": "d57de06a-ccab-5f9c-b794-a4445fe3c97e",
+        "IsPrimary": false,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      }
+    ]
+  }
+}

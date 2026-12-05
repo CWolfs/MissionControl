@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapGeneral_mountainHold_bMoon.c798a518-3223-5c9b-90e5-489e62cb7b98",
+  "MapID": "mapGeneral_mountainHold_bMoon",
+  "Name": "encMC_HoldTheLine",
+  "FriendlyName": "Hold the Line",
+  "Description": "Player must stop an OpFor column reaching its staging ground.",
+  "BattleValue": "0",
+  "ContractTypeID": "10003",
+  "EncounterLayerGUID": "c798a518-3223-5c9b-90e5-489e62cb7b98",
+  "TagSetID": "mapGeneral_mountainHold_bMoon.c798a518-3223-5c9b-90e5-489e62cb7b98",
+  "IncludeInBuild": "1"
+}

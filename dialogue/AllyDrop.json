@@ -62,5 +62,12 @@
     "This situation just doesn't feel right, Commander",
     "I have some friends here. I hope they're ok",
     "Why would we lose contact? You don't just lose contact without something bad happening."
+  ],
+
+  "HoldTheLine": [
+    "Nothing gets past us. Not today.",
+    "Pick your spot, Commander. We'll dig in beside you.",
+    "That's a lot of {TEAM_TAR.FactionDef.Demonym} iron coming our way. Good thing we brought friends.",
+    "Hold here and they don't reach the staging ground. Simple as that."
   ]
 }
