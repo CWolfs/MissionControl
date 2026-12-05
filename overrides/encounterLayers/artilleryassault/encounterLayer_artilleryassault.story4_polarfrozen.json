@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapStory_StoryEncounter4_iGlc.bc5f99e4-f2f9-567e-b321-86d2ef425f11",
+  "MapID": "mapStory_StoryEncounter4_iGlc",
+  "Name": "encMC_ArtilleryAssault",
+  "FriendlyName": "Artillery Assault",
+  "Description": "Player must silence enemy batteries shelling a city before too much of it is lost.",
+  "BattleValue": "0",
+  "ContractTypeID": "10006",
+  "EncounterLayerGUID": "bc5f99e4-f2f9-567e-b321-86d2ef425f11",
+  "TagSetID": "mapStory_StoryEncounter4_iGlc.bc5f99e4-f2f9-567e-b321-86d2ef425f11",
+  "IncludeInBuild": "1"
+}

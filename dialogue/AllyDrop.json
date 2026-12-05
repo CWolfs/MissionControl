@@ -75,5 +75,12 @@
     "Hit hard and keep moving. We'll cover the fall back.",
     "Don't get bogged down out there, Commander. Speed is all we've got.",
     "They won't know which way to look. Let's keep it that way."
+  ],
+
+  "ArtilleryAssault": [
+    "Those guns won't silence themselves, Commander. We'll cover you.",
+    "Every round we stand here, more of that city comes down. Let's move.",
+    "I've got family in that city. Find those {TEAM_TAR.FactionDef.Demonym} guns.",
+    "Spread out. If we bunch up, the gunners will thank us for it."
   ]
 }
