@@ -167,6 +167,56 @@ namespace MissionControl.AI {
       opportunisticFire.AddChild(priorityAttack);
       opportunisticFire.AddChild(ecmFireSelector);
 
+      // --- 4b. Unfiltered opportunistic fire fallback ---
+      // If filterRecentAttackers narrowed enemyUnits to an out-of-range/LOS attacker, still shoot
+      // any other valid visible/spotted hostile rather than wasting the attack phase on a brace.
+      IsBVTrueNode allowAttackAny = new IsBVTrueNode("bt_allowAttackAny0000", tree, unit, BehaviorVariableName.Bool_AllowAttack);
+      IsAttackAvailableForUnitNode attackAvailableAny = new IsAttackAvailableForUnitNode("bt_attackAvailableAny0000", tree, unit);
+      FindDetectedEnemiesNode refreshEnemiesForAnyFire = new FindDetectedEnemiesNode("bt_findDetectedEnemiesAny0000", tree, unit);
+      SortEnemiesByThreatNode sortEnemiesByThreatAny = new SortEnemiesByThreatNode("bt_sortEnemiesByThreatAny0000", tree, unit);
+      UseNormalToHitThreshold useNormalToHitAny = new UseNormalToHitThreshold("bt_useNormalToHitThresholdAny0000", tree, unit);
+
+      HasECMGhostedStateNode hasEcmGhostedAny1 = new HasECMGhostedStateNode("bt_hasECMGhostStateAny0000", tree, unit);
+      HasMinimumStealthPipsNode hasMinStealthPipsAny = new HasMinimumStealthPipsNode("bt_hasMinimumStealthPipsAny0000", tree, unit);
+      OpportunisticRangedAttackNode shootGhostedPipsAny = new OpportunisticRangedAttackNode("bt_opportunisticShootAny0000", tree, unit);
+      SequenceNode ghostedPipsAnySeq = new SequenceNode("bt_ghosted_pips_any", tree, unit);
+      ghostedPipsAnySeq.AddChild(hasMinStealthPipsAny);
+      ghostedPipsAnySeq.AddChild(shootGhostedPipsAny);
+
+      CanDoSignificantDamageWhileGhostedNode canDoSigDamageGhostedAny = new CanDoSignificantDamageWhileGhostedNode("bt_canDoSigDamageGhostedAny0000", tree, unit);
+      OpportunisticRangedAttackNode shootGhostedDamageAny = new OpportunisticRangedAttackNode("bt_opportunisticShootAny0001", tree, unit);
+      SequenceNode ghostedDamageAnySeq = new SequenceNode("bt_ghosted_damage_any", tree, unit);
+      ghostedDamageAnySeq.AddChild(canDoSigDamageGhostedAny);
+      ghostedDamageAnySeq.AddChild(shootGhostedDamageAny);
+
+      SelectorNode ghostedShootAnySelector = new SelectorNode("bt_ghosted_shoot_any_selector", tree, unit);
+      ghostedShootAnySelector.AddChild(ghostedPipsAnySeq);
+      ghostedShootAnySelector.AddChild(ghostedDamageAnySeq);
+
+      SequenceNode whenGhostedAnySeq = new SequenceNode("bt_when_ghosted_any", tree, unit);
+      whenGhostedAnySeq.AddChild(hasEcmGhostedAny1);
+      whenGhostedAnySeq.AddChild(ghostedShootAnySelector);
+
+      HasECMGhostedStateNode hasEcmGhostedAny2 = new HasECMGhostedStateNode("bt_hasECMGhostStateAny0001", tree, unit);
+      InverterNode notGhostedAny = new InverterNode("bt_not_ghosted_any", tree, unit);
+      notGhostedAny.AddChild(hasEcmGhostedAny2);
+      OpportunisticRangedAttackNode shootNormalAny = new OpportunisticRangedAttackNode("bt_opportunisticShootAny0002", tree, unit);
+      SequenceNode whenNotGhostedAnySeq = new SequenceNode("bt_when_not_ghosted_any", tree, unit);
+      whenNotGhostedAnySeq.AddChild(notGhostedAny);
+      whenNotGhostedAnySeq.AddChild(shootNormalAny);
+
+      SelectorNode ecmFireAnySelector = new SelectorNode("bt_ecm_fire_any_selector", tree, unit);
+      ecmFireAnySelector.AddChild(whenGhostedAnySeq);
+      ecmFireAnySelector.AddChild(whenNotGhostedAnySeq);
+
+      SequenceNode opportunisticFireAny = new SequenceNode("bt_opportunistic_fire_any", tree, unit);
+      opportunisticFireAny.AddChild(allowAttackAny);
+      opportunisticFireAny.AddChild(attackAvailableAny);
+      opportunisticFireAny.AddChild(refreshEnemiesForAnyFire);
+      opportunisticFireAny.AddChild(sortEnemiesByThreatAny);
+      opportunisticFireAny.AddChild(useNormalToHitAny);
+      opportunisticFireAny.AddChild(ecmFireAnySelector);
+
       // --- 5. Sensor Lock fallback (refreshes candidates after priorityAttack filtering) ---
       ClearSensorLockNode clearSensorLockPre = new ClearSensorLockNode("bt_clearSensorLock0000", tree, unit);
       IsAttackAvailableForUnitNode attackAvailableForLock = new IsAttackAvailableForUnitNode("bt_attackAvailable0001", tree, unit);
@@ -196,6 +246,7 @@ namespace MissionControl.AI {
       chooseCombatAction.AddChild(ifOverheatedMaybeBrace);
       chooseCombatAction.AddChild(reactToBeingUnsteady);
       chooseCombatAction.AddChild(opportunisticFire);
+      chooseCombatAction.AddChild(opportunisticFireAny);
       chooseCombatAction.AddChild(sensorLockFallback);
 
       LanceDetectsEnemiesNode lanceDetectsEnemies = new LanceDetectsEnemiesNode("bt_lanceDetectsEnemies0000", tree, unit);
