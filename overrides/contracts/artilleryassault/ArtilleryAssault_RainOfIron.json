@@ -185,7 +185,7 @@
       "objective": {
         "EncounterObjectGuid": "b3f266ad-9235-5780-b6ed-5282c191d7fb"
       },
-      "title": "Knock out the battery's generator",
+      "title": "Knock out the turret generator",
       "description": "The generator powers the turrets around the first battery",
       "isPrimary": true,
       "OnSuccessResults": [],

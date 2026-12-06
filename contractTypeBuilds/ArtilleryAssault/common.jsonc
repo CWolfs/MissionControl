@@ -72,7 +72,7 @@
           "Guid": "6fb22756-d1b2-56d0-bf32-86d6235fef09",
           "ContractObjectiveGuid": "e85bf987-3521-5301-b621-57060d023fa4",
           "Title": "Protect the city",
-          "Priority": 1,
+          "Priority": 10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "RequiredTagsOnUnit": [
@@ -141,7 +141,7 @@
           "Guid": "1c7900b4-66f0-5c31-b0d5-6b063abaadab",
           "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
           "Title": "Destroy the first battery",
-          "Priority": 1,
+          "Priority": 10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "33d84bcc-becb-5880-918b-6ae8de10de46"
@@ -204,7 +204,7 @@
           "Guid": "6deef317-5b8d-583e-92f4-c6f2472b353a",
           "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
           "Title": "Destroy the second battery",
-          "Priority": 1,
+          "Priority": 10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "1f371d28-c719-5d29-ab58-d507284c0809"
@@ -267,7 +267,7 @@
           "Guid": "b984385a-496a-5b95-be78-0c733337fd5c",
           "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
           "Title": "Destroy the third battery",
-          "Priority": 1,
+          "Priority": 10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "0e9ed96f-12ba-5a29-a6c0-ee5e7620a88c"
@@ -385,7 +385,7 @@
           "Guid": "c014991d-ea67-5a94-999e-34041300a45e",
           "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
           "Title": "Find and destroy the hidden battery",
-          "Priority": 1,
+          "Priority": 10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "42f8278e-dba6-5476-b23c-1cf67ab4d958"
@@ -469,7 +469,7 @@
           "Guid": "df37deee-d62f-5f6f-b55c-642fd959445d",
           "ContractObjectiveGuid": "f5b3c444-f9e1-5935-a00f-243c5aea4ebe",
           "Title": "Find and destroy the hidden battery",
-          "Priority": 1,
+          "Priority": 10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "bfb7bcbf-e7d1-5af8-86b0-d18d2cf3bf44"
@@ -533,7 +533,7 @@
           "Guid": "8ab09743-1237-5dfb-aa72-856615f8e2b9",
           "ContractObjectiveGuid": "8b13d393-c567-5bb7-a07b-21c4d44d77df",
           "Title": "Kill the spotters",
-          "Priority": 2,
+          "Priority": -10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "2f6f5ac1-1023-528f-bca1-1cef6307fd53"
@@ -647,6 +647,94 @@
       ]
     },
     {
+      "Name": "Chunk_Danger_Close_Impact_1",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Visible telegraphed danger zone for Battery 1 danger-close salvoes. Moved onto a targeted player unit and activated for one round before impact",
+      "Guid": "f5124665-9c6e-57a8-8bfa-38231f60d198",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Region_Danger_Close_Impact_1",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Telegraphed impact zone for Battery 1 danger-close fire",
+          "Guid": "d460b5ba-9712-5639-8e29-09d9adadd6a0",
+          "Radius": 48.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": true
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Danger_Close_Impact_2",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Visible telegraphed danger zone for Battery 2 danger-close salvoes. Moved onto a targeted player unit and activated for one round before impact",
+      "Guid": "ed62063d-c719-53fd-bdea-41116528766e",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Region_Danger_Close_Impact_2",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Telegraphed impact zone for Battery 2 danger-close fire",
+          "Guid": "46eb5f15-827f-50aa-8a78-985a211389c6",
+          "Radius": 48.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": true
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Danger_Close_Impact_3",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Visible telegraphed danger zone for Battery 3 danger-close salvoes. Moved onto a targeted player unit and activated for one round before impact",
+      "Guid": "c02591be-eba6-554b-9d4d-065732511939",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Region_Danger_Close_Impact_3",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Telegraphed impact zone for Battery 3 danger-close fire",
+          "Guid": "70265b2f-7698-5e69-ae56-608fd6384e08",
+          "Radius": 48.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": true
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Danger_Close_Impact_H",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Visible telegraphed danger zone for Battery H danger-close salvoes. Moved onto a targeted player unit and activated for one round before impact",
+      "Guid": "19d4780e-1721-53dc-b9cc-8ce6ba92ef66",
+      "StartingStatus": "Inactive",
+      "Children": [
+        {
+          "Name": "Region_Danger_Close_Impact_H",
+          "Type": "Region",
+          "SubType": "Normal",
+          "Description": "Telegraphed impact zone for Battery H danger-close fire",
+          "Guid": "045dc159-a2e5-504d-b1e1-d8140c7ab16f",
+          "Radius": 48.0,
+          "RegionDefId": "regionDef_DangerZone",
+          "ShowPreviewOfRegionWhenInactive": false,
+          "ShowHexWhenActive": true,
+          "AlwaysShowRegionWhenActive": true
+        }
+      ]
+    },
+    {
       "Name": "Chunk_Optional_Captured_Guns",
       "Type": "Chunk",
       "SubType": "Container",
@@ -691,7 +779,7 @@
           "Guid": "cb08fcb9-fc75-5d0f-a64e-651bc0592cf6",
           "ContractObjectiveGuid": "e759b096-ea68-59e3-b441-146cbced3f21",
           "Title": "Kill the battery guards",
-          "Priority": 2,
+          "Priority": -10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "aa5ab3ea-718e-5516-96f0-638d94bc9e14"
@@ -770,7 +858,7 @@
           "Guid": "a56809e8-61b0-5a56-9388-8920f37409ac",
           "ContractObjectiveGuid": "67757944-3ddc-5993-85c5-14e24aa05ff3",
           "Title": "Destroy the reinforcements",
-          "Priority": 2,
+          "Priority": -10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "f2db8abc-6ec1-5353-a56b-178ea1bd10a1"
@@ -837,8 +925,8 @@
           "Description": "The generator powers the turrets around the first battery",
           "Guid": "b3f266ad-9235-5780-b6ed-5282c191d7fb",
           "ContractObjectiveGuid": "bcedbf06-1eb3-5d9a-9e25-91ca952615b2",
-          "Title": "Knock out the battery's generator",
-          "Priority": 2,
+          "Title": "Knock out the turret generator",
+          "Priority": -10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "RequiredTagsOnUnit": [
@@ -911,7 +999,7 @@
           "Guid": "f908ba31-2962-5458-b7f5-c19798caa7c6",
           "ContractObjectiveGuid": "0c8704c0-8ec2-5d67-987f-8e721a00b0ec",
           "Title": "Stop the raiders",
-          "Priority": 2,
+          "Priority": -10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "f8f31926-eddd-592f-9bba-11e7596fe55c"
@@ -988,7 +1076,7 @@
           "Guid": "8b43e3cf-1a8e-5d2a-a865-0d4da385c854",
           "ContractObjectiveGuid": "0c8704c0-8ec2-5d67-987f-8e721a00b0ec",
           "Title": "Stop the raiders",
-          "Priority": 2,
+          "Priority": -10,
           "DisplayToUser": true,
           "IsPrimaryObjective": true,
           "LanceToDestroyGuid": "47ad14e4-f582-57e1-9a87-70391fe7ca9e"
@@ -1053,7 +1141,7 @@
           "RegionDefId": "regionDef_DangerZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
-          "AlwaysShowRegionWhenActive": false
+          "AlwaysShowRegionWhenActive": true
         },
         {
           "Name": "Region_Approach_2",
@@ -1065,7 +1153,7 @@
           "RegionDefId": "regionDef_DangerZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
-          "AlwaysShowRegionWhenActive": false
+          "AlwaysShowRegionWhenActive": true
         },
         {
           "Name": "Dialogue_Incendiary",
@@ -1252,6 +1340,46 @@
           "Description": "",
           "Scope": "Encounter",
           "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
           "DataType": "Integer",
           "Operation": "Set",
           "Value": "0"
@@ -1853,9 +1981,9 @@
       ]
     },
     {
-      "Name": "Trigger_Danger_Close_Warning_1",
-      "Description": "Warn the player once when they get inside a battery's danger region",
-      "TriggerOn": "OnRoundEnd",
+      "Name": "Trigger_Battery_1_Danger_Close_Strike",
+      "Description": "Battery 1 drops its telegraphed danger-close salvo onto the painted impact zone and clears the danger region",
+      "TriggerOn": "OnRoundBegin",
       "TriggerOnlyOnce": false,
       "SucceedOn": "All",
       "Conditionals": [
@@ -1864,30 +1992,10 @@
           "Type": "EvaluateStat",
           "Description": "",
           "Scope": "Encounter",
-          "Key": "AA_Danger_Close",
+          "Key": "AA_Battery_1_DC_Armed",
           "DataType": "Integer",
           "Operation": "Equals",
           "Value": "1"
-        },
-        {
-          "Name": "",
-          "Type": "EvaluateStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
-          "DataType": "Integer",
-          "Operation": "Equals",
-          "Value": "0"
-        },
-        {
-          "Name": "",
-          "Type": "SeeWhoIsAlive",
-          "Description": "",
-          "UnitTags": [
-            "aa_battery_1"
-          ],
-          "Operation": "GreaterThan",
-          "NumberAlive": 0
         },
         {
           "Name": "",
@@ -1901,39 +2009,72 @@
         },
         {
           "Name": "",
-          "Type": "RegionOccupyStatus",
+          "Type": "SeeWhoIsAlive",
           "Description": "",
-          "RegionGuid": "12724f36-369e-5ef3-91bd-656a02ce3413",
           "UnitTags": [
-            "Player 1"
+            "aa_battery_1"
           ],
-          "EvaluationType": "SomeOccupy"
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
         }
       ],
       "Results": [
+        {
+          "Name": "Danger Close",
+          "Type": "Artillery",
+          "Description": "Shell the telegraphed danger-close impact zone",
+          "RegionIDs": [
+            "d460b5ba-9712-5639-8e29-09d9adadd6a0"
+          ],
+          "ShotsFireAtAllRegions": true,
+          "Damage": 15,
+          "HeatDamage": 0,
+          "StabilityDamage": 25,
+          "ArtilleryVFXType": "ArtilleryShellBarrage"
+        },
         {
           "Name": "",
           "Type": "SetStat",
           "Description": "",
           "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
+          "Key": "AA_Battery_1_DC_Armed",
           "DataType": "Integer",
           "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
           "Value": "1"
         },
         {
           "Name": "",
-          "Type": "Dialogue",
-          "Description": "",
-          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
-          "IsInterrupt": true
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region after impact",
+          "Status": "Inactive",
+          "EncounterGuid": "f5124665-9c6e-57a8-8bfa-38231f60d198"
         }
       ]
     },
     {
-      "Name": "Trigger_Danger_Close_Warning_2",
-      "Description": "Warn the player once when they get inside a battery's danger region",
-      "TriggerOn": "OnRoundEnd",
+      "Name": "Trigger_Battery_2_Danger_Close_Strike",
+      "Description": "Battery 2 drops its telegraphed danger-close salvo onto the painted impact zone and clears the danger region",
+      "TriggerOn": "OnRoundBegin",
       "TriggerOnlyOnce": false,
       "SucceedOn": "All",
       "Conditionals": [
@@ -1942,30 +2083,10 @@
           "Type": "EvaluateStat",
           "Description": "",
           "Scope": "Encounter",
-          "Key": "AA_Danger_Close",
+          "Key": "AA_Battery_2_DC_Armed",
           "DataType": "Integer",
           "Operation": "Equals",
           "Value": "1"
-        },
-        {
-          "Name": "",
-          "Type": "EvaluateStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
-          "DataType": "Integer",
-          "Operation": "Equals",
-          "Value": "0"
-        },
-        {
-          "Name": "",
-          "Type": "SeeWhoIsAlive",
-          "Description": "",
-          "UnitTags": [
-            "aa_battery_2"
-          ],
-          "Operation": "GreaterThan",
-          "NumberAlive": 0
         },
         {
           "Name": "",
@@ -1979,39 +2100,72 @@
         },
         {
           "Name": "",
-          "Type": "RegionOccupyStatus",
+          "Type": "SeeWhoIsAlive",
           "Description": "",
-          "RegionGuid": "f1e59a71-c30d-5e50-981c-37ceab212355",
           "UnitTags": [
-            "Player 1"
+            "aa_battery_2"
           ],
-          "EvaluationType": "SomeOccupy"
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
         }
       ],
       "Results": [
+        {
+          "Name": "Danger Close",
+          "Type": "Artillery",
+          "Description": "Shell the telegraphed danger-close impact zone",
+          "RegionIDs": [
+            "46eb5f15-827f-50aa-8a78-985a211389c6"
+          ],
+          "ShotsFireAtAllRegions": true,
+          "Damage": 15,
+          "HeatDamage": 0,
+          "StabilityDamage": 25,
+          "ArtilleryVFXType": "ArtilleryShellBarrage"
+        },
         {
           "Name": "",
           "Type": "SetStat",
           "Description": "",
           "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
+          "Key": "AA_Battery_2_DC_Armed",
           "DataType": "Integer",
           "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
           "Value": "1"
         },
         {
           "Name": "",
-          "Type": "Dialogue",
-          "Description": "",
-          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
-          "IsInterrupt": true
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region after impact",
+          "Status": "Inactive",
+          "EncounterGuid": "ed62063d-c719-53fd-bdea-41116528766e"
         }
       ]
     },
     {
-      "Name": "Trigger_Danger_Close_Warning_3",
-      "Description": "Warn the player once when they get inside a battery's danger region",
-      "TriggerOn": "OnRoundEnd",
+      "Name": "Trigger_Battery_3_Danger_Close_Strike",
+      "Description": "Battery 3 drops its telegraphed danger-close salvo onto the painted impact zone and clears the danger region",
+      "TriggerOn": "OnRoundBegin",
       "TriggerOnlyOnce": false,
       "SucceedOn": "All",
       "Conditionals": [
@@ -2020,30 +2174,10 @@
           "Type": "EvaluateStat",
           "Description": "",
           "Scope": "Encounter",
-          "Key": "AA_Danger_Close",
+          "Key": "AA_Battery_3_DC_Armed",
           "DataType": "Integer",
           "Operation": "Equals",
           "Value": "1"
-        },
-        {
-          "Name": "",
-          "Type": "EvaluateStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
-          "DataType": "Integer",
-          "Operation": "Equals",
-          "Value": "0"
-        },
-        {
-          "Name": "",
-          "Type": "SeeWhoIsAlive",
-          "Description": "",
-          "UnitTags": [
-            "aa_battery_3"
-          ],
-          "Operation": "GreaterThan",
-          "NumberAlive": 0
         },
         {
           "Name": "",
@@ -2057,39 +2191,72 @@
         },
         {
           "Name": "",
-          "Type": "RegionOccupyStatus",
+          "Type": "SeeWhoIsAlive",
           "Description": "",
-          "RegionGuid": "d3fb27dc-b662-5a42-be48-cd12f2aaac3b",
           "UnitTags": [
-            "Player 1"
+            "aa_battery_3"
           ],
-          "EvaluationType": "SomeOccupy"
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
         }
       ],
       "Results": [
+        {
+          "Name": "Danger Close",
+          "Type": "Artillery",
+          "Description": "Shell the telegraphed danger-close impact zone",
+          "RegionIDs": [
+            "70265b2f-7698-5e69-ae56-608fd6384e08"
+          ],
+          "ShotsFireAtAllRegions": true,
+          "Damage": 15,
+          "HeatDamage": 0,
+          "StabilityDamage": 25,
+          "ArtilleryVFXType": "ArtilleryShellBarrage"
+        },
         {
           "Name": "",
           "Type": "SetStat",
           "Description": "",
           "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
+          "Key": "AA_Battery_3_DC_Armed",
           "DataType": "Integer",
           "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
           "Value": "1"
         },
         {
           "Name": "",
-          "Type": "Dialogue",
-          "Description": "",
-          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
-          "IsInterrupt": true
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region after impact",
+          "Status": "Inactive",
+          "EncounterGuid": "c02591be-eba6-554b-9d4d-065732511939"
         }
       ]
     },
     {
-      "Name": "Trigger_Danger_Close_Warning_Delta",
-      "Description": "Warn the player once when they get inside a battery's danger region",
-      "TriggerOn": "OnRoundEnd",
+      "Name": "Trigger_Battery_H_Danger_Close_Strike",
+      "Description": "Battery H drops its telegraphed danger-close salvo onto the painted impact zone and clears the danger region",
+      "TriggerOn": "OnRoundBegin",
       "TriggerOnlyOnce": false,
       "SucceedOn": "All",
       "Conditionals": [
@@ -2098,30 +2265,10 @@
           "Type": "EvaluateStat",
           "Description": "",
           "Scope": "Encounter",
-          "Key": "AA_Danger_Close",
+          "Key": "AA_Battery_H_DC_Armed",
           "DataType": "Integer",
           "Operation": "Equals",
           "Value": "1"
-        },
-        {
-          "Name": "",
-          "Type": "EvaluateStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
-          "DataType": "Integer",
-          "Operation": "Equals",
-          "Value": "0"
-        },
-        {
-          "Name": "",
-          "Type": "SeeWhoIsAlive",
-          "Description": "",
-          "UnitTags": [
-            "aa_battery_h"
-          ],
-          "Operation": "GreaterThan",
-          "NumberAlive": 0
         },
         {
           "Name": "",
@@ -2135,74 +2282,6 @@
         },
         {
           "Name": "",
-          "Type": "EvaluateStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Hidden_Site",
-          "DataType": "Integer",
-          "Operation": "Equals",
-          "Value": "1"
-        },
-        {
-          "Name": "",
-          "Type": "RegionOccupyStatus",
-          "Description": "",
-          "RegionGuid": "9332b80f-0d5d-5527-bf56-e72f8b36ffed",
-          "UnitTags": [
-            "Player 1"
-          ],
-          "EvaluationType": "SomeOccupy"
-        }
-      ],
-      "Results": [
-        {
-          "Name": "",
-          "Type": "SetStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
-          "DataType": "Integer",
-          "Operation": "Set",
-          "Value": "1"
-        },
-        {
-          "Name": "",
-          "Type": "Dialogue",
-          "Description": "",
-          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
-          "IsInterrupt": true
-        }
-      ]
-    },
-    {
-      "Name": "Trigger_Danger_Close_Warning_Echo",
-      "Description": "Warn the player once when they get inside a battery's danger region",
-      "TriggerOn": "OnRoundEnd",
-      "TriggerOnlyOnce": false,
-      "SucceedOn": "All",
-      "Conditionals": [
-        {
-          "Name": "",
-          "Type": "EvaluateStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Danger_Close",
-          "DataType": "Integer",
-          "Operation": "Equals",
-          "Value": "1"
-        },
-        {
-          "Name": "",
-          "Type": "EvaluateStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
-          "DataType": "Integer",
-          "Operation": "Equals",
-          "Value": "0"
-        },
-        {
-          "Name": "",
           "Type": "SeeWhoIsAlive",
           "Description": "",
           "UnitTags": [
@@ -2210,61 +2289,64 @@
           ],
           "Operation": "GreaterThan",
           "NumberAlive": 0
-        },
-        {
-          "Name": "",
-          "Type": "EvaluateStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Battery_H_Volleys",
-          "DataType": "Integer",
-          "Operation": "GreaterThanOrEqualsTo",
-          "Value": "0"
-        },
-        {
-          "Name": "",
-          "Type": "EvaluateStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Hidden_Site",
-          "DataType": "Integer",
-          "Operation": "Equals",
-          "Value": "2"
-        },
-        {
-          "Name": "",
-          "Type": "RegionOccupyStatus",
-          "Description": "",
-          "RegionGuid": "3ae4a2be-ecdd-5e19-a05f-4a48d435a261",
-          "UnitTags": [
-            "Player 1"
-          ],
-          "EvaluationType": "SomeOccupy"
         }
       ],
       "Results": [
+        {
+          "Name": "Danger Close",
+          "Type": "Artillery",
+          "Description": "Shell the telegraphed danger-close impact zone",
+          "RegionIDs": [
+            "045dc159-a2e5-504d-b1e1-d8140c7ab16f"
+          ],
+          "ShotsFireAtAllRegions": true,
+          "Damage": 15,
+          "HeatDamage": 0,
+          "StabilityDamage": 25,
+          "ArtilleryVFXType": "ArtilleryShellBarrage"
+        },
         {
           "Name": "",
           "Type": "SetStat",
           "Description": "",
           "Scope": "Encounter",
-          "Key": "AA_Danger_Close_Warned",
+          "Key": "AA_Battery_H_DC_Armed",
           "DataType": "Integer",
           "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_Volleys",
+          "DataType": "Integer",
+          "Operation": "Modify",
           "Value": "1"
         },
         {
           "Name": "",
-          "Type": "Dialogue",
-          "Description": "",
-          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
-          "IsInterrupt": true
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region after impact",
+          "Status": "Inactive",
+          "EncounterGuid": "19d4780e-1721-53dc-b9cc-8ce6ba92ef66"
         }
       ]
     },
     {
-      "Name": "Trigger_Battery_1_Danger_Close",
-      "Description": "Battery 1 fires on the player lance when it is inside the danger region",
+      "Name": "Trigger_Battery_1_Danger_Close_Arm",
+      "Description": "Battery 1 paints a visible danger zone onto a player unit inside its danger perimeter for one round before firing",
       "TriggerOn": "OnRoundBegin",
       "TriggerOnlyOnce": false,
       "SucceedOn": "All",
@@ -2278,6 +2360,16 @@
           "DataType": "Integer",
           "Operation": "Equals",
           "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
         },
         {
           "Name": "",
@@ -2322,46 +2414,87 @@
       ],
       "Results": [
         {
-          "Name": "Danger Close",
-          "Type": "ArtilleryByTag",
-          "Description": "Shell a random player unit",
-          "TargetTags": [
-            "Player 1"
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Fallback placement onto a random living player unit",
+          "RegionGuid": "d460b5ba-9712-5639-8e29-09d9adadd6a0",
+          "TargetType": "Team",
+          "Team": "Player1",
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Temporarily mark units inside this battery's danger perimeter",
+          "RegionGuid": "12724f36-369e-5ef3-91bd-656a02ce3413",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_1"
           ],
-          "ShotsFireAtAllTargets": false,
-          "ChanceToHit": 0.75,
-          "Damage": 15,
-          "HeatDamage": 0,
-          "StabilityDamage": 25,
-          "ArtilleryVFXType": "ArtilleryShellBarrage",
-          "TargetPriority": "Units",
-          "VFXScale": 1.0
+          "RemoveTags": false
+        },
+        {
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Centre the danger zone on a player unit inside this battery's danger perimeter",
+          "RegionGuid": "d460b5ba-9712-5639-8e29-09d9adadd6a0",
+          "TargetType": "EncounterTags",
+          "TargetTags": [
+            "Player 1",
+            "aa_dc_target_1"
+          ],
+          "MustMatchAllTags": true,
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Strip temporary targeting tag",
+          "RegionGuid": "12724f36-369e-5ef3-91bd-656a02ce3413",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_1"
+          ],
+          "RemoveTags": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Reveal the telegraphed danger-close impact zone",
+          "Status": "Active",
+          "EncounterGuid": "f5124665-9c6e-57a8-8bfa-38231f60d198"
         },
         {
           "Name": "",
           "Type": "SetStat",
           "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "Battery shifted aim onto the player instead of shelling the city this round",
           "Scope": "Encounter",
           "Key": "AA_Battery_1_Reload",
           "DataType": "Integer",
           "Operation": "Set",
           "Value": "0"
-        },
-        {
-          "Name": "",
-          "Type": "SetStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Battery_1_Volleys",
-          "DataType": "Integer",
-          "Operation": "Modify",
-          "Value": "1"
         }
       ]
     },
     {
-      "Name": "Trigger_Battery_2_Danger_Close",
-      "Description": "Battery 2 fires on the player lance when it is inside the danger region",
+      "Name": "Trigger_Battery_2_Danger_Close_Arm",
+      "Description": "Battery 2 paints a visible danger zone onto a player unit inside its danger perimeter for one round before firing",
       "TriggerOn": "OnRoundBegin",
       "TriggerOnlyOnce": false,
       "SucceedOn": "All",
@@ -2375,6 +2508,16 @@
           "DataType": "Integer",
           "Operation": "Equals",
           "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
         },
         {
           "Name": "",
@@ -2419,46 +2562,87 @@
       ],
       "Results": [
         {
-          "Name": "Danger Close",
-          "Type": "ArtilleryByTag",
-          "Description": "Shell a random player unit",
-          "TargetTags": [
-            "Player 1"
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Fallback placement onto a random living player unit",
+          "RegionGuid": "46eb5f15-827f-50aa-8a78-985a211389c6",
+          "TargetType": "Team",
+          "Team": "Player1",
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Temporarily mark units inside this battery's danger perimeter",
+          "RegionGuid": "f1e59a71-c30d-5e50-981c-37ceab212355",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_2"
           ],
-          "ShotsFireAtAllTargets": false,
-          "ChanceToHit": 0.75,
-          "Damage": 15,
-          "HeatDamage": 0,
-          "StabilityDamage": 25,
-          "ArtilleryVFXType": "ArtilleryShellBarrage",
-          "TargetPriority": "Units",
-          "VFXScale": 1.0
+          "RemoveTags": false
+        },
+        {
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Centre the danger zone on a player unit inside this battery's danger perimeter",
+          "RegionGuid": "46eb5f15-827f-50aa-8a78-985a211389c6",
+          "TargetType": "EncounterTags",
+          "TargetTags": [
+            "Player 1",
+            "aa_dc_target_2"
+          ],
+          "MustMatchAllTags": true,
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Strip temporary targeting tag",
+          "RegionGuid": "f1e59a71-c30d-5e50-981c-37ceab212355",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_2"
+          ],
+          "RemoveTags": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Reveal the telegraphed danger-close impact zone",
+          "Status": "Active",
+          "EncounterGuid": "ed62063d-c719-53fd-bdea-41116528766e"
         },
         {
           "Name": "",
           "Type": "SetStat",
           "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "Battery shifted aim onto the player instead of shelling the city this round",
           "Scope": "Encounter",
           "Key": "AA_Battery_2_Reload",
           "DataType": "Integer",
           "Operation": "Set",
           "Value": "0"
-        },
-        {
-          "Name": "",
-          "Type": "SetStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Battery_2_Volleys",
-          "DataType": "Integer",
-          "Operation": "Modify",
-          "Value": "1"
         }
       ]
     },
     {
-      "Name": "Trigger_Battery_3_Danger_Close",
-      "Description": "Battery 3 fires on the player lance when it is inside the danger region",
+      "Name": "Trigger_Battery_3_Danger_Close_Arm",
+      "Description": "Battery 3 paints a visible danger zone onto a player unit inside its danger perimeter for one round before firing",
       "TriggerOn": "OnRoundBegin",
       "TriggerOnlyOnce": false,
       "SucceedOn": "All",
@@ -2472,6 +2656,16 @@
           "DataType": "Integer",
           "Operation": "Equals",
           "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
         },
         {
           "Name": "",
@@ -2516,46 +2710,87 @@
       ],
       "Results": [
         {
-          "Name": "Danger Close",
-          "Type": "ArtilleryByTag",
-          "Description": "Shell a random player unit",
-          "TargetTags": [
-            "Player 1"
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Fallback placement onto a random living player unit",
+          "RegionGuid": "70265b2f-7698-5e69-ae56-608fd6384e08",
+          "TargetType": "Team",
+          "Team": "Player1",
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Temporarily mark units inside this battery's danger perimeter",
+          "RegionGuid": "d3fb27dc-b662-5a42-be48-cd12f2aaac3b",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_3"
           ],
-          "ShotsFireAtAllTargets": false,
-          "ChanceToHit": 0.75,
-          "Damage": 15,
-          "HeatDamage": 0,
-          "StabilityDamage": 25,
-          "ArtilleryVFXType": "ArtilleryShellBarrage",
-          "TargetPriority": "Units",
-          "VFXScale": 1.0
+          "RemoveTags": false
+        },
+        {
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Centre the danger zone on a player unit inside this battery's danger perimeter",
+          "RegionGuid": "70265b2f-7698-5e69-ae56-608fd6384e08",
+          "TargetType": "EncounterTags",
+          "TargetTags": [
+            "Player 1",
+            "aa_dc_target_3"
+          ],
+          "MustMatchAllTags": true,
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Strip temporary targeting tag",
+          "RegionGuid": "d3fb27dc-b662-5a42-be48-cd12f2aaac3b",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_3"
+          ],
+          "RemoveTags": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Reveal the telegraphed danger-close impact zone",
+          "Status": "Active",
+          "EncounterGuid": "c02591be-eba6-554b-9d4d-065732511939"
         },
         {
           "Name": "",
           "Type": "SetStat",
           "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "Battery shifted aim onto the player instead of shelling the city this round",
           "Scope": "Encounter",
           "Key": "AA_Battery_3_Reload",
           "DataType": "Integer",
           "Operation": "Set",
           "Value": "0"
-        },
-        {
-          "Name": "",
-          "Type": "SetStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Battery_3_Volleys",
-          "DataType": "Integer",
-          "Operation": "Modify",
-          "Value": "1"
         }
       ]
     },
     {
-      "Name": "Trigger_Battery_H_Danger_Close_Delta",
-      "Description": "Battery H fires on the player lance when it is inside the danger region",
+      "Name": "Trigger_Battery_H_Danger_Close_Arm_Delta",
+      "Description": "Battery H paints a visible danger zone onto a player unit inside its danger perimeter for one round before firing",
       "TriggerOn": "OnRoundBegin",
       "TriggerOnlyOnce": false,
       "SucceedOn": "All",
@@ -2569,6 +2804,16 @@
           "DataType": "Integer",
           "Operation": "Equals",
           "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
         },
         {
           "Name": "",
@@ -2623,46 +2868,87 @@
       ],
       "Results": [
         {
-          "Name": "Danger Close",
-          "Type": "ArtilleryByTag",
-          "Description": "Shell a random player unit",
-          "TargetTags": [
-            "Player 1"
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Fallback placement onto a random living player unit",
+          "RegionGuid": "045dc159-a2e5-504d-b1e1-d8140c7ab16f",
+          "TargetType": "Team",
+          "Team": "Player1",
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Temporarily mark units inside this battery's danger perimeter",
+          "RegionGuid": "9332b80f-0d5d-5527-bf56-e72f8b36ffed",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_h"
           ],
-          "ShotsFireAtAllTargets": false,
-          "ChanceToHit": 0.75,
-          "Damage": 15,
-          "HeatDamage": 0,
-          "StabilityDamage": 25,
-          "ArtilleryVFXType": "ArtilleryShellBarrage",
-          "TargetPriority": "Units",
-          "VFXScale": 1.0
+          "RemoveTags": false
+        },
+        {
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Centre the danger zone on a player unit inside this battery's danger perimeter",
+          "RegionGuid": "045dc159-a2e5-504d-b1e1-d8140c7ab16f",
+          "TargetType": "EncounterTags",
+          "TargetTags": [
+            "Player 1",
+            "aa_dc_target_h"
+          ],
+          "MustMatchAllTags": true,
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Strip temporary targeting tag",
+          "RegionGuid": "9332b80f-0d5d-5527-bf56-e72f8b36ffed",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_h"
+          ],
+          "RemoveTags": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Reveal the telegraphed danger-close impact zone",
+          "Status": "Active",
+          "EncounterGuid": "19d4780e-1721-53dc-b9cc-8ce6ba92ef66"
         },
         {
           "Name": "",
           "Type": "SetStat",
           "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "Battery shifted aim onto the player instead of shelling the city this round",
           "Scope": "Encounter",
           "Key": "AA_Battery_H_Reload",
           "DataType": "Integer",
           "Operation": "Set",
           "Value": "0"
-        },
-        {
-          "Name": "",
-          "Type": "SetStat",
-          "Description": "",
-          "Scope": "Encounter",
-          "Key": "AA_Battery_H_Volleys",
-          "DataType": "Integer",
-          "Operation": "Modify",
-          "Value": "1"
         }
       ]
     },
     {
-      "Name": "Trigger_Battery_H_Danger_Close_Echo",
-      "Description": "Battery H fires on the player lance when it is inside the danger region",
+      "Name": "Trigger_Battery_H_Danger_Close_Arm_Echo",
+      "Description": "Battery H paints a visible danger zone onto a player unit inside its danger perimeter for one round before firing",
       "TriggerOn": "OnRoundBegin",
       "TriggerOnlyOnce": false,
       "SucceedOn": "All",
@@ -2676,6 +2962,16 @@
           "DataType": "Integer",
           "Operation": "Equals",
           "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
         },
         {
           "Name": "",
@@ -2730,40 +3026,533 @@
       ],
       "Results": [
         {
-          "Name": "Danger Close",
-          "Type": "ArtilleryByTag",
-          "Description": "Shell a random player unit",
-          "TargetTags": [
-            "Player 1"
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Fallback placement onto a random living player unit",
+          "RegionGuid": "045dc159-a2e5-504d-b1e1-d8140c7ab16f",
+          "TargetType": "Team",
+          "Team": "Player1",
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Temporarily mark units inside this battery's danger perimeter",
+          "RegionGuid": "3ae4a2be-ecdd-5e19-a05f-4a48d435a261",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_h"
           ],
-          "ShotsFireAtAllTargets": false,
-          "ChanceToHit": 0.75,
-          "Damage": 15,
-          "HeatDamage": 0,
-          "StabilityDamage": 25,
-          "ArtilleryVFXType": "ArtilleryShellBarrage",
-          "TargetPriority": "Units",
-          "VFXScale": 1.0
+          "RemoveTags": false
+        },
+        {
+          "Name": "",
+          "Type": "MoveRegionToUnit",
+          "Description": "Centre the danger zone on a player unit inside this battery's danger perimeter",
+          "RegionGuid": "045dc159-a2e5-504d-b1e1-d8140c7ab16f",
+          "TargetType": "EncounterTags",
+          "TargetTags": [
+            "Player 1",
+            "aa_dc_target_h"
+          ],
+          "MustMatchAllTags": true,
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "",
+          "Type": "TagUnitsInRegion",
+          "Description": "Strip temporary targeting tag",
+          "RegionGuid": "3ae4a2be-ecdd-5e19-a05f-4a48d435a261",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "Tags": [
+            "aa_dc_target_h"
+          ],
+          "RemoveTags": true
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Reveal the telegraphed danger-close impact zone",
+          "Status": "Active",
+          "EncounterGuid": "19d4780e-1721-53dc-b9cc-8ce6ba92ef66"
         },
         {
           "Name": "",
           "Type": "SetStat",
           "Description": "",
           "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "Battery shifted aim onto the player instead of shelling the city this round",
+          "Scope": "Encounter",
           "Key": "AA_Battery_H_Reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Danger_Close_Warning",
+      "Description": "Warn the player once when the first danger-close impact zone appears on the map",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": true,
+      "SucceedOn": "Any",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Danger_Close_Warned",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "4a063b0c-98bc-5f26-b3e1-3d3762d85586",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_1_Danger_Close_Cancel",
+      "Description": "Clear Battery 1's telegraphed danger zone immediately if the battery is destroyed before impact",
+      "TriggerOn": "OnActorDestroyed",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
           "DataType": "Integer",
           "Operation": "Set",
           "Value": "0"
         },
         {
           "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region when its battery is destroyed",
+          "Status": "Inactive",
+          "EncounterGuid": "f5124665-9c6e-57a8-8bfa-38231f60d198"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_2_Danger_Close_Cancel",
+      "Description": "Clear Battery 2's telegraphed danger zone immediately if the battery is destroyed before impact",
+      "TriggerOn": "OnActorDestroyed",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_2"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
           "Type": "SetStat",
           "Description": "",
           "Scope": "Encounter",
-          "Key": "AA_Battery_H_Volleys",
+          "Key": "AA_Battery_2_DC_Armed",
           "DataType": "Integer",
-          "Operation": "Modify",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region when its battery is destroyed",
+          "Status": "Inactive",
+          "EncounterGuid": "ed62063d-c719-53fd-bdea-41116528766e"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_3_Danger_Close_Cancel",
+      "Description": "Clear Battery 3's telegraphed danger zone immediately if the battery is destroyed before impact",
+      "TriggerOn": "OnActorDestroyed",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
           "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_3"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region when its battery is destroyed",
+          "Status": "Inactive",
+          "EncounterGuid": "c02591be-eba6-554b-9d4d-065732511939"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_H_Danger_Close_Cancel",
+      "Description": "Clear Battery H's telegraphed danger zone immediately if the battery is destroyed before impact",
+      "TriggerOn": "OnActorDestroyed",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region when its battery is destroyed",
+          "Status": "Inactive",
+          "EncounterGuid": "19d4780e-1721-53dc-b9cc-8ce6ba92ef66"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_1_Danger_Close_Cancel_Despawn",
+      "Description": "Clear Battery 1's telegraphed danger zone immediately if the battery is despawned before impact",
+      "TriggerOn": "OnActorDespawned",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_1"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region when its battery is destroyed",
+          "Status": "Inactive",
+          "EncounterGuid": "f5124665-9c6e-57a8-8bfa-38231f60d198"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_2_Danger_Close_Cancel_Despawn",
+      "Description": "Clear Battery 2's telegraphed danger zone immediately if the battery is despawned before impact",
+      "TriggerOn": "OnActorDespawned",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_2"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region when its battery is destroyed",
+          "Status": "Inactive",
+          "EncounterGuid": "ed62063d-c719-53fd-bdea-41116528766e"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_3_Danger_Close_Cancel_Despawn",
+      "Description": "Clear Battery 3's telegraphed danger zone immediately if the battery is despawned before impact",
+      "TriggerOn": "OnActorDespawned",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_3"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region when its battery is destroyed",
+          "Status": "Inactive",
+          "EncounterGuid": "c02591be-eba6-554b-9d4d-065732511939"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Battery_H_Danger_Close_Cancel_Despawn",
+      "Description": "Clear Battery H's telegraphed danger zone immediately if the battery is despawned before impact",
+      "TriggerOn": "OnActorDespawned",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "",
+          "UnitTags": [
+            "aa_battery_h"
+          ],
+          "Operation": "Equal",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear the danger-close impact region when its battery is destroyed",
+          "Status": "Inactive",
+          "EncounterGuid": "19d4780e-1721-53dc-b9cc-8ce6ba92ef66"
         }
       ]
     },
@@ -4317,6 +5106,74 @@
         },
         {
           "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 1 danger-close region when spotters fall",
+          "Status": "Inactive",
+          "EncounterGuid": "f5124665-9c6e-57a8-8bfa-38231f60d198"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 2 danger-close region when spotters fall",
+          "Status": "Inactive",
+          "EncounterGuid": "ed62063d-c719-53fd-bdea-41116528766e"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 3 danger-close region when spotters fall",
+          "Status": "Inactive",
+          "EncounterGuid": "c02591be-eba6-554b-9d4d-065732511939"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery H danger-close region when spotters fall",
+          "Status": "Inactive",
+          "EncounterGuid": "19d4780e-1721-53dc-b9cc-8ce6ba92ef66"
+        },
+        {
+          "Name": "",
           "Type": "Dialogue",
           "Description": "",
           "DialogueGuid": "7869d6cf-c21e-5b79-9d27-b6449a0b0bfe",
@@ -4390,6 +5247,23 @@
           "DataType": "Integer",
           "Operation": "Set",
           "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 1 danger-close region on capture",
+          "Status": "Inactive",
+          "EncounterGuid": "f5124665-9c6e-57a8-8bfa-38231f60d198"
         },
         {
           "Name": "",
@@ -4589,6 +5463,91 @@
           "Description": "",
           "ObjectiveGuid": "6fb22756-d1b2-56d0-bf32-86d6235fef09",
           "CompletionType": "Succeed"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Incendiary",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear incendiary approach lanes once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "f170a94f-d890-5957-9369-c6f4a05d7dee"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 1 danger-close region once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "f5124665-9c6e-57a8-8bfa-38231f60d198"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 2 danger-close region once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "ed62063d-c719-53fd-bdea-41116528766e"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 3 danger-close region once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "c02591be-eba6-554b-9d4d-065732511939"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery H danger-close region once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "19d4780e-1721-53dc-b9cc-8ce6ba92ef66"
         }
       ]
     },
@@ -4648,6 +5607,91 @@
           "Description": "",
           "ObjectiveGuid": "6fb22756-d1b2-56d0-bf32-86d6235fef09",
           "CompletionType": "Succeed"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Incendiary",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear incendiary approach lanes once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "f170a94f-d890-5957-9369-c6f4a05d7dee"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_1_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 1 danger-close region once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "f5124665-9c6e-57a8-8bfa-38231f60d198"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_2_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 2 danger-close region once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "ed62063d-c719-53fd-bdea-41116528766e"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_3_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery 3 danger-close region once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "c02591be-eba6-554b-9d4d-065732511939"
+        },
+        {
+          "Name": "",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "AA_Battery_H_DC_Armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatus",
+          "Description": "Clear Battery H danger-close region once all batteries are silenced",
+          "Status": "Inactive",
+          "EncounterGuid": "19d4780e-1721-53dc-b9cc-8ce6ba92ef66"
         }
       ]
     }
