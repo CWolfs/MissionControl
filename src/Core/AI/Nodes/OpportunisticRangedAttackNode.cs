@@ -19,9 +19,9 @@ namespace MissionControl.AI {
       BehaviorVariableValue previousDfaThreshold = tree.unitBehaviorVariables.GetVariable(BehaviorVariableName.Float_ExistingTargetDamageForDFAAttack);
       BehaviorTreeResults result;
       try {
-        // Suppress DFA evaluation cleanly (MaxDamageLevel is in [0, 1], so 999f prevents DFA).
-        // Passing isStationary: false suppresses Melee evaluation cleanly at AttackEvaluator's gate
-        // so Melee/DFA never beat out ranged fire or touch unbuilt melee/jump pathing grids.
+        // Suppress DFA selection (MaxDamageLevel is in [0, 1], so 999f rejects DFA) and pass
+        // isStationary: false so Melee is rejected at AttackEvaluator's gate before reaching
+        // FindBestPositionToMeleeFrom or beating out a ranged attack.
         tree.unitBehaviorVariables.SetVariable(BehaviorVariableName.Float_ExistingTargetDamageForDFAAttack, new BehaviorVariableValue(999f));
         result = AttackEvaluator.MakeAttackOrder(unit, false);
       } finally {

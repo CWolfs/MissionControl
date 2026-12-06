@@ -95,7 +95,9 @@ namespace MissionControl.AI {
 
       // Advance past waypoints already reached if we are sitting within waypointRadius.
       Vector3 unitPos = unit.CurrentPosition;
-      while (AIUtil.Get2DDistanceBetweenVector3s(unitPos, route.routePointList[targetIdx].Position) <= waypointRadius) {
+      int visitedWaypoints = 0;
+      while (visitedWaypoints < pointCount && AIUtil.Get2DDistanceBetweenVector3s(unitPos, route.routePointList[targetIdx].Position) <= waypointRadius) {
+        visitedWaypoints++;
         if (route.routeTransitType == RouteTransitType.OneWay) {
           int nextIdx = targetIdx + (goingForward ? 1 : -1);
           if (nextIdx < 0 || nextIdx >= pointCount) {
@@ -103,6 +105,22 @@ namespace MissionControl.AI {
             return null;
           }
           targetIdx = nextIdx;
+          tree.unitBehaviorVariables.SetVariable(BehaviorVariableName.Int_RouteTargetPoint, new BehaviorVariableValue(targetIdx));
+        } else if (route.routeTransitType == RouteTransitType.Circuit) {
+          targetIdx = goingForward ? (targetIdx + 1) % pointCount : (targetIdx - 1 + pointCount) % pointCount;
+          tree.unitBehaviorVariables.SetVariable(BehaviorVariableName.Int_RouteTargetPoint, new BehaviorVariableValue(targetIdx));
+        } else if (route.routeTransitType == RouteTransitType.PingPong) {
+          if (pointCount < 2) break;
+          int nextIdx = targetIdx + (goingForward ? 1 : -1);
+          if (nextIdx >= pointCount) {
+            goingForward = false;
+            nextIdx = pointCount - 2;
+          } else if (nextIdx < 0) {
+            goingForward = true;
+            nextIdx = 1;
+          }
+          targetIdx = nextIdx;
+          tree.unitBehaviorVariables.SetVariable(BehaviorVariableName.Bool_RouteFollowingForward, new BehaviorVariableValue(goingForward));
           tree.unitBehaviorVariables.SetVariable(BehaviorVariableName.Int_RouteTargetPoint, new BehaviorVariableValue(targetIdx));
         } else {
           break;
@@ -141,14 +159,7 @@ namespace MissionControl.AI {
         return null;
       }
 
-      // If this fallback step lands inside the final OneWay waypoint radius, mark completed locally.
-      if (route.routeTransitType == RouteTransitType.OneWay) {
-        int endIdx = goingForward ? pointCount - 1 : 0;
-        if (targetIdx == endIdx && AIUtil.Get2DDistanceBetweenVector3s(bestNode.Position, targetPos) <= waypointRadius) {
-          tree.unitBehaviorVariables.SetVariable(BehaviorVariableName.Bool_RouteCompleted, new BehaviorVariableValue(true));
-        }
-      }
-
+      // Do not commit Bool_RouteCompleted before movement executes; the next tick will evaluate completion against observed position.
       Main.LogDebug($"[BreakthroughMoveAlongRouteNode] Fallback step for blocked unit '{unit.DisplayName}' toward waypoint {targetIdx} (sprint={isSprinting})");
       BehaviorTreeResults fallbackResult = new BehaviorTreeResults(BehaviorNodeState.Success);
       fallbackResult.orderInfo = new MovementOrderInfo(bestNode.Position, targetPos) {

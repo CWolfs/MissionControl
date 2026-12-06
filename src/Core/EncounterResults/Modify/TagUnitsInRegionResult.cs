@@ -10,6 +10,7 @@ namespace MissionControl.Result {
     public int NumberOfUnits { get; set; } = 0;
     public string Type { get; set; }
     public string[] Tags { get; set; }
+    public bool RemoveTags { get; set; } = false;
 
     public override void Trigger(MessageCenterMessage inMessage, string triggeringName) {
       string[] validTags = Tags?.Select(t => t?.Trim()).Where(t => !string.IsNullOrEmpty(t)).ToArray() ?? Array.Empty<string>();
@@ -61,7 +62,7 @@ namespace MissionControl.Result {
           bool isBuildingInRegion = layerData != null && layerData.IsPointInRegion(buildingRep.transform.position, RegionGuid);
           if (isBuildingInRegion) {
             Main.LogDebug($"[TagUnitsInRegionResult] Found building '{buildingRep.gameObject.name}' in region!");
-            building.EncounterTags.UnionWith(validTags);
+            ApplyTags(building.EncounterTags, validTags);
 
             processedUnitCount += 1;
             if (NumberOfUnits > 0 && processedUnitCount >= NumberOfUnits) break;
@@ -85,7 +86,7 @@ namespace MissionControl.Result {
             : actor.IsInRegion(RegionGuid);
           if (isActorInRegion) {
             Main.LogDebug($"[TagUnitsInRegionResult] Found actor '{actor.DisplayName}' ({actor.UnitType}) in region!");
-            actor.EncounterTags.UnionWith(validTags);
+            ApplyTags(actor.EncounterTags, validTags);
 
             processedUnitCount += 1;
             if (NumberOfUnits > 0 && processedUnitCount >= NumberOfUnits) break;
@@ -93,6 +94,17 @@ namespace MissionControl.Result {
         }
       } else {
         Main.Logger.LogWarning($"[TagUnitsInRegionResult] Tagging '{Type}' is not supported.");
+      }
+    }
+
+    private void ApplyTags(HBS.Collections.TagSet targetTags, string[] validTags) {
+      if (targetTags == null) return;
+      if (RemoveTags) {
+        foreach (string tag in validTags) {
+          targetTags.Remove(tag);
+        }
+      } else {
+        targetTags.UnionWith(validTags);
       }
     }
 

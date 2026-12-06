@@ -217,11 +217,14 @@ namespace MissionControl.ContractTypeBuilders {
         return;
       }
 
+      bool removeTags = resultObject.ContainsKey("RemoveTags") && (bool)resultObject["RemoveTags"];
+
       TagUnitsInRegionResult result = ScriptableObject.CreateInstance<TagUnitsInRegionResult>();
       result.RegionGuid = regionGuid;
       result.Type = unitType;
       result.NumberOfUnits = numberOfUnits;
       result.Tags = tags;
+      result.RemoveTags = removeTags;
 
       results.Add(result);
     }

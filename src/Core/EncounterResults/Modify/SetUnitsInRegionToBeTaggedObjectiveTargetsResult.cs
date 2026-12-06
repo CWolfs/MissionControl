@@ -3,10 +3,12 @@ using UnityEngine;
 using System.Collections.Generic;
 
 using BattleTech;
+using BattleTech.Designed;
 using BattleTech.Rendering.UrbanWarfare;
 using BattleTech.UI;
 
 using BattleTech.Framework;
+using HBS.Collections;
 
 namespace MissionControl.Result {
   public class SetUnitsInRegionToBeTaggedObjectiveTargetsResult : EncounterResult {
@@ -65,11 +67,33 @@ namespace MissionControl.Result {
           }
         }
 
-        if (processedUnitCount > 0 && MissionControl.Instance.EncounterLayerData != null) {
-          // Ensure objectives do a check now units have target objective changed
+        if (MissionControl.Instance.EncounterLayerData != null) {
           ObjectiveGameLogic[] objectiveGameLogics = MissionControl.Instance.EncounterLayerData.GetComponentsInChildren<ObjectiveGameLogic>();
-          foreach (ObjectiveGameLogic objectiveGameLogic in objectiveGameLogics) {
-            objectiveGameLogic.QueueCheckObjective();
+          TagSet appliedTags = (Tags != null && Tags.Length > 0) ? new TagSet(Tags) : null;
+
+          // Guard against soft-locks when collateral damage leaves fewer eligible buildings than a DestroyXUnitsObjective requires.
+          if (appliedTags != null) {
+            foreach (ObjectiveGameLogic objectiveGameLogic in objectiveGameLogics) {
+              DestroyXUnitsObjective destroyObjective = objectiveGameLogic as DestroyXUnitsObjective;
+              if (destroyObjective == null || destroyObjective.IsComplete) continue;
+              if (destroyObjective.requiredTagsOnUnit == null || destroyObjective.requiredTagsOnUnit.Count == 0) continue;
+              if (!appliedTags.ContainsAll(destroyObjective.requiredTagsOnUnit)) continue;
+
+              if (processedUnitCount == 0) {
+                Main.Logger.LogWarning($"[SetUnitsInRegionToBeTaggedObjectiveTargetsResult] Found 0 eligible buildings in region '{RegionGuid}' for objective '{destroyObjective.Name}'. Auto-succeeding objective to prevent soft-lock.");
+                destroyObjective.SucceedObjective();
+              } else if (processedUnitCount < destroyObjective.numberOfUnitsToKill) {
+                Main.Logger.LogWarning($"[SetUnitsInRegionToBeTaggedObjectiveTargetsResult] Found only {processedUnitCount} eligible building(s) in region '{RegionGuid}' for objective '{destroyObjective.Name}' (required {destroyObjective.numberOfUnitsToKill}). Clamping kill count to {processedUnitCount}.");
+                destroyObjective.numberOfUnitsToKill = processedUnitCount;
+              }
+            }
+          }
+
+          if (processedUnitCount > 0) {
+            // Ensure objectives do a check now units have target objective changed
+            foreach (ObjectiveGameLogic objectiveGameLogic in objectiveGameLogics) {
+              objectiveGameLogic.QueueCheckObjective();
+            }
           }
         }
       } else {

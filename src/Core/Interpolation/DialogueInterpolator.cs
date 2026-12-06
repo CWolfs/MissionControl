@@ -616,23 +616,21 @@ namespace MissionControl.Interpolation {
       Team player1Team = TeamUtils.GetTeam(TeamUtils.PLAYER_TEAM_ID);
       if (player1Team == null) return null;
       List<Lance> lances = player1Team.lances;
-      if (lances.Count <= 0) return null;
+      if (lances == null || lances.Count <= 0) return null;
 
-      Lance lance = lances[0];
-      List<AbstractActor> units = lance.GetLanceUnits();
-      foreach (AbstractActor unit in units) {
-        PilotDef pilotDef = unit.GetPilot()?.pilotDef;
-        if (pilotDef == null) continue;
+      string normalizedTarget = pilotDefID.ToUpperFirst();
+      foreach (Lance lance in lances) {
+        if (lance == null) continue;
+        List<AbstractActor> units = lance.GetLanceUnits();
+        foreach (AbstractActor unit in units) {
+          PilotDef pilotDef = unit?.GetPilot()?.pilotDef;
+          if (pilotDef == null) continue;
 
-        string unitPilotDefID = pilotDef.Description.Id.ToUpperFirst();
-        if (unitPilotDefID == pilotDefID) {
-          Main.LogDebug("[DialogueInterpolator.GetSpeakerUnit] Found speaker's unit!");
-          return unit;
-        }
-
-        if (unitPilotDefID == pilotDefID.ToUpperFirst()) {
-          Main.LogDebug("[DialogueInterpolator.GetSpeakerUnit] Found speaker's unit!");
-          return unit;
+          string unitPilotDefID = pilotDef.Description.Id.ToUpperFirst();
+          if (unitPilotDefID == pilotDefID || unitPilotDefID == normalizedTarget) {
+            Main.LogDebug("[DialogueInterpolator.GetSpeakerUnit] Found speaker's unit!");
+            return unit;
+          }
         }
       }
 
@@ -665,21 +663,20 @@ namespace MissionControl.Interpolation {
       Team player1Team = TeamUtils.GetTeam(TeamUtils.PLAYER_TEAM_ID);
       if (player1Team == null) return null;
       List<Lance> lances = player1Team.lances;
-      if (lances.Count <= 0) return null;
+      if (lances == null || lances.Count <= 0) return null;
 
-      Lance lance = lances[0];
-      List<AbstractActor> units = lance.GetLanceUnits();
-      foreach (AbstractActor unit in units) {
-        PilotDef pilotDef = unit.GetPilot()?.pilotDef;
-        if (pilotDef == null) continue;
+      string normalizedTarget = pilotDefID.ToUpperFirst();
+      foreach (Lance lance in lances) {
+        if (lance == null) continue;
+        List<AbstractActor> units = lance.GetLanceUnits();
+        foreach (AbstractActor unit in units) {
+          PilotDef pilotDef = unit?.GetPilot()?.pilotDef;
+          if (pilotDef == null) continue;
 
-        string unitPilotDefID = pilotDef.Description.Id.ToUpperFirst();
-        if (unitPilotDefID == pilotDefID) {
-          return pilotDef;
-        }
-
-        if (unitPilotDefID == pilotDefID.ToUpperFirst()) {
-          return pilotDef;
+          string unitPilotDefID = pilotDef.Description.Id.ToUpperFirst();
+          if (unitPilotDefID == pilotDefID || unitPilotDefID == normalizedTarget) {
+            return pilotDef;
+          }
         }
       }
 
@@ -718,54 +715,73 @@ namespace MissionControl.Interpolation {
           castDef = RuntimeCastFactory.GetCastDef(CustomCastDef.castDef_Darius);
         }
       } else {  // Attempt to see if a unit exists against the castDef pilot (PureRandom units)
-        AbstractActor unit = GetSpeakerUnit(RuntimeCastFactory.GetPilotDefIDFromCastDefID(castDef.id));
+        string currentPilotDefID = RuntimeCastFactory.GetPilotDefIDFromCastDefID(castDef.id);
+        AbstractActor unit = GetSpeakerUnit(currentPilotDefID);
         Contract pureRandomContract = MissionControl.Instance.CurrentContract;
         SpawnableUnit[] pureRandomLanceConfigUnits = pureRandomContract.Lances.GetLanceUnits(TeamUtils.GetTeamGuid("Player1"));
 
-        // Shuffle positions to sample without replacement — guarantees finding a survivor if one exists
-        List<int> shuffledPositions = Enumerable.Range(0, pureRandomLanceConfigUnits.Length).ToList();
-        for (int i = shuffledPositions.Count - 1; i > 0; i--) {
-          int j = UnityEngine.Random.Range(0, i + 1);
-          (shuffledPositions[i], shuffledPositions[j]) = (shuffledPositions[j], shuffledPositions[i]);
+        bool isCommanderCast = false;
+        Pilot simCommander = (!MissionControl.Instance.IsSkirmish()) ? UnityGameInstance.Instance?.Game?.Simulation?.Commander : null;
+        if (simCommander?.Description != null && !string.IsNullOrEmpty(simCommander.Description.Id)) {
+          isCommanderCast = string.Equals(castDef.id, RuntimeCastFactory.GetCastDefIDFromPilotDefID(simCommander.Description.Id), System.StringComparison.OrdinalIgnoreCase);
         }
 
-        int positionIndex = 0;
-        while (unit != null && unit.IsDead && positionIndex < shuffledPositions.Count) {
-          string pilotDefID = pureRandomLanceConfigUnits[shuffledPositions[positionIndex]].PilotId;
-          positionIndex++;
+        bool isDeployedLancePilotCast = false;
+        List<string> candidatePilotIds = new List<string>();
+        for (int i = 0; i < pureRandomLanceConfigUnits.Length; i++) {
+          SpawnableUnit su = pureRandomLanceConfigUnits[i];
+          if (su == null || string.IsNullOrEmpty(su.PilotId)) continue;
+          candidatePilotIds.Add(su.PilotId);
+          if (string.Equals(su.PilotId, currentPilotDefID, System.StringComparison.OrdinalIgnoreCase)) {
+            isDeployedLancePilotCast = true;
+          }
+        }
 
-          string pilotCastDefID = RuntimeCastFactory.GetCastDefIDFromPilotDefID(pilotDefID);
-          CastDef updatedCastDef = RuntimeCastFactory.GetCastDef(pilotCastDefID);
+        // Replace dead speakers, and for deployed lance pilots (non-off-field Commander) also replace absent speakers.
+        bool needsReplacement = (unit != null && unit.IsDead) || (unit == null && isDeployedLancePilotCast && !isCommanderCast);
+        if (needsReplacement) {
+          // Shuffle occupied pilot IDs to sample without replacement — guarantees finding a survivor if one exists
+          for (int i = candidatePilotIds.Count - 1; i > 0; i--) {
+            int j = UnityEngine.Random.Range(0, i + 1);
+            (candidatePilotIds[i], candidatePilotIds[j]) = (candidatePilotIds[j], candidatePilotIds[i]);
+          }
 
-          if (updatedCastDef == null) {
-            // The castdef might be null if it wasn't created at the start of the contract - for when a pilot isn't immediately selected for use in the initial set up
-            PilotDef pilotDef = GetSpeakerPilotDef(pilotDefID);
+          bool foundLivingReplacement = false;
+          for (int idx = 0; idx < candidatePilotIds.Count; idx++) {
+            string pilotDefID = candidatePilotIds[idx];
+            AbstractActor candidateUnit = GetSpeakerUnit(pilotDefID);
+            if (candidateUnit == null || candidateUnit.IsDead) continue;
 
-            if (pilotDef != null) {
-              bool isCommander = pilotCastDefID == CustomCastDef.castDef_Commander;
-              updatedCastDef = RuntimeCastFactory.CreateCast(pilotDef, isCommander ? "Commander" : "Pilot");
-              ((DictionaryStore<CastDef>)UnityGameInstance.BattleTechGame.DataManager.CastDefs).Add(pilotCastDefID, updatedCastDef);
+            string pilotCastDefID = RuntimeCastFactory.GetCastDefIDFromPilotDefID(pilotDefID);
+            CastDef updatedCastDef = RuntimeCastFactory.GetCastDef(pilotCastDefID);
+
+            if (updatedCastDef == null) {
+              // The castdef might be null if it wasn't created at the start of the contract - for when a pilot isn't immediately selected for use in the initial set up
+              PilotDef pilotDef = GetSpeakerPilotDef(pilotDefID);
+
+              if (pilotDef != null) {
+                bool isCommander = pilotCastDefID == CustomCastDef.castDef_Commander;
+                updatedCastDef = RuntimeCastFactory.CreateCast(pilotDef, isCommander ? "Commander" : "Pilot");
+                ((DictionaryStore<CastDef>)UnityGameInstance.BattleTechGame.DataManager.CastDefs).Add(pilotCastDefID, updatedCastDef);
+              }
+            } else {
+              PilotDef pilotDef = GetSpeakerPilotDef(pilotDefID);
+              if (pilotDef != null) {
+                RuntimeCastFactory.CachePilotPortrait(pilotDef);
+              }
             }
-          } else {
-            PilotDef pilotDef = GetSpeakerPilotDef(pilotDefID);
-            if (pilotDef != null) {
-              RuntimeCastFactory.CachePilotPortrait(pilotDef);
+
+            if (updatedCastDef != null) {
+              castDef = updatedCastDef;
+              foundLivingReplacement = true;
+              break;
             }
           }
 
-          if (updatedCastDef != null) {
-            castDef = updatedCastDef;
-            unit = GetSpeakerUnit(pilotDefID);
-          } else {
-            Main.LogDebug($"[Interpolate.HandleDeadActorFromDialogueContent] Attempted to find a new CastDef but only found null. Preventing overwriting existing castdef.");
+          if (!foundLivingReplacement) {
+            Main.Logger.LogWarning($"[HandleDeadActorFromDialogueContent] No living replacement pilot found for '{castDef.id}'. Falling back to Darius.");
             castDef = RuntimeCastFactory.GetCastDef(CustomCastDef.castDef_Darius);
-            unit = null;
           }
-        }
-
-        if (positionIndex >= shuffledPositions.Count && unit != null && unit.IsDead) {
-          Main.Logger.LogWarning($"[HandleDeadActorFromDialogueContent] Exhausted PureRandom rebind attempts. Falling back to Darius.");
-          castDef = RuntimeCastFactory.GetCastDef(CustomCastDef.castDef_Darius);
         }
       }
     }
