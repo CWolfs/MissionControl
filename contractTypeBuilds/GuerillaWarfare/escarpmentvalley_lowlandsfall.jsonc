@@ -256,6 +256,140 @@
                 ]
               }
             ]
+          },
+          {
+            "Name": "Site_B_Depot",
+            "Type": "PropGroup",
+            "Description": "Military supply depot inside the target region so SetUnitsInRegionToBeTaggedObjectiveTargets always finds destructible target buildings.",
+            "Position": {
+              "Type": "World",
+              "Value": {
+                "x": 631,
+                "y": 412.807,
+                "z": -640
+              }
+            },
+            "Rotation": {
+              "Type": "World",
+              "Value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "SnapToFloorHint": true,
+            "Tags": [],
+            "IsLockedHint": false,
+            "Props": [
+              {
+                "Name": "Site_B_Depot_Building_1",
+                "Type": "Building",
+                "Key": "SmallMilitaryBldgA",
+                "Description": "",
+                "Guid": "6ea5de72-2b03-57ba-9bc1-6883e6eb8124",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 27,
+                    "y": 0.141,
+                    "z": -37
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "Site_B_Depot_Building_2",
+                "Type": "Building",
+                "Key": "SmallMilitaryBldgA",
+                "Description": "",
+                "Guid": "05c09793-1ae4-5bec-a7ba-5d238947ab17",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 43,
+                    "y": 0.412,
+                    "z": -13
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 90.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "Site_B_Depot_Building_3",
+                "Type": "Building",
+                "Key": "SmallMilitaryBldgA",
+                "Description": "",
+                "Guid": "0792f065-31d2-5b9d-a61d-872c86bb6d75",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 43,
+                    "y": -0.258,
+                    "z": -61
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 180.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "Site_B_Depot_Building_4",
+                "Type": "Building",
+                "Key": "SmallMilitaryBldgA",
+                "Description": "",
+                "Guid": "9096e3f6-74ce-5a79-9f7a-dddd1bb57970",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": -29,
+                    "y": -0.67,
+                    "z": 3
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 270.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              }
+            ]
           }
         ]
       }
@@ -287,7 +421,7 @@
             "z": 13.472
           },
           "5df48a48-1840-49b0-84e9-126847053afa": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -932,7 +1066,7 @@
         },
         "SpawnPointPositions": {
           "c1de33ec-07de-5988-94f4-7fb6fbd7ceac": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -1107,7 +1241,7 @@
           "25c651d8-e4c6-51f7-8109-c5f0fe155640": {
             "x": 0,
             "y": 0,
-            "z": -0
+            "z": 0
           },
           "5a982057-f864-558f-83e9-39b025454ba4": {
             "x": 15.201,
@@ -1213,7 +1347,7 @@
           "c9e21ef6-8cf7-54e6-bd77-b1236eaa844b": {
             "x": 0,
             "y": 0,
-            "z": -0
+            "z": 0
           },
           "9a94cff2-736a-5b25-b551-b6b424bc284b": {
             "x": 32.487,
@@ -1370,9 +1504,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -300,
-            "y": 217.028,
-            "z": -270.2
+            "x": 264,
+            "y": 421.262,
+            "z": -789.815
           }
         },
         "Rotation": {
@@ -1390,19 +1524,19 @@
             "z": 0
           },
           "5ac3144c-256f-5dab-bfc9-58116691ef7c": {
-            "x": 16.368,
+            "x": 23.385,
             "y": 0,
-            "z": 17.552
+            "z": -5.399
           },
           "3bc26148-2ea4-5cad-a37a-6cc6771c7d40": {
-            "x": -30.402,
+            "x": -23.385,
             "y": 0,
-            "z": 28.35
+            "z": 5.399
           },
           "297702eb-06c6-517b-aaad-488ae57c1e9f": {
-            "x": 9.351,
+            "x": -7.017,
             "y": 0,
-            "z": 40.504
+            "z": 22.951
           }
         },
         "SpawnPointRotations": {},
@@ -1479,7 +1613,7 @@
         },
         "SpawnPointPositions": {
           "c4d6edc9-39d6-51b2-b701-ce4b9d7dcd84": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },

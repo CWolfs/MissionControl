@@ -91,7 +91,7 @@
           "RegionDefId": "regionDef_TargetZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
-          "AlwaysShowRegionWhenActive": false
+          "AlwaysShowRegionWhenActive": true
         },
         {
           "Name": "Objective_Destroy_Site_A",
@@ -108,7 +108,8 @@
             "gw_target_a"
           ],
           "NumberOfUnitsToDestroy": 2,
-          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed",
+          "RegionGuid": "b7c929f0-abe2-5ffe-8df2-2c556a6f7c7c"
         },
         {
           "Name": "Dialogue_Site_A_Marked",
@@ -404,13 +405,7 @@
       "Guid": "c1bf998e-2233-5797-aa0b-08ea3bd4a323",
       "StartingStatus": "Inactive",
       "ControlledByContract": true,
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "463560fc-12fb-5cb7-8791-c29dc01c95ad",
-          "IsInterrupt": true
-        }
-      ],
+      "OnActiveExecute": [],
       "Children": [
         {
           "Name": "Dialogue_Site_A_Burned_Rally",
@@ -467,7 +462,7 @@
           "RegionDefId": "regionDef_TargetZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
-          "AlwaysShowRegionWhenActive": false
+          "AlwaysShowRegionWhenActive": true
         },
         {
           "Name": "Objective_Destroy_Site_B",
@@ -484,7 +479,8 @@
             "gw_target_b"
           ],
           "NumberOfUnitsToDestroy": 2,
-          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed",
+          "RegionGuid": "5dcfd5fb-4603-5e7a-9024-c0900c235bbf"
         },
         {
           "Name": "Dialogue_Site_B_Marked",
@@ -780,13 +776,7 @@
       "Guid": "a91beaa1-ec25-508a-9950-39abd0f637aa",
       "StartingStatus": "Inactive",
       "ControlledByContract": true,
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "ae42a4c7-aa79-5745-a03e-8f2cf357a04e",
-          "IsInterrupt": true
-        }
-      ],
+      "OnActiveExecute": [],
       "Children": [
         {
           "Name": "Dialogue_Site_B_Burned_Rally",
@@ -843,7 +833,7 @@
           "RegionDefId": "regionDef_TargetZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
-          "AlwaysShowRegionWhenActive": false
+          "AlwaysShowRegionWhenActive": true
         },
         {
           "Name": "Objective_Destroy_Site_C",
@@ -860,7 +850,8 @@
             "gw_target_c"
           ],
           "NumberOfUnitsToDestroy": 2,
-          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed",
+          "RegionGuid": "4f3e811f-1a81-59f8-bb03-1be33b9a0f10"
         },
         {
           "Name": "Dialogue_Site_C_Marked",
@@ -1156,13 +1147,7 @@
       "Guid": "f48aad73-4d31-559a-8c6d-f2cce0e11366",
       "StartingStatus": "Inactive",
       "ControlledByContract": true,
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "03d41576-58bf-52d0-b2cc-e7311b951b18",
-          "IsInterrupt": true
-        }
-      ],
+      "OnActiveExecute": [],
       "Children": [
         {
           "Name": "Dialogue_Site_C_Burned_Rally",
@@ -1301,7 +1286,7 @@
           "SubType": "DestroyXUnits",
           "Description": "Destroy vehicles from the supply convoy",
           "Guid": "cd0a4c34-d015-5667-a2b1-828d2e24303c",
-          "ContractObjectiveGuid": "c56d2b74-3a1e-5245-9478-cbaa6715cb9c",
+          "ContractObjectiveGuid": "a1d84e90-7c2f-5b31-8e62-4f91a2c3d401",
           "Title": "Hit the supply convoy",
           "Priority": 2,
           "DisplayToUser": true,
@@ -1327,7 +1312,7 @@
           "SubType": "Timer",
           "Description": "Hit every target and reach the base before the region locks down",
           "Guid": "8bf231eb-4296-5d00-b444-4a529e5b781a",
-          "ContractObjectiveGuid": "c56d2b74-3a1e-5245-9478-cbaa6715cb9c",
+          "ContractObjectiveGuid": "b2e95f01-8d30-5c42-9f73-5a02b3d4e502",
           "Title": "Get clear before the lockdown",
           "Priority": 2,
           "DisplayToUser": true,
@@ -1559,17 +1544,6 @@
       ],
       "Results": [
         {
-          "Name": "",
-          "Type": "SetStatusAtRandom",
-          "Description": "",
-          "Status": "Active",
-          "EncounterGuids": [
-            "af40181b-b8b0-5043-980d-926bd8ce2121",
-            "7e4ea4ca-2ba6-5d4e-8475-904306458303",
-            "16b4de93-4eae-5c6f-a110-6788fb05d0c8"
-          ]
-        },
-        {
           "Name": "Open First Site",
           "Type": "Delay",
           "Description": "",
@@ -1586,6 +1560,138 @@
                 "243a1243-9e3b-5613-b19f-fef7ea5e9354"
               ]
             }
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Pick_Decoy_After_A",
+      "Description": "Once Site A opens as Site 1, pick the decoy strictly from the remaining two sites so Site 1 is always real",
+      "TriggerOn": "OnEncounterStateChanged",
+      "TriggerOnlyOnce": true,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "d173e17a-960f-5382-8605-d0dc263a0b29",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_picked"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_decoy_picked"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "7e4ea4ca-2ba6-5d4e-8475-904306458303",
+            "16b4de93-4eae-5c6f-a110-6788fb05d0c8"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Pick_Decoy_After_B",
+      "Description": "Once Site B opens as Site 1, pick the decoy strictly from the remaining two sites so Site 1 is always real",
+      "TriggerOn": "OnEncounterStateChanged",
+      "TriggerOnlyOnce": true,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "00745eb7-5f92-55f4-a5af-99c1168a14f7",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_picked"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_decoy_picked"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "af40181b-b8b0-5043-980d-926bd8ce2121",
+            "16b4de93-4eae-5c6f-a110-6788fb05d0c8"
+          ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Pick_Decoy_After_C",
+      "Description": "Once Site C opens as Site 1, pick the decoy strictly from the remaining two sites so Site 1 is always real",
+      "TriggerOn": "OnEncounterStateChanged",
+      "TriggerOnlyOnce": true,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "243a1243-9e3b-5613-b19f-fef7ea5e9354",
+          "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_picked"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "SetTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "Add",
+          "Tag": "gw_decoy_picked"
+        },
+        {
+          "Name": "",
+          "Type": "SetStatusAtRandom",
+          "Description": "",
+          "Status": "Active",
+          "EncounterGuids": [
+            "af40181b-b8b0-5043-980d-926bd8ce2121",
+            "7e4ea4ca-2ba6-5d4e-8475-904306458303"
           ]
         }
       ]
@@ -1665,6 +1771,14 @@
           "Description": "",
           "Guid": "d173e17a-960f-5382-8605-d0dc263a0b29",
           "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_a"
         }
       ],
       "Results": [
@@ -1732,16 +1846,33 @@
     },
     {
       "Name": "Trigger_Site_A_Decoy",
-      "Description": "Site A is the decoy - spring the trap and count the site as hit",
-      "TriggerOn": "OnEncounterStateChanged",
+      "Description": "Site A is the decoy - spring the trap when the player reaches the site",
+      "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
       "Conditionals": [
         {
           "Name": "",
-          "Type": "EncounterObjectMatchesState",
+          "Type": "Region",
           "Description": "",
-          "Guid": "d173e17a-960f-5382-8605-d0dc263a0b29",
-          "Status": "Active"
+          "RegionGuid": "b7c929f0-abe2-5ffe-8df2-2c556a6f7c7c",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": []
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "b7c929f0-abe2-5ffe-8df2-2c556a6f7c7c",
+          "LanceSpawnerGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "EvaluationType": "SomeOccupy"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "94973c09-5d36-527b-b9c4-fdefc0d65722",
+          "Status": "InProgress"
         },
         {
           "Name": "",
@@ -1775,7 +1906,8 @@
             }
           ]
         }
-      ]
+      ],
+      "TriggerOnlyOnce": true
     },
     {
       "Name": "Trigger_Site_A_Response",
@@ -2141,6 +2273,14 @@
           "Description": "",
           "Guid": "7c6aae5d-e681-53da-a90b-18bcacfbceb1",
           "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_a"
         }
       ],
       "Results": [
@@ -2452,6 +2592,14 @@
           "Description": "",
           "Guid": "00745eb7-5f92-55f4-a5af-99c1168a14f7",
           "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_b"
         }
       ],
       "Results": [
@@ -2519,16 +2667,33 @@
     },
     {
       "Name": "Trigger_Site_B_Decoy",
-      "Description": "Site B is the decoy - spring the trap and count the site as hit",
-      "TriggerOn": "OnEncounterStateChanged",
+      "Description": "Site B is the decoy - spring the trap when the player reaches the site",
+      "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
       "Conditionals": [
         {
           "Name": "",
-          "Type": "EncounterObjectMatchesState",
+          "Type": "Region",
           "Description": "",
-          "Guid": "00745eb7-5f92-55f4-a5af-99c1168a14f7",
-          "Status": "Active"
+          "RegionGuid": "5dcfd5fb-4603-5e7a-9024-c0900c235bbf",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": []
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "5dcfd5fb-4603-5e7a-9024-c0900c235bbf",
+          "LanceSpawnerGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "EvaluationType": "SomeOccupy"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
+          "Status": "InProgress"
         },
         {
           "Name": "",
@@ -2562,7 +2727,8 @@
             }
           ]
         }
-      ]
+      ],
+      "TriggerOnlyOnce": true
     },
     {
       "Name": "Trigger_Site_B_Response",
@@ -2928,6 +3094,14 @@
           "Description": "",
           "Guid": "5157a1bd-74c2-5a2f-af21-489764c81bff",
           "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_b"
         }
       ],
       "Results": [
@@ -3239,6 +3413,14 @@
           "Description": "",
           "Guid": "243a1243-9e3b-5613-b19f-fef7ea5e9354",
           "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_c"
         }
       ],
       "Results": [
@@ -3306,16 +3488,33 @@
     },
     {
       "Name": "Trigger_Site_C_Decoy",
-      "Description": "Site C is the decoy - spring the trap and count the site as hit",
-      "TriggerOn": "OnEncounterStateChanged",
+      "Description": "Site C is the decoy - spring the trap when the player reaches the site",
+      "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
       "Conditionals": [
         {
           "Name": "",
-          "Type": "EncounterObjectMatchesState",
+          "Type": "Region",
           "Description": "",
-          "Guid": "243a1243-9e3b-5613-b19f-fef7ea5e9354",
-          "Status": "Active"
+          "RegionGuid": "4f3e811f-1a81-59f8-bb03-1be33b9a0f10",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": []
+        },
+        {
+          "Name": "",
+          "Type": "RegionOccupyStatus",
+          "Description": "",
+          "RegionGuid": "4f3e811f-1a81-59f8-bb03-1be33b9a0f10",
+          "LanceSpawnerGuid": "76b654a6-4f2c-4a6f-86e6-d4cf868335fe",
+          "EvaluationType": "SomeOccupy"
+        },
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
+          "Status": "InProgress"
         },
         {
           "Name": "",
@@ -3349,7 +3548,8 @@
             }
           ]
         }
-      ]
+      ],
+      "TriggerOnlyOnce": true
     },
     {
       "Name": "Trigger_Site_C_Response",
@@ -3715,6 +3915,14 @@
           "Description": "",
           "Guid": "61582b73-7990-52ca-9fdd-090115dc9c58",
           "Status": "Active"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateTag",
+          "Description": "",
+          "Scope": "Encounter",
+          "Operation": "NotSet",
+          "Tag": "gw_decoy_c"
         }
       ],
       "Results": [
@@ -4042,6 +4250,137 @@
           "EncounterGuid": "ec857103-c34c-5914-a030-3be20813e644"
         }
       ]
+    },
+    {
+      "Name": "Trigger_Site_A_Burned_Rally_Spotted",
+      "Description": "Play rally-ambush callout when the player actually spots the Site A rally holders",
+      "TriggerOn": "OnVisibilityIncreased",
+      "TriggerOnlyOnce": true,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "LanceVisibleToPlayer",
+          "Description": "",
+          "TargetLanceGuid": "35e01f04-cb98-5cc4-a422-fd99dd057dbe"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "463560fc-12fb-5cb7-8791-c29dc01c95ad",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_B_Burned_Rally_Spotted",
+      "Description": "Play rally-ambush callout when the player actually spots the Site B rally holders",
+      "TriggerOn": "OnVisibilityIncreased",
+      "TriggerOnlyOnce": true,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "LanceVisibleToPlayer",
+          "Description": "",
+          "TargetLanceGuid": "53a0d8f7-55aa-5144-be9e-4143677ac47a"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "ae42a4c7-aa79-5745-a03e-8f2cf357a04e",
+          "IsInterrupt": true
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Site_C_Burned_Rally_Spotted",
+      "Description": "Play rally-ambush callout when the player actually spots the Site C rally holders",
+      "TriggerOn": "OnVisibilityIncreased",
+      "TriggerOnlyOnce": true,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "LanceVisibleToPlayer",
+          "Description": "",
+          "TargetLanceGuid": "1c16c160-9d42-582e-8612-a8abb1e1b01d"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "",
+          "Type": "Dialogue",
+          "Description": "",
+          "DialogueGuid": "03d41576-58bf-52d0-b2cc-e7311b951b18",
+          "IsInterrupt": true
+        }
+      ]
     }
-  ]
+  ],
+  "GlobalData": {
+    "ContractObjectives": [
+      {
+        "Name": "ContractObjective_HitTargets",
+        "Title": "Hit the targets",
+        "Description": "",
+        "Guid": "ed6230ba-6c37-591a-a4ae-8d8a74e785d1",
+        "IsPrimary": true,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      },
+      {
+        "Name": "ContractObjective_Extract",
+        "Title": "Get back to the base",
+        "Description": "",
+        "Guid": "96af9605-5bb2-5691-a707-de00967a97e3",
+        "IsPrimary": true,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      },
+      {
+        "Name": "ContractObjective_Bonus_Alarms",
+        "Title": "Cut the Alarms",
+        "Description": "",
+        "Guid": "c56d2b74-3a1e-5245-9478-cbaa6715cb9c",
+        "IsPrimary": false,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      },
+      {
+        "Name": "ContractObjective_Bonus_Convoy",
+        "Title": "Hit the Supply Convoy",
+        "Description": "",
+        "Guid": "a1d84e90-7c2f-5b31-8e62-4f91a2c3d401",
+        "IsPrimary": false,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      },
+      {
+        "Name": "ContractObjective_Bonus_Lockdown",
+        "Title": "Beat the Lockdown",
+        "Description": "",
+        "Guid": "b2e95f01-8d30-5c42-9f73-5a02b3d4e502",
+        "IsPrimary": false,
+        "DisplayToUser": true,
+        "ForDisplayPurposesOnly": false,
+        "StartingStatus": "Active",
+        "MustCompleteAll": false
+      }
+    ]
+  }
 }

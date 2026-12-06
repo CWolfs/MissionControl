@@ -206,6 +206,140 @@
                 ]
               }
             ]
+          },
+          {
+            "Name": "Site_B_Depot",
+            "Type": "PropGroup",
+            "Description": "Military supply depot inside the target region so SetUnitsInRegionToBeTaggedObjectiveTargets always finds destructible target buildings.",
+            "Position": {
+              "Type": "World",
+              "Value": {
+                "x": -341,
+                "y": 277.447,
+                "z": 862
+              }
+            },
+            "Rotation": {
+              "Type": "World",
+              "Value": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "SnapToFloorHint": true,
+            "Tags": [],
+            "IsLockedHint": false,
+            "Props": [
+              {
+                "Name": "Site_B_Depot_Building_1",
+                "Type": "Building",
+                "Key": "SmallMilitaryBldgA",
+                "Description": "",
+                "Guid": "8d43c71a-f845-5d1f-81a4-d29cdffd435b",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": -16,
+                    "y": -0.491,
+                    "z": 23
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "Site_B_Depot_Building_2",
+                "Type": "Building",
+                "Key": "SmallMilitaryBldgA",
+                "Description": "",
+                "Guid": "ae554ae3-235a-59f1-9909-2b908f9b4b3b",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 40,
+                    "y": -0.806,
+                    "z": 35
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 90.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "Site_B_Depot_Building_3",
+                "Type": "Building",
+                "Key": "SmallMilitaryBldgA",
+                "Description": "",
+                "Guid": "f502e931-08e7-5180-a44d-8b0fffe3d7d9",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": -36,
+                    "y": 19.096,
+                    "z": -71
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 180.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              },
+              {
+                "Name": "Site_B_Depot_Building_4",
+                "Type": "Building",
+                "Key": "SmallMilitaryBldgA",
+                "Description": "",
+                "Guid": "71463e71-c721-5915-b7d9-49aa7278fe68",
+                "CustomName": "",
+                "Position": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 40,
+                    "y": -6.497,
+                    "z": -35
+                  }
+                },
+                "Rotation": {
+                  "Type": "Local",
+                  "Value": {
+                    "x": 0.0,
+                    "y": 270.0,
+                    "z": 0.0
+                  }
+                },
+                "SnapToFloorHint": true,
+                "Team": "World",
+                "Tags": []
+              }
+            ]
           }
         ]
       }
@@ -377,7 +511,7 @@
         },
         "SpawnPointPositions": {
           "92879caa-f6a3-52d7-9c64-8ed90e5483a1": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -423,7 +557,7 @@
         },
         "SpawnPointPositions": {
           "6304791d-e0c8-56d0-a2d5-22c18c13ec77": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -483,7 +617,7 @@
         },
         "SpawnPointPositions": {
           "651eae8d-bba5-5e68-b9f5-c762c0ed04f2": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -716,7 +850,7 @@
         },
         "SpawnPointPositions": {
           "b203a5ee-39ba-52cd-be25-0c1304f4bfc9": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -762,7 +896,7 @@
         },
         "SpawnPointPositions": {
           "6b4ba4b4-b33e-5432-9143-74cf60587eee": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -822,7 +956,7 @@
         },
         "SpawnPointPositions": {
           "68bde170-e6ea-5f69-b7f7-d2fdee2440eb": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -1055,7 +1189,7 @@
         },
         "SpawnPointPositions": {
           "25c651d8-e4c6-51f7-8109-c5f0fe155640": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -1103,7 +1237,7 @@
           "9df110ab-0b6a-52f0-9736-1f18254bb182": {
             "x": 0,
             "y": 0,
-            "z": -0
+            "z": 0
           },
           "e1015e55-f163-50de-b795-cf19be961b04": {
             "x": 33.502,
@@ -1161,7 +1295,7 @@
         },
         "SpawnPointPositions": {
           "c9e21ef6-8cf7-54e6-bd77-b1236eaa844b": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },
@@ -1431,7 +1565,7 @@
           "c4d6edc9-39d6-51b2-b701-ce4b9d7dcd84": {
             "x": 0,
             "y": 0,
-            "z": -0
+            "z": 0
           },
           "d1ca849b-12e2-5cd6-9ca6-d72a34d602c0": {
             "x": -7.29,
@@ -1475,7 +1609,7 @@
         },
         "SpawnPointPositions": {
           "11b95eac-bbc3-57a3-8b2b-c24a4ff24f5f": {
-            "x": -0,
+            "x": 0,
             "y": 0,
             "z": 0
           },

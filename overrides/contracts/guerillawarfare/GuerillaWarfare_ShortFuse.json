@@ -87,18 +87,19 @@
     },
     {
       "contractObjective": {
-        "EncounterObjectGuid": "c56d2b74-3a1e-5245-9478-cbaa6715cb9c"
+        "EncounterObjectGuid": "b2e95f01-8d30-5c42-9f73-5a02b3d4e502"
       },
-      "title": "Bonus objectives",
+      "title": "Beat the Lockdown",
       "description": "",
       "isPrimary": false,
       "forPlayer": "Player1",
       "objectiveGuids": [
-        "ba28597e-9762-535b-aadf-0d07a45a948c",
-        "45ffd335-80be-526e-9110-08db11cd076e",
-        "8b355482-5551-5f30-9e3e-39ee865170e9",
-        "cd0a4c34-d015-5667-a2b1-828d2e24303c",
-        "8bf231eb-4296-5d00-b444-4a529e5b781a"
+        "94973c09-5d36-527b-b9c4-fdefc0d65722",
+        "e1a8c5ed-2d67-5423-a676-563c04bb4566",
+        "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
+        "52317312-34fc-526f-a9c3-54e0ddb4075c",
+        "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
+        "c378ccc0-55ac-58f5-9917-8d198eef7c78"
       ]
     }
   ],
@@ -1790,7 +1791,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_cavalry"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -1948,7 +1950,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_battle"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -2106,7 +2109,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_assault"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -2118,7 +2122,7 @@
           "items": [],
           "tagSetSourceFile": "tags/SpawnEffectTags"
         },
-        "lanceDifficultyAdjustment": 2,
+        "lanceDifficultyAdjustment": 0,
         "selectedLanceDefId": "",
         "selectedLanceDifficulty": 0,
         "unitSpawnPointOverrideList": [
@@ -2264,7 +2268,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_defense"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -2547,7 +2552,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_cavalry"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -2705,7 +2711,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_battle"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -2863,7 +2870,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_assault"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -2875,7 +2883,7 @@
           "items": [],
           "tagSetSourceFile": "tags/SpawnEffectTags"
         },
-        "lanceDifficultyAdjustment": 2,
+        "lanceDifficultyAdjustment": 0,
         "selectedLanceDefId": "",
         "selectedLanceDifficulty": 0,
         "unitSpawnPointOverrideList": [
@@ -3021,7 +3029,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_defense"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -3304,7 +3313,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_cavalry"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -3462,7 +3472,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_battle"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -3620,7 +3631,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_assault"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -3632,7 +3644,7 @@
           "items": [],
           "tagSetSourceFile": "tags/SpawnEffectTags"
         },
-        "lanceDifficultyAdjustment": 2,
+        "lanceDifficultyAdjustment": 0,
         "selectedLanceDefId": "",
         "selectedLanceDifficulty": 0,
         "unitSpawnPointOverrideList": [
@@ -3778,7 +3790,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_defense"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -3936,7 +3949,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_recon"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
@@ -3948,7 +3962,7 @@
           "items": [],
           "tagSetSourceFile": "tags/SpawnEffectTags"
         },
-        "lanceDifficultyAdjustment": 1,
+        "lanceDifficultyAdjustment": 0,
         "selectedLanceDefId": "",
         "selectedLanceDifficulty": 0,
         "unitSpawnPointOverrideList": [
@@ -4252,7 +4266,8 @@
         "lanceDefId": "Tagged",
         "lanceTagSet": {
           "items": [
-            "lance_type_dynamic_difficulty"
+            "lance_type_dynamic_difficulty",
+            "lance_type_assault"
           ],
           "tagSetSourceFile": "tags/LanceTags"
         },
