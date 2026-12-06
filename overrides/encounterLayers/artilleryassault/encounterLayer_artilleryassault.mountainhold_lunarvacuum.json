@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapGeneral_mountainHold_bMoon.3f774a3d-166d-5591-b4b9-7fbdba58d845",
+  "MapID": "mapGeneral_mountainHold_bMoon",
+  "Name": "encMC_ArtilleryAssault",
+  "FriendlyName": "Artillery Assault",
+  "Description": "Player must silence enemy batteries shelling a city before too much of it is lost.",
+  "BattleValue": "0",
+  "ContractTypeID": "10006",
+  "EncounterLayerGUID": "3f774a3d-166d-5591-b4b9-7fbdba58d845",
+  "TagSetID": "mapGeneral_mountainHold_bMoon.3f774a3d-166d-5591-b4b9-7fbdba58d845",
+  "IncludeInBuild": "1"
+}

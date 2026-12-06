@@ -62,8 +62,9 @@ namespace MissionControl.ContractTypeBuilders {
       bool isPrimaryObjectve, int priority, bool displayToUser, string contractObjectiveGuid) {
 
       string description = (objective.ContainsKey("Description") ? objective["Description"].ToString() : title);
+      string regionGuid = (objective.ContainsKey("RegionGuid") ? objective["RegionGuid"]?.ToString() : null);
 
-      EmptyObjectiveObjective objectiveLogic = ObjectiveFactory.CreateEmptyObjective(guid, parent, contractObjectiveGuid, name, title, description, isPrimaryObjectve, priority, displayToUser);
+      EmptyObjectiveObjective objectiveLogic = ObjectiveFactory.CreateEmptyObjective(guid, parent, contractObjectiveGuid, name, title, description, isPrimaryObjectve, priority, displayToUser, regionGuid);
     }
 
     private void BuildDestroyWholeLanceObjective(GameObject parent, JObject objective, string name, string title, string guid,
@@ -155,12 +156,13 @@ namespace MissionControl.ContractTypeBuilders {
       string durationTypeStr = (objective.ContainsKey("DurationType")) ? objective["DurationType"].ToString() : "Rounds";
       string progressFormat = (objective.ContainsKey("ProgressFormat")) ? objective["ProgressFormat"].ToString() : "";
       string description = (objective.ContainsKey("Description")) ? objective["Description"].ToString() : "";
+      string regionGuid = (objective.ContainsKey("RegionGuid") ? objective["RegionGuid"]?.ToString() : null);
 
       if (durationToDefend <= 0) {
-        ObjectiveFactory.CreateDefendXUnitsForeverObjective(guid, parent, contractObjectiveGuid, name, title, isPrimaryObjectve, priority, progressFormat, description, requiredTagsOnUnit, numberOfUnitsToDefend, displayToUser);
+        ObjectiveFactory.CreateDefendXUnitsForeverObjective(guid, parent, contractObjectiveGuid, name, title, isPrimaryObjectve, priority, progressFormat, description, requiredTagsOnUnit, numberOfUnitsToDefend, displayToUser, regionGuid);
       } else {
         DurationType durationType = (DurationType)Enum.Parse(typeof(DurationType), durationTypeStr);
-        ObjectiveFactory.CreateDefendXUnitsObjective(guid, parent, contractObjectiveGuid, name, title, isPrimaryObjectve, priority, progressFormat, description, requiredTagsOnUnit, numberOfUnitsToDefend, durationToDefend, durationType, displayToUser);
+        ObjectiveFactory.CreateDefendXUnitsObjective(guid, parent, contractObjectiveGuid, name, title, isPrimaryObjectve, priority, progressFormat, description, requiredTagsOnUnit, numberOfUnitsToDefend, durationToDefend, durationType, displayToUser, regionGuid);
       }
     }
 
@@ -171,8 +173,9 @@ namespace MissionControl.ContractTypeBuilders {
       int numberOfUnitsToDestroy = (objective.ContainsKey("NumberOfUnitsToDestroy")) ? ((int)objective["NumberOfUnitsToDestroy"]) : 1;
       string progressFormat = (objective.ContainsKey("ProgressFormat")) ? objective["ProgressFormat"].ToString() : "";
       string description = (objective.ContainsKey("Description")) ? objective["Description"].ToString() : "";
+      string regionGuid = (objective.ContainsKey("RegionGuid") ? objective["RegionGuid"]?.ToString() : null);
 
-      ObjectiveFactory.CreateDestroyXUnitsObjective(guid, parent, contractObjectiveGuid, name, title, isPrimaryObjectve, priority, progressFormat, description, requiredTagsOnUnit, numberOfUnitsToDestroy, displayToUser);
+      ObjectiveFactory.CreateDestroyXUnitsObjective(guid, parent, contractObjectiveGuid, name, title, isPrimaryObjectve, priority, progressFormat, description, requiredTagsOnUnit, numberOfUnitsToDestroy, displayToUser, regionGuid);
     }
 
     private void BuildDestroyXDestructiblesObjective(GameObject parent, JObject objective, string name, string title, string guid,

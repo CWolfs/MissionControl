@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapGeneral_cityCenter_uTech.0bf832c0-1f11-5ceb-b58c-cbf2e6a9dff5",
+  "MapID": "mapGeneral_cityCenter_uTech",
+  "Name": "encMC_ArtilleryAssault",
+  "FriendlyName": "Artillery Assault",
+  "Description": "Player must silence enemy batteries shelling a city before too much of it is lost.",
+  "BattleValue": "0",
+  "ContractTypeID": "10006",
+  "EncounterLayerGUID": "0bf832c0-1f11-5ceb-b58c-cbf2e6a9dff5",
+  "TagSetID": "mapGeneral_cityCenter_uTech.0bf832c0-1f11-5ceb-b58c-cbf2e6a9dff5",
+  "IncludeInBuild": "1"
+}

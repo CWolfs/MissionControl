@@ -50,6 +50,57 @@
       "Illustration": "uixTxrSpot_rescueContract",
       "Icon": "uixSvgIcon_contract_Recovery",
       "IsPublished": true
+    },
+    {
+      "ID": 10003,
+      "Name": "HoldTheLine",
+      "FriendlyName": "Hold the Line",
+      "Version": 0,
+      "IsSinglePlayerProcedural": true,
+      "IsStory": false,
+      "IsRestoration": false,
+      "CustomMusic": null,
+      "IsMultiplayer": false,
+      "UsesFury": false,
+      "UsesSecondScaledStructureValues": false,
+      "ContractRewardMultiplier": 1,
+      "Illustration": "uixTxrSpot_defendBaseContract",
+      "Icon": "uixSvgIcon_contract_DefendBase",
+      "IsPublished": true
+    },
+    {
+      "ID": 10004,
+      "Name": "GuerillaWarfare",
+      "FriendlyName": "Guerilla Warfare",
+      "Version": 0,
+      "IsSinglePlayerProcedural": true,
+      "IsStory": false,
+      "IsRestoration": false,
+      "CustomMusic": null,
+      "IsMultiplayer": false,
+      "UsesFury": false,
+      "UsesSecondScaledStructureValues": false,
+      "ContractRewardMultiplier": 1,
+      "Illustration": "uixTxrSpot_destroyBaseContract",
+      "Icon": "uixSvgIcon_contract_DestroyBase",
+      "IsPublished": true
+    },
+    {
+      "ID": 10006,
+      "Name": "ArtilleryAssault",
+      "FriendlyName": "Artillery Assault",
+      "Version": 0,
+      "IsSinglePlayerProcedural": true,
+      "IsStory": false,
+      "IsRestoration": false,
+      "CustomMusic": null,
+      "IsMultiplayer": false,
+      "UsesFury": false,
+      "UsesSecondScaledStructureValues": false,
+      "ContractRewardMultiplier": 1,
+      "Illustration": "uixTxrSpot_defendBaseContract",
+      "Icon": "uixSvgIcon_contract_DefendBase",
+      "IsPublished": true
     }
   ]
 }

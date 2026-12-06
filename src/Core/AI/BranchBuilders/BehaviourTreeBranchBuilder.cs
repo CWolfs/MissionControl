@@ -27,7 +27,7 @@ namespace MissionControl.AI {
       int injectionIndex = targetIndex;
       
       if (InjectionOrder == BehaviourInjectionOrder.BEFORE_SIBLING) {
-        injectionIndex = targetIndex - 1;
+        injectionIndex = targetIndex;
         if (injectionIndex < 0) injectionIndex = 0;
       } else if (InjectionOrder == BehaviourInjectionOrder.AFTER_SIBLING) {
         injectionIndex = targetIndex + 1;

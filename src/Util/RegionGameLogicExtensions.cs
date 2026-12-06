@@ -18,6 +18,7 @@ public static class RegionGameLogicExtensions {
   private static readonly FieldInfo AppliedTerrainMaskField = AccessTools.Field(typeof(RegionGameLogic), "appliedTerrainMask");
   private static readonly FieldInfo MapEncounterLayerDataCellListField = AccessTools.Field(typeof(RegionGameLogic), "mapEncounterLayerDataCellList");
   private static readonly FieldInfo OccupiedRegionIdListField = AccessTools.Field(typeof(AbstractActor), "occupiedRegionIdList");
+  private static readonly FieldInfo GroundPositionField = AccessTools.Field(typeof(EncounterObjectGameLogic), "groundPosition");
 
   public static void Regenerate(this RegionGameLogic regionGameLogic) {
     Regenerate(regionGameLogic, updateCells: true);
@@ -127,6 +128,7 @@ public static class RegionGameLogicExtensions {
     float snappedY = combat.MapMetaData.GetLerpedHeightAt(clampedTarget);
     Vector3 snappedPos = new Vector3(clampedTarget.x, snappedY, clampedTarget.z);
     region.transform.position = snappedPos;
+    GroundPositionField?.SetValue(region, null);
 
     region.Regenerate(updateCells: false);
     Physics.SyncTransforms();
@@ -318,18 +320,30 @@ public static class RegionGameLogicExtensions {
 
     RegionPointGameLogic[] regionPoints = region.regionPointList;
     Vector2[] polygon = null;
+    float minWorldX = center.x - radius;
+    float maxWorldX = center.x + radius;
+    float minWorldZ = center.z - radius;
+    float maxWorldZ = center.z + radius;
     if (regionPoints != null && regionPoints.Length >= 3) {
       polygon = new Vector2[regionPoints.Length];
+      minWorldX = float.MaxValue;
+      maxWorldX = float.MinValue;
+      minWorldZ = float.MaxValue;
+      maxWorldZ = float.MinValue;
       for (int i = 0; i < regionPoints.Length; i++) {
         Vector3 pt = regionPoints[i].Position;
         polygon[i] = new Vector2(pt.x, pt.z);
+        if (pt.x < minWorldX) minWorldX = pt.x;
+        if (pt.x > maxWorldX) maxWorldX = pt.x;
+        if (pt.z < minWorldZ) minWorldZ = pt.z;
+        if (pt.z > maxWorldZ) maxWorldZ = pt.z;
       }
     }
 
-    int minX = encounterLayerData.GetXIndex(center.x - radius);
-    int maxX = encounterLayerData.GetXIndex(center.x + radius);
-    int minZ = encounterLayerData.GetZIndex(center.z - radius);
-    int maxZ = encounterLayerData.GetZIndex(center.z + radius);
+    int minX = encounterLayerData.GetXIndex(minWorldX);
+    int maxX = encounterLayerData.GetXIndex(maxWorldX);
+    int minZ = encounterLayerData.GetZIndex(minWorldZ);
+    int maxZ = encounterLayerData.GetZIndex(maxWorldZ);
 
     if (minX > maxX) { int tmp = minX; minX = maxX; maxX = tmp; }
     if (minZ > maxZ) { int tmp = minZ; minZ = maxZ; maxZ = tmp; }

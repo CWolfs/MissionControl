@@ -1,0 +1,12 @@
+{
+  "EncounterLayerID": "mapGeneral_theMine_aDes.08f7ddd4-592b-53b6-9712-19416489083e",
+  "MapID": "mapGeneral_theMine_aDes",
+  "Name": "encMC_GuerillaWarfare",
+  "FriendlyName": "Guerilla Warfare",
+  "Description": "Player must raid three target sites in turn, falling back after each, then return to base.",
+  "BattleValue": "0",
+  "ContractTypeID": "10004",
+  "EncounterLayerGUID": "08f7ddd4-592b-53b6-9712-19416489083e",
+  "TagSetID": "mapGeneral_theMine_aDes.08f7ddd4-592b-53b6-9712-19416489083e",
+  "IncludeInBuild": "1"
+}

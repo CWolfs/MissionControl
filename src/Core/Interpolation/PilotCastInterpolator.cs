@@ -53,6 +53,12 @@ namespace MissionControl.Interpolation {
     public string Interpolate(Contract contract, string selectedCastDefID) {
       if (!IsDynamicCastDef(selectedCastDefID)) return null;
 
+      // Resolve Commander before the deployed-lance guard so an off-field Commander still works
+      // in Career/Campaign, and fall back cleanly to Darius in simulation-free contexts (e.g. Skirmish).
+      if (selectedCastDefID == CustomCastDef.castDef_Commander) {
+        return InterpolateCommander(contract, selectedCastDefID);
+      }
+
       // GUARD: Prevent triggering when not required
       SpawnableUnit[] lanceConfigUnits = contract.Lances.GetLanceUnits(GetTeamIDFromCastDefID(selectedCastDefID));
       if (lanceConfigUnits.Length <= 0) return null;
@@ -60,10 +66,8 @@ namespace MissionControl.Interpolation {
       SpawnableUnit[] fullLanceConfigUnits = contract.Lances.GetLanceUnitsIncludeEmptySlots(GetTeamIDFromCastDefID(selectedCastDefID));
       if (fullLanceConfigUnits.Length <= 0) return null;
 
-      // Check the castDef - Commander, Team position or Team random
-      if (selectedCastDefID == CustomCastDef.castDef_Commander) {
-        return InterpolateCommander(contract, selectedCastDefID);
-      } else if (IsPlayerTeamDynamicCastDefID(selectedCastDefID)) {
+      // Check the castDef - Team position or Team random
+      if (IsPlayerTeamDynamicCastDefID(selectedCastDefID)) {
         return InterpolatePlayerPilot(contract, selectedCastDefID, lanceConfigUnits, fullLanceConfigUnits);
       } else if (IsNonPlayerTeamDynamicCastDefID(selectedCastDefID)) {
         return InterpolateNonPlayerPilot(contract, selectedCastDefID);
@@ -73,8 +77,13 @@ namespace MissionControl.Interpolation {
     }
 
     private string InterpolateCommander(Contract contract, string selectedCastDefID) {
-      Pilot commanderPilot = UnityGameInstance.Instance.Game.Simulation.Commander;
-      PilotDef commanderPilotDef = commanderPilot.pilotDef;
+      Pilot commanderPilot = UnityGameInstance.Instance?.Game?.Simulation?.Commander;
+      PilotDef commanderPilotDef = commanderPilot?.pilotDef;
+      if (commanderPilot == null || commanderPilotDef == null || commanderPilot.Description == null || string.IsNullOrEmpty(commanderPilot.Description.Id)) {
+        Main.LogDebugWarning("[PilotCastInterpolator.InterpolateCommander] Simulation Commander unavailable. Falling back to 'castDef_DariusDefault'.");
+        return CustomCastDef.castDef_Darius;
+      }
+
       string pilotCastDefID = RuntimeCastFactory.GetCastDefIDFromPilotDefID(commanderPilot.Description.Id);
 
       HandlePilotCastDefAndRebinding(pilotCastDefID, commanderPilotDef);
@@ -266,13 +275,26 @@ namespace MissionControl.Interpolation {
 
     private int SelectPilotPositionInLance(string selectedCastDefID, string teamName, SpawnableUnit[] lanceConfigUnits) {
       if (IsTrueRandomCastDefID(selectedCastDefID)) { // castDef_TeamPilot_Random format
-        return UnityEngine.Random.Range(1, lanceConfigUnits.Length + 1);
+        List<int> validPositions = GetOccupiedPilotPositions(lanceConfigUnits);
+        if (validPositions.Count == 0) return 0;
+        return validPositions[UnityEngine.Random.Range(0, validPositions.Count)];
       } else if (IsBindableRandomCastDefID(selectedCastDefID)) { // castDef_TeamPilot_Random_X format
         return FindNonUsedPilotPosition(teamName, lanceConfigUnits);
       } else if (IsExactPositionCastDefID(selectedCastDefID)) { // castDef_TeamPilot_Position_[number] format
         return -1;
       }
       return 0;
+    }
+
+    private static List<int> GetOccupiedPilotPositions(SpawnableUnit[] lanceConfigUnits) {
+      List<int> validPositions = new List<int>();
+      if (lanceConfigUnits == null) return validPositions;
+      for (int i = 0; i < lanceConfigUnits.Length; i++) {
+        if (lanceConfigUnits[i] != null && lanceConfigUnits[i].Pilot != null) {
+          validPositions.Add(i + 1);
+        }
+      }
+      return validPositions;
     }
 
     private int GetExactDefinedPilotPosition(string selectedCastDefID) {
@@ -290,16 +312,21 @@ namespace MissionControl.Interpolation {
       if (!DynamicTakenLanceUnitPositions.ContainsKey(teamName)) DynamicTakenLanceUnitPositions.Add(teamName, new Dictionary<int, SpawnableUnit>());
       Dictionary<int, SpawnableUnit> takenUnitPositions = DynamicTakenLanceUnitPositions[teamName];
 
-      while (takenUnitPositions.Count < lanceConfigUnits.Length) {
-        int possiblePilotPosition = UnityEngine.Random.Range(1, lanceConfigUnits.Length + 1);
-
-        if (!takenUnitPositions.ContainsKey(possiblePilotPosition)) {
-          takenUnitPositions.Add(possiblePilotPosition, lanceConfigUnits[possiblePilotPosition - 1]);
-          return possiblePilotPosition;
+      List<int> availablePositions = new List<int>();
+      for (int i = 0; i < lanceConfigUnits.Length; i++) {
+        int pos = i + 1;
+        if (lanceConfigUnits[i] != null && lanceConfigUnits[i].Pilot != null && !takenUnitPositions.ContainsKey(pos)) {
+          availablePositions.Add(pos);
         }
       }
 
-      return 0;
+      if (availablePositions.Count == 0) {
+        return 0;
+      }
+
+      int chosenPosition = availablePositions[UnityEngine.Random.Range(0, availablePositions.Count)];
+      takenUnitPositions.Add(chosenPosition, lanceConfigUnits[chosenPosition - 1]);
+      return chosenPosition;
     }
 
     private string GetPilotPositionFromCastDef(string selectedCastDefID) {
@@ -343,7 +370,7 @@ namespace MissionControl.Interpolation {
     }
 
     public bool IsTargetTeamDynamicCastID(string selectedCastDefID) {
-      return selectedCastDefID.StartsWith(CustomCastDef.castDef_EmployerPilot);
+      return selectedCastDefID.StartsWith(CustomCastDef.castDef_TargetPilot);
     }
 
     public bool IsNonPlayerTeamDynamicCastDefID(string selectedCastDefID) {

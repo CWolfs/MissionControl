@@ -104,8 +104,11 @@ namespace MissionControl.ContractTypeBuilders {
     }
 
     private void BuildSetBehaviourTree(JObject orderBuild) {
-      string behaviourTreeRaw = orderBuild["BehaviourTree"].ToString();
-      BehaviorTreeIDEnum behaviourTree = (BehaviorTreeIDEnum)System.Enum.Parse(typeof(BehaviorTreeIDEnum), behaviourTreeRaw);
+      string behaviourTreeRaw = orderBuild["BehaviourTree"]?.ToString();
+      if (!CustomBehaviourTreeRegistry.TryParseBehaviourTree(behaviourTreeRaw, out BehaviorTreeIDEnum behaviourTree)) {
+        Main.Logger.LogError($"[AiOrderBuilder.{contractTypeBuilder.ContractTypeKey}] Invalid BehaviourTree '{behaviourTreeRaw ?? "<null>"}' on lance '{this.lanceName}'. Ignoring order.");
+        return;
+      }
 
       SetBehaviorTreeAIOrder order = ScriptableObject.CreateInstance<SetBehaviorTreeAIOrder>();
       order.BehaviorTreeID = behaviourTree;

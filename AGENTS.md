@@ -76,6 +76,7 @@ first and then those mods - `EmotePortraitLoadPortraitPatch` uses it, so a castD
 - Custom 3rd-party mod art continues to use `AssetSource: "Bundle"` / `IsMeshInBundle: true` with `*-bundle` files (see `props/models/Examples/` and `props/README.md`).
 - `BTAssetReader.Core.dll` and `BTAssetReader.Unity.dll` are copied alongside `MissionControl.dll` by `copy-assets.sh` and `Designer`'s CI workflow.
 - **Auto-Foundations on Props:** Optional `"Foundation": { "Style": "Concrete"|"DarkMetal"|"Industrial", "Shape": "Box"|"Octagon", "Margin": 0..15 }` on `Building`, `Structure`, `Dropship`, and `Destructible` props is parsed by the prop builders, queued on `PropFoundationManager`, and finalised immediately after `ContractTypeBuilder.BuildPropGroups()` (once all ancestor `PropGroup` scales are applied). Generates a visual-only `_MCFoundation` plinth with world-metre tiled UVs and vanilla materials, kept outside `DestructibleObject` so it remains beneath destroyed ruins.
+- **Custom Behaviour Trees (`CustomBehaviourTreeRegistry`):** Mission Control registers custom `BehaviorTreeIDEnum` IDs (`1000+`) in `src/Core/AI/CustomBehaviourTreeRegistry.cs` so they work across `SetBehaviourTree` AI orders, `SetAIBehaviourTree` trigger results, spawner validation, and mid-mission save/load (`BehaviorTree.InitFromSave()` -> `InitRootNode()`). `UnitSpawnPointBehaviourTreePatch.cs` uses pure Prefix/Postfix patches (no transpilers - MC avoids transpilers for overhaul-pack compatibility) across `UnitSpawnPointGameLogic.Spawn`, `BehaviorTreeFactory.MakeBehaviorTree`, `UnitSpawnPointGameLogic.Validate`, and `LanceSpawnerGameLogic.Validate` so custom IDs are preserved through vanilla's `Enum.IsDefined` checks without resetting to `CoreAITree`. `BehaviourTreeInitRootNodePatch` always builds registered custom trees before contract-gating checks so save/load and story contracts never receive a null `RootNode`. Shipped custom tree: **`BreakthroughAITree` (`1000`)** (`src/Core/AI/Trees/BreakthroughAI_BT.cs`) - wraps `CoreAI_BT.InitRootNode` and inserts `breakthrough_advance` immediately before `free_engage` so units march along their assigned patrol route (`BreakthroughMoveAlongRouteNode` automatically sprints while no detected hostile is within combat engagement range, then drops to walking when `SetPatrolRoute.ShouldSprint` is `false` so units walk-and-shoot through contact), taking opportunistic ranged fire (preserving CleverGirl/CAC/CBTBE/BetterAI/RolePlayer hooks while rejecting Melee/DFA detours) and switching immediately per-unit to full `CoreAI_BT` combat on completing their route (or when given no route).
 - **Post-1.6 TODO (Urban Warfare):** Multi-mesh modular Urban Warfare (`uTech`) skyscrapers and Houdini VAT collapse buildings (`level84`..`level93` / `sharedassets84..93.assets`) plus optional `RequiredContentPack` DLC gating are deferred until after v1.6.
 
 ### Initialization flow
@@ -96,6 +97,9 @@ Chunks[]: { Children[] with lance spawners, objectives, AI orders }
 Triggers[]: { TriggerOn, SucceedOn, Conditionals[], Results[] }
 ```
 Each contract type has `common.jsonc` plus optional map-specific overrides.
+
+Custom contract types shipped by MC: SoloDuel (10000), DuoDuel (10001), Blackout (10002), HoldTheLine (10003), GuerillaWarfare (10004), ArtilleryAssault (10006).
+Design notes are in `dev-docs/contract-types/hold-the-line.md` and `dev-docs/contract-types/guerilla-warfare.md`.
 
 ### settings.json
 60+ config options including feature toggles: RandomSpawns, HotDropProtection, AdditionalLances,
