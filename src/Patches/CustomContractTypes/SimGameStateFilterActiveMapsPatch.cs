@@ -11,6 +11,13 @@ using System.Reflection;
 namespace MissionControl.Patches {
   [HarmonyPatch(typeof(SimGameState), "FilterActiveMaps")]
   public class SimGameStateFilterActiveMapsPatch {
+    private static readonly MethodInfo GetValidParticipantsMethod = AccessTools.Method(typeof(SimGameState), "GetValidParticipants");
+    private static readonly MethodInfo GetValidFactionMethod = AccessTools.Method(typeof(SimGameState), "GetValidFaction");
+    private static readonly MethodInfo DoesContractMeetRequirementsMethod = AccessTools.Method(typeof(SimGameState), "DoesContractMeetRequirements");
+    private static readonly MethodInfo GetSinglePlayerProceduralPlayableMapsMethod = AccessTools.Method(typeof(SimGameState), "GetSinglePlayerProceduralPlayableMaps");
+    private static readonly MethodInfo DoesActiveFlashpointUseSameMapMethod = AccessTools.Method(typeof(SimGameState), "DoesActiveFlashpointUseSameMap");
+    private static readonly FieldInfo MapDiscardPileField = AccessTools.Field(typeof(SimGameState), "mapDiscardPile");
+
     static void Postfix(SimGameState __instance, ref WeightedList<MapAndEncounters> activeMaps, List<Contract> currentContracts) {
       // Main.LogDebug($"[SimGameStateFilterActiveMapsPatch.Postfix] Running SimGameStateFilterActiveMapsPatch");
       FixActiveMapWeights(activeMaps);
@@ -18,6 +25,81 @@ namespace MissionControl.Patches {
 
       if (activeMaps.Count <= 0) HandleLackOfContractsSituation(__instance, activeMaps, currentContracts);
       if (activeMaps.Count <= 0) HandleLackOfContractsSituation(__instance, activeMaps, currentContracts, false);
+    }
+
+    public static bool HasAnyDeterministicMapContractPair(SimGameState simGameState, StarSystem system, WeightedList<MapAndEncounters> playableMaps, Dictionary<int, List<ContractOverride>> potentialContracts) {
+      if (simGameState == null || system == null || playableMaps == null || playableMaps.Count == 0 || potentialContracts == null || potentialContracts.Count == 0) {
+        return false;
+      }
+
+      for (int i = 0; i < playableMaps.Count; i++) {
+        if (HasDeterministicContractForMap(simGameState, system, playableMaps[i], potentialContracts)) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    private static bool IsVanillaSkippedEncounter(MapAndEncounters level, EncounterLayer_MDD encounterLayerMDD) {
+      return level?.Map != null
+        && string.Equals(level.Map.MapID, "mapGeneral_jumbledKarst_aDes", System.StringComparison.Ordinal)
+        && string.Equals(encounterLayerMDD.Name, "encGeneral_ThreeWayBattle", System.StringComparison.Ordinal);
+    }
+
+    private static bool HasDeterministicContractForMap(SimGameState simGameState, StarSystem system, MapAndEncounters level, Dictionary<int, List<ContractOverride>> potentialContracts) {
+      if (level == null || level.Encounters == null || potentialContracts == null) return false;
+
+      HashSet<int> checkedContractTypeIds = new HashSet<int>();
+      foreach (EncounterLayer_MDD encounterLayerMDD in level.Encounters) {
+        if (encounterLayerMDD == null || encounterLayerMDD.ContractTypeRow == null) continue;
+        if (IsVanillaSkippedEncounter(level, encounterLayerMDD)) continue;
+
+        int contractTypeId = (int)encounterLayerMDD.ContractTypeRow.ContractTypeID;
+        if (!checkedContractTypeIds.Add(contractTypeId)) continue;
+
+        if (!potentialContracts.TryGetValue(contractTypeId, out List<ContractOverride> contractOverrides) || contractOverrides == null) continue;
+
+        for (int j = 0; j < contractOverrides.Count; j++) {
+          ContractOverride contractOverride = contractOverrides[j];
+          if (contractOverride == null) continue;
+
+          bool doesContractMeetReqs = (bool)DoesContractMeetRequirementsMethod.Invoke(simGameState, new object[] { system, level, contractOverride });
+          if (doesContractMeetReqs) return true;
+        }
+      }
+
+      return false;
+    }
+
+    private static bool HasValidContractForMap(SimGameState simGameState, StarSystem system, object validParticipants, MapAndEncounters level, Dictionary<int, List<ContractOverride>> potentialContracts) {
+      if (level == null || level.Encounters == null || potentialContracts == null) return false;
+
+      HashSet<int> checkedContractTypeIds = new HashSet<int>();
+      foreach (EncounterLayer_MDD encounterLayerMDD in level.Encounters) {
+        if (encounterLayerMDD == null || encounterLayerMDD.ContractTypeRow == null) continue;
+        if (IsVanillaSkippedEncounter(level, encounterLayerMDD)) continue;
+
+        int contractTypeId = (int)encounterLayerMDD.ContractTypeRow.ContractTypeID;
+        if (!checkedContractTypeIds.Add(contractTypeId)) continue;
+
+        if (!potentialContracts.TryGetValue(contractTypeId, out List<ContractOverride> contractOverrides) || contractOverrides == null) continue;
+
+        for (int j = 0; j < contractOverrides.Count; j++) {
+          ContractOverride contractOverride = contractOverrides[j];
+          if (contractOverride == null) continue;
+
+          bool doesContractMeetReqs = (bool)DoesContractMeetRequirementsMethod.Invoke(simGameState, new object[] { system, level, contractOverride });
+          if (!doesContractMeetReqs) continue;
+
+          bool doesContractHaveValidFactions = (bool)GetValidFactionMethod.Invoke(simGameState, new object[] { system, validParticipants, contractOverride.requirementList, null });
+          if (!doesContractHaveValidFactions) continue;
+
+          return true;
+        }
+      }
+
+      return false;
     }
 
     private static void FixActiveMapWeights(WeightedList<MapAndEncounters> activeMaps) {
@@ -50,112 +132,44 @@ namespace MissionControl.Patches {
     private static void FilterOnMapsWithEncountersWithValidContractRequirements(SimGameState simGameState, WeightedList<MapAndEncounters> activeMaps, List<Contract> currentContracts) {
       List<MapAndEncounters> mapsToRemove = new List<MapAndEncounters>();
       StarSystem system = MissionControl.Instance.System;
-      var validParticipants = AccessTools.Method(typeof(SimGameState), "GetValidParticipants").Invoke(simGameState, new object[] { system });
-      MethodInfo GetValidFactionMethod = AccessTools.Method(typeof(SimGameState), "GetValidFaction");
-      MethodInfo DoesContractMeetRequirementsMethod = AccessTools.Method(typeof(SimGameState), "DoesContractMeetRequirements");
+      Dictionary<int, List<ContractOverride>> potentialContracts = MissionControl.Instance.PotentialContracts;
+      if (system == null || potentialContracts == null) return;
+
+      object validParticipants = GetValidParticipantsMethod.Invoke(simGameState, new object[] { system });
 
       for (int i = 0; i < activeMaps.Count; i++) {
         MapAndEncounters level = activeMaps[i];
-        List<int> checkedContractTypeIds = new List<int>();
-        bool removeMap = true;
-
-        // Main.LogDebug($"");
-        // Main.LogDebug($"--- PROCESSING MAP '{level.Map.MapName}' ---");
-        // Main.LogDebug($"");
-
-        foreach (EncounterLayer_MDD encounterLayerMDD in level.Encounters) {
-          int contractTypeId = (int)encounterLayerMDD.ContractTypeRow.ContractTypeID;
-
-          // Main.LogDebug($"");
-          // Main.LogDebug($"--- PROCESSING CONTRACT TYPE {contractTypeId} ---");
-          // Main.LogDebug($"");
-
-          // If the encounter ContractTypeID exists in the potential contracts list, continue
-          if (MissionControl.Instance.PotentialContracts.ContainsKey(contractTypeId) && !checkedContractTypeIds.Contains(contractTypeId)) {
-            checkedContractTypeIds.Add(contractTypeId);
-            // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Contract Type '{encounterLayerMDD.ContractTypeRow.Name}' is within potential contracts.");
-
-            // If the contract overrides in the potential contracts by ContractTypeID has a `DoesContractMeetRequirements` success, mark remove = false
-            List<ContractOverride> contractOverrides = MissionControl.Instance.PotentialContracts[contractTypeId];
-            // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Contract Type '{encounterLayerMDD.ContractTypeRow.Name}' - There are '{contractOverrides.Count}' ContractOverrides (contracts)");
-            for (int j = contractOverrides.Count; j > 0; j--) {
-              ContractOverride contractOverride = contractOverrides[j - 1];
-              // Main.LogDebug("");
-              // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Encounter '{encounterLayerMDD.Name}' Contract Type '{encounterLayerMDD.ContractTypeRow.Name}' - ContractOverride is: {contractOverride.ID}");
-              // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Contract Type '{encounterLayerMDD.ContractTypeRow.Name}' - ValidParticipants is: {validParticipants}. Cannot extract factions/participants due to BT intern restrictions.");
-
-              bool doesContractHaveValidFactions = (bool)GetValidFactionMethod.Invoke(simGameState, new object[] { system, validParticipants, contractOverride.requirementList, null });
-              // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Contract Type '{encounterLayerMDD.ContractTypeRow.Name}' - Contract '{contractOverride.ID}' has valid fations?: {doesContractHaveValidFactions}");
-              if (!doesContractHaveValidFactions) {
-                // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Contract Type '{encounterLayerMDD.ContractTypeRow.Name}' - Removing Contract '{contractOverride.ID}' from potential list due to not having any valid factions/participants on the contract.");
-                contractOverrides.RemoveAt(j - 1);
-                continue;
-              }
-
-              bool doesContractMeetReqs = (bool)DoesContractMeetRequirementsMethod.Invoke(simGameState, new object[] { system, level, contractOverride });
-              if (!doesContractMeetReqs) {
-                // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Contract Type '{encounterLayerMDD.ContractTypeRow.Name}' - Contract '{contractOverride.ID}' FAILS requirements with level '{level.Map.MapName}.{encounterLayerMDD.Name}'. Removing Contract '{contractOverride.ID}' from potential list due to not having met requirements on the contract.");
-                contractOverrides.RemoveAt(j - 1);
-                continue;
-              }
-
-              // At least one contract override meets the requirements to prevent the infinite spinner so ignore this logic now and continue to the next map/encounter combo
-              // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Contract Type '{encounterLayerMDD.ContractTypeRow.Name}' - Contract '{contractOverride.ID}' MEETS requirements with level '{level.Map.MapName}.{encounterLayerMDD.Name}' and has at least one valid contract override. Will keep as a possible 'active map' for selection on.");
-              removeMap = false;
-            }
-          } else if (checkedContractTypeIds.Contains(contractTypeId)) {
-            // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Skipping checks for Encounter '{encounterLayerMDD.Name}' because already checked Contract Type '{encounterLayerMDD.ContractTypeRow.Name}'");
-          } else {
-            // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Contract Type '{encounterLayerMDD.ContractTypeRow.Name}' - Doesn't exist in the potential contracts.");
-          }
-        }
-
-        if (removeMap) {
-          // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Level '{level.Map.MapName}' had no encounters with any valid contract overrides. Removing map.");
+        if (!HasValidContractForMap(simGameState, system, validParticipants, level, potentialContracts)) {
           mapsToRemove.Add(level);
         }
       }
 
       // Remove maps that have no valid contracts due to failing requirements
       foreach (MapAndEncounters level in mapsToRemove) {
-        // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Attempting to remove Level '{level.Map.MapName}'");
         activeMaps.Remove(level);
-      }
-
-      // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] There are '{activeMaps.Count}' active maps/encounter combos to use. These are:");
-      for (int k = 0; k < activeMaps.Count; k++) {
-        MapAndEncounters level = activeMaps[k];
-        // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] '{level.Map.MapName}' with '{level.Encounters.Length}' encounters");
-        foreach (EncounterLayer_MDD encounterLayerMDD in level.Encounters) {
-          // Main.LogDebug($"[FilterOnMapsWithEncountersWithValidContractRequirements] Encounter '{encounterLayerMDD.Name}'");
-        }
       }
     }
 
     private static void HandleLackOfContractsSituation(SimGameState simGameState, WeightedList<MapAndEncounters> activeMaps, List<Contract> currentContracts, bool filterOutRepeats = true) {
-      // If there are no more active maps, reset the biomes/maps list
-      // Main.Logger.LogWarning($"[HandleLackOfContractsSituation] No valid map/encounter combinations. Handling lack of map/encounter situation.");
-      // if (!filterOutRepeats) Main.Logger.LogWarning($"[HandleLackOfContractsSituation] Since previous runs that filter out used maps didn't produce results. Filtering will not happen on this run.");
-
       StarSystem system = MissionControl.Instance.System;
-      List<string> mapDiscardPile = (List<string>)AccessTools.Field(typeof(SimGameState), "mapDiscardPile").GetValue(simGameState);
+      if (system == null) return;
+
+      List<string> mapDiscardPile = (List<string>)MapDiscardPileField.GetValue(simGameState);
       mapDiscardPile.Clear();
 
-      WeightedList<MapAndEncounters> playableMaps = (WeightedList<MapAndEncounters>)AccessTools.Method(typeof(SimGameState), "GetSinglePlayerProceduralPlayableMaps").Invoke(null, new object[] { system });
+      WeightedList<MapAndEncounters> playableMaps = (WeightedList<MapAndEncounters>)GetSinglePlayerProceduralPlayableMapsMethod.Invoke(null, new object[] { system });
       IEnumerable<int> source = from map in playableMaps select map.Map.Weight;
       WeightedList<MapAndEncounters> weightedList = new WeightedList<MapAndEncounters>(WeightedListType.WeightedRandom, playableMaps.ToList(), source.ToList<int>(), 0);
 
       activeMaps.AddRange(weightedList);
 
-      // Main.Logger.LogWarning($"[HandleLackOfContractsSituation] Running fresh map list over post processing to ensure no contracts screen freezes");
       if (filterOutRepeats) HandleContractRepeats(simGameState, activeMaps);
       FixActiveMapWeights(activeMaps);
       FilterOnMapsWithEncountersWithValidContractRequirements(simGameState, activeMaps, currentContracts);
     }
 
     private static void HandleContractRepeats(SimGameState simGameState, WeightedList<MapAndEncounters> activeMaps) {
-      List<string> mapDiscardPile = (List<string>)AccessTools.Field(typeof(SimGameState), "mapDiscardPile").GetValue(simGameState);
-      MethodInfo DoesActiveFlashpointUseSameMapMethod = AccessTools.Method(typeof(SimGameState), "DoesActiveFlashpointUseSameMap");
+      List<string> mapDiscardPile = (List<string>)MapDiscardPileField.GetValue(simGameState);
 
       for (int num = activeMaps.Count - 1; num >= 0; num--) {
         Map_MDD map = activeMaps[num].Map;
