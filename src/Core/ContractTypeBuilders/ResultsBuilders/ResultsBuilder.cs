@@ -275,26 +275,57 @@ namespace MissionControl.ContractTypeBuilders {
 
     private void BuildSetUnitsInRegionToBeTaggedObjectiveTargetsResult(JObject resultObject) {
       Main.LogDebug("[BuildSetUnitsInRegionToBeTaggedObjectiveTargetsResult] Building 'SetUnitsInRegionToBeTaggedObjectiveTargets' result");
-      string regionGuid = resultObject["RegionGuid"].ToString();
-      string unitType = resultObject["UnitType"].ToString();
-      int numberOfUnits = resultObject.ContainsKey("NumberOfUnits") ? (int)resultObject["NumberOfUnits"] : 0;
-      string team = resultObject["Team"].ToString();
-      bool isObjectiveTarget = (bool)resultObject["IsObjectiveTarget"];
-      string[] tags = ((JArray)resultObject["Tags"]).ToObject<string[]>();
+      string regionGuid = resultObject.ContainsKey("RegionGuid") ? resultObject["RegionGuid"]?.ToString() : null;
+      string unitType = resultObject.ContainsKey("UnitType") ? resultObject["UnitType"]?.ToString() : null;
 
-      if (regionGuid != null) {
-        SetUnitsInRegionToBeTaggedObjectiveTargetsResult result = ScriptableObject.CreateInstance<SetUnitsInRegionToBeTaggedObjectiveTargetsResult>();
-        result.RegionGuid = regionGuid;
-        result.Type = unitType;
-        result.NumberOfUnits = numberOfUnits;
-        result.Team = team;
-        result.IsObjectiveTarget = isObjectiveTarget;
-        result.Tags = tags;
-
-        results.Add(result);
-      } else {
-        Main.Logger.LogError("[SetUnitsInRegionToBeTaggedObjectiveTargetsResult] You have not provided an 'RegionGuid' to TagUnitsInRegion on");
+      int numberOfUnits = 0;
+      if (resultObject.ContainsKey("NumberOfUnits")) {
+        JToken countToken = resultObject["NumberOfUnits"];
+        if (countToken.Type == JTokenType.Integer) {
+          numberOfUnits = (int)countToken;
+        } else if (!int.TryParse(countToken?.ToString(), out numberOfUnits)) {
+          Main.Logger.LogError($"[BuildSetUnitsInRegionToBeTaggedObjectiveTargetsResult] Invalid 'NumberOfUnits' value '{countToken}'. Skipping result.");
+          return;
+        }
+        if (numberOfUnits < 0) {
+          Main.Logger.LogError($"[BuildSetUnitsInRegionToBeTaggedObjectiveTargetsResult] Invalid negative 'NumberOfUnits' value '{numberOfUnits}'. Skipping result.");
+          return;
+        }
       }
+
+      string team = resultObject.ContainsKey("Team") ? resultObject["Team"]?.ToString() : null;
+      bool isObjectiveTarget = resultObject.ContainsKey("IsObjectiveTarget") ? (bool)resultObject["IsObjectiveTarget"] : true;
+      string[] tags = ReadStringArray(resultObject, "Tags", "BuildSetUnitsInRegionToBeTaggedObjectiveTargetsResult");
+
+      string[] excludedTags = null;
+      if (resultObject.ContainsKey("ExcludedTags") && resultObject["ExcludedTags"] != null && resultObject["ExcludedTags"].Type != JTokenType.Null) {
+        if (resultObject["ExcludedTags"] is not JArray excludedArray) {
+          Main.Logger.LogError($"[BuildSetUnitsInRegionToBeTaggedObjectiveTargetsResult] 'ExcludedTags' must be an array of strings, got '{resultObject["ExcludedTags"]}'. Skipping result.");
+          return;
+        }
+        excludedTags = ReadStringArray(resultObject, "ExcludedTags", "BuildSetUnitsInRegionToBeTaggedObjectiveTargetsResult");
+      }
+
+      if (string.IsNullOrEmpty(regionGuid)) {
+        Main.Logger.LogError("[SetUnitsInRegionToBeTaggedObjectiveTargetsResult] You have not provided a 'RegionGuid' to SetUnitsInRegionToBeTaggedObjectiveTargets on");
+        return;
+      }
+
+      if (string.IsNullOrEmpty(unitType) || string.IsNullOrEmpty(team)) {
+        Main.Logger.LogError("[SetUnitsInRegionToBeTaggedObjectiveTargetsResult] Missing required 'UnitType' or 'Team'. Skipping result.");
+        return;
+      }
+
+      SetUnitsInRegionToBeTaggedObjectiveTargetsResult result = ScriptableObject.CreateInstance<SetUnitsInRegionToBeTaggedObjectiveTargetsResult>();
+      result.RegionGuid = regionGuid;
+      result.Type = unitType;
+      result.NumberOfUnits = numberOfUnits;
+      result.Team = team;
+      result.IsObjectiveTarget = isObjectiveTarget;
+      result.Tags = tags;
+      result.ExcludedTags = excludedTags;
+
+      results.Add(result);
     }
 
     private void BuildCompleteObjectiveResult(JObject resultObject) {

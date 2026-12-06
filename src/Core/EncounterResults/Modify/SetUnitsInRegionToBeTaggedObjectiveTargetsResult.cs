@@ -18,8 +18,14 @@ namespace MissionControl.Result {
     public string Team { get; set; }
     public bool IsObjectiveTarget { get; set; } = true;
     public string[] Tags { get; set; }
+    public string[] ExcludedTags { get; set; }
 
     public override void Trigger(MessageCenterMessage inMessage, string triggeringName) {
+      if (NumberOfUnits < 0) {
+        Main.Logger.LogError($"[SetUnitsInRegionToBeTaggedObjectiveTargetsResult] Invalid negative NumberOfUnits '{NumberOfUnits}' for region '{RegionGuid}'. Skipping.");
+        return;
+      }
+
       TagUnitsInRegion();
     }
 
@@ -50,6 +56,7 @@ namespace MissionControl.Result {
         int processedUnitCount = 0;
         foreach (BattleTech.Building building in buildingsInMap) {
           if (!IsEligibleTargetBuilding(combat, building)) continue;
+          if (HasExcludedTag(combat, building)) continue;
 
           BuildingRepresentation buildingRep = building.BuildingRep;
           bool isBuildingInRegion = layerData.IsPointInRegion(buildingRep.transform.position, RegionGuid);
@@ -99,6 +106,22 @@ namespace MissionControl.Result {
       } else {
         Main.LogDebug($"[SetUnitsInRegionToBeTaggedObjectiveTargetsResult] Tagging '{Type}' Not Yet Supported.");
       }
+    }
+
+    private bool HasExcludedTag(CombatGameState combat, BattleTech.Building building) {
+      if (ExcludedTags == null || ExcludedTags.Length == 0 || building == null) return false;
+
+      ObstructionGameLogic obstruction = building.BuildingRep?.GetComponent<ObstructionGameLogic>()
+        ?? ObstructionGameLogic.GetObstructionFromBuilding(building, combat.ItemRegistry);
+
+      for (int i = 0; i < ExcludedTags.Length; i++) {
+        string tag = ExcludedTags[i];
+        if (string.IsNullOrEmpty(tag)) continue;
+        if (building.EncounterTags != null && building.EncounterTags.Contains(tag)) return true;
+        if (obstruction != null && obstruction.encounterTags != null && obstruction.encounterTags.Contains(tag)) return true;
+      }
+
+      return false;
     }
 
     private static bool IsEligibleTargetBuilding(CombatGameState combat, BattleTech.Building building) {

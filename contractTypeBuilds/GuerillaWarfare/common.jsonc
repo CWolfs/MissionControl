@@ -336,7 +336,7 @@
           "Title": "Knock out the alarm generator first",
           "Priority": 2,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false,
+          "IsPrimaryObjective": true,
           "RequiredTagsOnUnit": [
             "gw_site_a_alarm"
           ],
@@ -707,7 +707,7 @@
           "Title": "Knock out the alarm generator first",
           "Priority": 2,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false,
+          "IsPrimaryObjective": true,
           "RequiredTagsOnUnit": [
             "gw_site_b_alarm"
           ],
@@ -1078,7 +1078,7 @@
           "Title": "Knock out the alarm generator first",
           "Priority": 2,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false,
+          "IsPrimaryObjective": true,
           "RequiredTagsOnUnit": [
             "gw_site_c_alarm"
           ],
@@ -1290,7 +1290,7 @@
           "Title": "Hit the supply convoy",
           "Priority": 2,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false,
+          "IsPrimaryObjective": true,
           "RequiredTagsOnUnit": [
             "gw_supply_convoy"
           ],
@@ -1316,7 +1316,7 @@
           "Title": "Get clear before the lockdown",
           "Priority": 2,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false,
+          "IsPrimaryObjective": true,
           "DurationType": "Rounds",
           "DurationCount": 24,
           "RepeatAmount": 0,
@@ -1751,10 +1751,15 @@
           "RegionGuid": "b7c929f0-abe2-5ffe-8df2-2c556a6f7c7c",
           "Team": "Target",
           "UnitType": "Building",
-          "NumberOfUnits": 4,
+          "NumberOfUnits": 0,
           "IsObjectiveTarget": true,
           "Tags": [
             "gw_target_a"
+          ],
+          "ExcludedTags": [
+            "gw_site_a_alarm",
+            "gw_site_b_alarm",
+            "gw_site_c_alarm"
           ]
         }
       ]
@@ -1905,13 +1910,21 @@
               "CompletionType": "Succeed"
             }
           ]
+        },
+        {
+          "Name": "",
+          "Type": "IgnoreChunks",
+          "Description": "Ignore unused alarm chunk on decoy site",
+          "EncounterGuids": [
+            "0d03cbe4-ada5-5aca-97ae-5e75082ccd65"
+          ]
         }
       ],
       "TriggerOnlyOnce": true
     },
     {
       "Name": "Trigger_Site_A_Response",
-      "Description": "Site A hit - response lance lands now",
+      "Description": "Site A hit - response lance lands after 2 rounds",
       "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
@@ -1980,11 +1993,26 @@
           ]
         },
         {
-          "Name": "",
-          "Type": "SetStatus",
+          "Name": "Delay Site A Response",
+          "Type": "Delay",
           "Description": "",
-          "Status": "Active",
-          "EncounterGuid": "166ee4e8-ebdc-52fc-a1d3-0f45fefa7ad2"
+          "Rounds": 2,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "166ee4e8-ebdc-52fc-a1d3-0f45fefa7ad2"
+            }
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "CompleteObjective",
+          "Description": "Alarm was not cut before hitting the site - fail the alarm objective",
+          "ObjectiveGuid": "ba28597e-9762-535b-aadf-0d07a45a948c",
+          "CompletionType": "Failed"
         }
       ]
     },
@@ -2062,7 +2090,7 @@
           "Name": "Delay Site A Response",
           "Type": "Delay",
           "Description": "",
-          "Rounds": 1,
+          "Rounds": 4,
           "Results": [
             {
               "Name": "",
@@ -2166,7 +2194,7 @@
           "Name": "Delay Site A Heavy Response",
           "Type": "Delay",
           "Description": "",
-          "Rounds": 1,
+          "Rounds": 3,
           "Results": [
             {
               "Name": "",
@@ -2236,7 +2264,7 @@
               "Name": "Delay Site A Heavy Response",
               "Type": "Delay",
               "Description": "",
-              "Rounds": 1,
+              "Rounds": 3,
               "Results": [
                 {
                   "Name": "",
@@ -2572,10 +2600,15 @@
           "RegionGuid": "5dcfd5fb-4603-5e7a-9024-c0900c235bbf",
           "Team": "Target",
           "UnitType": "Building",
-          "NumberOfUnits": 4,
+          "NumberOfUnits": 0,
           "IsObjectiveTarget": true,
           "Tags": [
             "gw_target_b"
+          ],
+          "ExcludedTags": [
+            "gw_site_a_alarm",
+            "gw_site_b_alarm",
+            "gw_site_c_alarm"
           ]
         }
       ]
@@ -2726,13 +2759,21 @@
               "CompletionType": "Succeed"
             }
           ]
+        },
+        {
+          "Name": "",
+          "Type": "IgnoreChunks",
+          "Description": "Ignore unused alarm chunk on decoy site",
+          "EncounterGuids": [
+            "94248d8a-fd3e-538d-8b90-c1ea62354d42"
+          ]
         }
       ],
       "TriggerOnlyOnce": true
     },
     {
       "Name": "Trigger_Site_B_Response",
-      "Description": "Site B hit - response lance lands now",
+      "Description": "Site B hit - response lance lands after 2 rounds",
       "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
@@ -2801,11 +2842,26 @@
           ]
         },
         {
-          "Name": "",
-          "Type": "SetStatus",
+          "Name": "Delay Site B Response",
+          "Type": "Delay",
           "Description": "",
-          "Status": "Active",
-          "EncounterGuid": "6b87d0e5-cdf0-528e-975a-bcac646b5b68"
+          "Rounds": 2,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "6b87d0e5-cdf0-528e-975a-bcac646b5b68"
+            }
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "CompleteObjective",
+          "Description": "Alarm was not cut before hitting the site - fail the alarm objective",
+          "ObjectiveGuid": "45ffd335-80be-526e-9110-08db11cd076e",
+          "CompletionType": "Failed"
         }
       ]
     },
@@ -2883,7 +2939,7 @@
           "Name": "Delay Site B Response",
           "Type": "Delay",
           "Description": "",
-          "Rounds": 1,
+          "Rounds": 4,
           "Results": [
             {
               "Name": "",
@@ -2987,7 +3043,7 @@
           "Name": "Delay Site B Heavy Response",
           "Type": "Delay",
           "Description": "",
-          "Rounds": 1,
+          "Rounds": 3,
           "Results": [
             {
               "Name": "",
@@ -3057,7 +3113,7 @@
               "Name": "Delay Site B Heavy Response",
               "Type": "Delay",
               "Description": "",
-              "Rounds": 1,
+              "Rounds": 3,
               "Results": [
                 {
                   "Name": "",
@@ -3393,10 +3449,15 @@
           "RegionGuid": "4f3e811f-1a81-59f8-bb03-1be33b9a0f10",
           "Team": "Target",
           "UnitType": "Building",
-          "NumberOfUnits": 4,
+          "NumberOfUnits": 0,
           "IsObjectiveTarget": true,
           "Tags": [
             "gw_target_c"
+          ],
+          "ExcludedTags": [
+            "gw_site_a_alarm",
+            "gw_site_b_alarm",
+            "gw_site_c_alarm"
           ]
         }
       ]
@@ -3547,13 +3608,21 @@
               "CompletionType": "Succeed"
             }
           ]
+        },
+        {
+          "Name": "",
+          "Type": "IgnoreChunks",
+          "Description": "Ignore unused alarm chunk on decoy site",
+          "EncounterGuids": [
+            "38decd4d-1983-52df-8ed2-838852038b3b"
+          ]
         }
       ],
       "TriggerOnlyOnce": true
     },
     {
       "Name": "Trigger_Site_C_Response",
-      "Description": "Site C hit - response lance lands now",
+      "Description": "Site C hit - response lance lands after 2 rounds",
       "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
@@ -3622,11 +3691,26 @@
           ]
         },
         {
-          "Name": "",
-          "Type": "SetStatus",
+          "Name": "Delay Site C Response",
+          "Type": "Delay",
           "Description": "",
-          "Status": "Active",
-          "EncounterGuid": "e46a5111-b90f-5afa-9729-58aec5ee9f00"
+          "Rounds": 2,
+          "Results": [
+            {
+              "Name": "",
+              "Type": "SetStatus",
+              "Description": "",
+              "Status": "Active",
+              "EncounterGuid": "e46a5111-b90f-5afa-9729-58aec5ee9f00"
+            }
+          ]
+        },
+        {
+          "Name": "",
+          "Type": "CompleteObjective",
+          "Description": "Alarm was not cut before hitting the site - fail the alarm objective",
+          "ObjectiveGuid": "8b355482-5551-5f30-9e3e-39ee865170e9",
+          "CompletionType": "Failed"
         }
       ]
     },
@@ -3704,7 +3788,7 @@
           "Name": "Delay Site C Response",
           "Type": "Delay",
           "Description": "",
-          "Rounds": 1,
+          "Rounds": 4,
           "Results": [
             {
               "Name": "",
@@ -3808,7 +3892,7 @@
           "Name": "Delay Site C Heavy Response",
           "Type": "Delay",
           "Description": "",
-          "Rounds": 1,
+          "Rounds": 3,
           "Results": [
             {
               "Name": "",
@@ -3878,7 +3962,7 @@
               "Name": "Delay Site C Heavy Response",
               "Type": "Delay",
               "Description": "",
-              "Rounds": 1,
+              "Rounds": 3,
               "Results": [
                 {
                   "Name": "",
@@ -4198,16 +4282,16 @@
     },
     {
       "Name": "Trigger_Raid_Timer_Beaten",
-      "Description": "All targets hit before the timer ran out",
-      "TriggerOn": "OnEncounterStateChanged",
+      "Description": "Extracted before the timer ran out",
+      "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
       "Conditionals": [
         {
           "Name": "",
-          "Type": "EncounterObjectMatchesState",
+          "Type": "ObjectiveStatus",
           "Description": "",
-          "Guid": "4048566f-3e16-5fa0-a18f-40239822c4cd",
-          "Status": "Active"
+          "Guid": "72ace775-74ba-561e-a3fb-aa158f4e5a0b",
+          "Status": "Success"
         },
         {
           "Name": "",

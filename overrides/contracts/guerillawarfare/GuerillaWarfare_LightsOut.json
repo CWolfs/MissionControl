@@ -94,12 +94,9 @@
       "isPrimary": false,
       "forPlayer": "Player1",
       "objectiveGuids": [
-        "94973c09-5d36-527b-b9c4-fdefc0d65722",
-        "e1a8c5ed-2d67-5423-a676-563c04bb4566",
-        "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
-        "52317312-34fc-526f-a9c3-54e0ddb4075c",
-        "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
-        "c378ccc0-55ac-58f5-9917-8d198eef7c78"
+        "ba28597e-9762-535b-aadf-0d07a45a948c",
+        "45ffd335-80be-526e-9110-08db11cd076e",
+        "8b355482-5551-5f30-9e3e-39ee865170e9"
       ]
     },
     {
@@ -111,12 +108,7 @@
       "isPrimary": false,
       "forPlayer": "Player1",
       "objectiveGuids": [
-        "94973c09-5d36-527b-b9c4-fdefc0d65722",
-        "e1a8c5ed-2d67-5423-a676-563c04bb4566",
-        "9cfe62f3-64a9-5121-91d0-d9b5dc62e129",
-        "52317312-34fc-526f-a9c3-54e0ddb4075c",
-        "b0afd7a9-3145-5428-9fc4-e881cc314f1b",
-        "c378ccc0-55ac-58f5-9917-8d198eef7c78"
+        "cd0a4c34-d015-5667-a2b1-828d2e24303c"
       ]
     }
   ],
@@ -151,7 +143,7 @@
       },
       "title": "Knock out the alarm generator first",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -187,7 +179,7 @@
       },
       "title": "Knock out the alarm generator first",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -223,7 +215,7 @@
       },
       "title": "Knock out the alarm generator first",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -235,7 +227,7 @@
       },
       "title": "Hit the supply convoy",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
@@ -247,7 +239,7 @@
       },
       "title": "Get clear before the lockdown",
       "description": "",
-      "isPrimary": false,
+      "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
       "OnSuccessDialogueGUID": null,
