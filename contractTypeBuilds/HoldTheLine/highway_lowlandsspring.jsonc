@@ -842,20 +842,6 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Wave2')].Children[?(@.Name == 'Dialogue_Wave2_Incoming')]",
-      "Action": "ObjectMerge",
-      "Value": {
-        "PositionHint": {
-          "Type": "World",
-          "Value": {
-            "x": 887.5,
-            "y": 114.35,
-            "z": 426.7
-          }
-        }
-      }
-    },
-    {
       "Path": "Chunks[?(@.Name == 'Chunk_Wave3_A')].Children[?(@.Name == 'Spawner_Enemy_Wave3_A')]",
       "Action": "ObjectMerge",
       "Value": {
@@ -1054,20 +1040,6 @@
           }
         },
         "MountOn": {}
-      }
-    },
-    {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Wave3')].Children[?(@.Name == 'Dialogue_Wave3_Incoming')]",
-      "Action": "ObjectMerge",
-      "Value": {
-        "PositionHint": {
-          "Type": "World",
-          "Value": {
-            "x": 887.5,
-            "y": 114.35,
-            "z": 426.7
-          }
-        }
       }
     },
     {

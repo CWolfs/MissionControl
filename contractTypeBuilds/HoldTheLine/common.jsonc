@@ -298,7 +298,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_wave1"
+            "htl_wave1",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -359,7 +360,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_wave1"
+            "htl_wave1",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -420,7 +422,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_wave1"
+            "htl_wave1",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -474,7 +477,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_wave2"
+            "htl_wave2",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -535,7 +539,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_wave2"
+            "htl_wave2",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -596,7 +601,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_wave2"
+            "htl_wave2",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -666,7 +672,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_wave3"
+            "htl_wave3",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -727,7 +734,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_wave3"
+            "htl_wave3",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -788,7 +796,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_wave3"
+            "htl_wave3",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -857,7 +866,8 @@
           "DefaultDetectionRange": 200.0,
           "Tags": [
             "htl_column",
-            "htl_split"
+            "htl_split",
+            "htl_unbreached"
           ],
           "AI": [
             {
@@ -934,7 +944,7 @@
           "DisplayToUser": true,
           "IsPrimaryObjective": false,
           "DurationType": "Rounds",
-          "DurationCount": 3,
+          "DurationCount": 2,
           "RepeatAmount": -1,
           "DurationCompleteType": "IgnoreObjective",
           "ProgressFormat": "Next barrage in [durationRemaining] [pluralDurationType]",
@@ -996,7 +1006,7 @@
           "DisplayToUser": true,
           "IsPrimaryObjective": false,
           "DurationType": "Rounds",
-          "DurationCount": 3,
+          "DurationCount": 2,
           "RepeatAmount": -1,
           "DurationCompleteType": "IgnoreObjective",
           "ProgressFormat": "Next barrage in [durationRemaining] [pluralDurationType]",
@@ -1874,7 +1884,8 @@
           "MovementType": "Entered",
           "RegionTags": [],
           "UnitTags": [
-            "htl_column"
+            "htl_column",
+            "htl_unbreached"
           ]
         }
       ],
@@ -1905,7 +1916,8 @@
           "MovementType": "Entered",
           "RegionTags": [],
           "UnitTags": [
-            "htl_column"
+            "htl_column",
+            "htl_unbreached"
           ]
         },
         {
@@ -1947,7 +1959,8 @@
           "MovementType": "Entered",
           "RegionTags": [],
           "UnitTags": [
-            "htl_column"
+            "htl_column",
+            "htl_unbreached"
           ]
         },
         {
@@ -1992,7 +2005,8 @@
           "MovementType": "Entered",
           "RegionTags": [],
           "UnitTags": [
-            "htl_column"
+            "htl_column",
+            "htl_unbreached"
           ]
         },
         {
@@ -2037,7 +2051,8 @@
           "MovementType": "Entered",
           "RegionTags": [],
           "UnitTags": [
-            "htl_column"
+            "htl_column",
+            "htl_unbreached"
           ]
         },
         {
@@ -2082,7 +2097,8 @@
           "MovementType": "Entered",
           "RegionTags": [],
           "UnitTags": [
-            "htl_column"
+            "htl_column",
+            "htl_unbreached"
           ]
         },
         {
@@ -2110,6 +2126,41 @@
           "Description": "",
           "ObjectiveGuid": "b414bdd2-841e-574c-a808-a3ba480b934e",
           "CompletionType": "Failed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Staging_Clear_Unbreached",
+      "Description": "Strips htl_unbreached from column units after their breach is counted so re-entering never double counts.",
+      "TriggerOn": "OnRegionEntered",
+      "SucceedOn": "All",
+      "TriggerOnlyOnce": false,
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "Region",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "MovementType": "Entered",
+          "RegionTags": [],
+          "UnitTags": [
+            "htl_column",
+            "htl_unbreached"
+          ]
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Mark Unit Breached",
+          "Type": "TagUnitsInRegion",
+          "Description": "",
+          "RegionGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
+          "UnitType": "Unit",
+          "NumberOfUnits": 0,
+          "RemoveTags": true,
+          "Tags": [
+            "htl_unbreached"
+          ]
         }
       ]
     },

@@ -1333,7 +1333,7 @@
           "DisplayToUser": true,
           "IsPrimaryObjective": false,
           "DurationType": "Rounds",
-          "DurationCount": 25,
+          "DurationCount": 24,
           "RepeatAmount": 0,
           "DurationCompleteType": "FailObjective",
           "ProgressFormat": "[durationRemaining] [pluralDurationType] remaining"

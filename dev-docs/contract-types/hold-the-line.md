@@ -92,14 +92,15 @@ secondary 25% bonus "Keep the staging ground clear" attached directly so it appe
   one breach behind rather than double count.
 - Objective-completion triggers use `OnObjectiveSucceeded`: forced completions (`CompleteObjective`) do not publish
   `OnObjectiveUpdated`.
-- Encounter stats survive saving mid-combat (`CombatStatePersistence`).
-- `DelayResult` is not saved, and `OnEncounterIntroComplete` does not fire again on load, so a `Delay` pending at save
-  time is lost on load. MC doesn't officially support mid-combat saves, and any fix belongs in MC rather than in the
-  contract type. Until then, loading a save made before wave 2 lands can leave the Destroy 8 objective unwinnable.
-- MC's `ObjectiveFactory` adds 1 to every `Timer`/`Artillery` `DurationCount` on purpose, so the build's counts are
-  the rounds the player sees.
-- `Region_Staging` has `AlwaysShowRegionWhenActive` on. No objective is attached to it, so without that it would not draw.
-- A unit that leaves the staging ground and comes back counts as a second breach. There is no per-unit state to stop it.
+- Encounter stats and active `DelayResult` timers survive saving mid-combat (`CombatStatePersistence` stores elapsed
+  round/phase counts, remaining time, and completion state for matching delay IDs and restores them in save pass two).
+- MC's `ObjectiveFactory` adds 1 to every `Timer`/`Artillery` `DurationCount` on purpose, so the build's counts are one
+  less than the rounds the player sees (`7` -> 8 rounds, `9` -> 10 rounds, `2` -> 3-round artillery cadence).
+- `Region_Staging` has `AlwaysShowRegionWhenActive` on and is linked to `Objective_Keep_Staging_Clear` via `RegionGuid`.
+- Breach deduplication: column spawners carry both `htl_column` and `htl_unbreached`. After `Trigger_Staging_Breach_Count`
+  and the warning/failure triggers evaluate on `OnRegionEntered`, `Trigger_Staging_Clear_Unbreached` strips
+  `htl_unbreached` via `TagUnitsInRegion` (`RemoveTags: true`), so a unit leaving and re-entering the staging ground
+  cannot count twice (and `EncounterTags` persist across saves).
 
 ## Designer pass
 

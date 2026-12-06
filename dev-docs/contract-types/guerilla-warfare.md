@@ -73,7 +73,8 @@ Tonnage cap is per contract (`lanceMaxTonnage`).
   "target succeeded" can fire again on a later, unrelated success. The response and heavy triggers set a guard tag.
 - `DelayResult` counts `OnRoundBegin` and fires when the count passes `Rounds`. Started mid-round (all the delays here
   start from objective triggers) `Rounds: 1` fires at the start of the round after next; started before round 1 begins
-  (e.g. `OnEncounterIntroComplete`) it is exact. Its state is not saved.
+  (e.g. `OnEncounterIntroComplete`) it is exact. Active delays are persisted and restored by `CombatStatePersistence`
+  (matching delay IDs in save pass two).
 
 - `CompleteObjective` (forced completion) publishes `ObjectiveSucceeded`/`ObjectiveFailed` but not `ObjectiveUpdated`.
   Every objective-driven trigger here uses `OnObjectiveSucceeded` or `OnObjectiveFailed`.
