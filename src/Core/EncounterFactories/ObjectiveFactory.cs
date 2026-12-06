@@ -186,7 +186,7 @@ namespace MissionControl.EncounterFactories {
     }
 
     public static DefendXUnitsObjective CreateDefendXUnitsObjective(string objectiveGuid, GameObject parent, string contractObjectiveGuid, string objectName, string title, bool isPrimaryObjectve, int priority,
-      string progressFormat, string description, string[] requiredTagsOnUnit, int numberOfUnitsToDefend, int durationToDefend, DurationType durationType, bool displayToUser = true) {
+      string progressFormat, string description, string[] requiredTagsOnUnit, int numberOfUnitsToDefend, int durationToDefend, DurationType durationType, bool displayToUser = true, string regionGuid = null) {
 
       GameObject defendXUnitsObjectiveGo = CreateGameObject(parent, objectName);
 
@@ -213,13 +213,19 @@ namespace MissionControl.EncounterFactories {
       defendXUnitsObjective.markUnitsWith = ObjectiveMark.DefendTarget;
       defendXUnitsObjective.enableObjectiveLogging = true;
 
+      if (!string.IsNullOrWhiteSpace(regionGuid)) {
+        defendXUnitsObjective.useBeacon = true;
+        GenericObjectiveRegionLink regionLink = defendXUnitsObjectiveGo.AddComponent<GenericObjectiveRegionLink>();
+        regionLink.RegionGuid = regionGuid.Trim();
+      }
+
       AttachRequiredReferences(defendXUnitsObjective, contractObjectiveGuid);
 
       return defendXUnitsObjective;
     }
 
     public static DestroyXUnitsObjective CreateDestroyXUnitsObjective(string objectiveGuid, GameObject parent, string contractObjectiveGuid, string objectName, string title, bool isPrimaryObjectve, int priority,
-      string progressFormat, string description, string[] requiredTagsOnUnit, int numberOfUnitsToDestroy, bool displayToUser = true) {
+      string progressFormat, string description, string[] requiredTagsOnUnit, int numberOfUnitsToDestroy, bool displayToUser = true, string regionGuid = null) {
 
       GameObject destroyXUnitsObjectiveGo = CreateGameObject(parent, objectName);
 
@@ -243,6 +249,12 @@ namespace MissionControl.EncounterFactories {
       destroyXUnitsObjective.useBeacon = false;
       destroyXUnitsObjective.markUnitsWith = ObjectiveMark.AttackTarget;
       destroyXUnitsObjective.enableObjectiveLogging = true;
+
+      if (!string.IsNullOrWhiteSpace(regionGuid)) {
+        destroyXUnitsObjective.useBeacon = true;
+        GenericObjectiveRegionLink regionLink = destroyXUnitsObjectiveGo.AddComponent<GenericObjectiveRegionLink>();
+        regionLink.RegionGuid = regionGuid.Trim();
+      }
 
       AttachRequiredReferences(destroyXUnitsObjective, contractObjectiveGuid);
 
@@ -282,7 +294,7 @@ namespace MissionControl.EncounterFactories {
     }
 
     public static DefendXUnitsForeverObjective CreateDefendXUnitsForeverObjective(string objectiveGuid, GameObject parent, string contractObjectiveGuid, string objectName, string title, bool isPrimaryObjectve, int priority,
-      string progressFormat, string description, string[] requiredTagsOnUnit, int numberOfUnitsToDefend, bool displayToUser = true) {
+      string progressFormat, string description, string[] requiredTagsOnUnit, int numberOfUnitsToDefend, bool displayToUser = true, string regionGuid = null) {
 
       GameObject defendXUnitsObjectiveGo = CreateGameObject(parent, objectName);
 
@@ -306,6 +318,12 @@ namespace MissionControl.EncounterFactories {
       defendXUnitsObjective.useBeacon = false;
       defendXUnitsObjective.markUnitsWith = ObjectiveMark.DefendTarget;
       defendXUnitsObjective.enableObjectiveLogging = true;
+
+      if (!string.IsNullOrWhiteSpace(regionGuid)) {
+        defendXUnitsObjective.useBeacon = true;
+        GenericObjectiveRegionLink regionLink = defendXUnitsObjectiveGo.AddComponent<GenericObjectiveRegionLink>();
+        regionLink.RegionGuid = regionGuid.Trim();
+      }
 
       AttachRequiredReferences(defendXUnitsObjective, contractObjectiveGuid);
 

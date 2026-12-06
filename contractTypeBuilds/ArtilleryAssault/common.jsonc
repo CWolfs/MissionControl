@@ -81,7 +81,8 @@
           "NumberOfUnitsToDefend": 4,
           "DurationToDefend": 0,
           "DurationType": "Rounds",
-          "ProgressFormat": "[numberOfUnitsToDefend] Must Survive, [numberOfUnitsToDefendRemaining] Remain"
+          "ProgressFormat": "[numberOfUnitsToDefend] Must Survive, [numberOfUnitsToDefendRemaining] Remain",
+          "RegionGuid": "da230682-56bd-5243-8cf5-863b59719652"
         }
       ]
     },
