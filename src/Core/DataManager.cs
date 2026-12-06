@@ -186,12 +186,16 @@ namespace MissionControl {
 
     private void LoadSettingsOverrides() {
       Settings settings = Main.Settings;
+      if (settings.ContractTypes == null) settings.ContractTypes = new ContractTypesSettings();
+      if (settings.CustomContractTypes == null) settings.CustomContractTypes = new CustomContractTypesSettings();
 
       SettingsOverride modpackSettingsOverrides = new SettingsOverride(Main.Path, "modpack");
       modpackSettingsOverrides.LoadOverrides(settings);
 
       SettingsOverride userSettingsOverrides = new SettingsOverride(Main.Path, "user");
       userSettingsOverrides.LoadOverrides(settings);
+
+      settings.ContractTypes.Normalise();
     }
 
     private string GetModsFolderPath() {
@@ -636,6 +640,8 @@ namespace MissionControl {
       foreach (ContractType_MDD contractType in contractTypes) {
         AddContractType(mdd, contractType);
       }
+
+      ContractTypeExclusions.ValidateAndLogConfiguredExclusions();
     }
 
     private void AddContractType(MetadataDatabase mdd, ContractType_MDD contractTypeMDD) {
@@ -656,27 +662,38 @@ namespace MissionControl {
     // *********************
     // ***** MODTEK V1 *****
     // *********************
+    private volatile bool hasFinishedV1CustomContractTypeLoad = false;
+
     private void LoadCustomContractTypesV1() {
+      hasFinishedV1CustomContractTypeLoad = false;
       new Thread(new ThreadStart(this.WriteMDDToDiskV1)).Start();
       UnityGameInstance.Instance.StartCoroutine(ReportOnLoadedCustomContractTypeV1());
     }
 
     IEnumerator ReportOnLoadedCustomContractTypeV1() {
-      yield return new WaitForSeconds(5); // A largish amount of time to ensure contract types have been saved by then
+      while (!hasFinishedV1CustomContractTypeLoad) {
+        yield return null;
+      }
+
       MetadataDatabase mdd = MetadataDatabase.Instance;
       List<ContractType_MDD> contractTypes = mdd.GetCustomContractTypes();
       Main.LogDebug($"[DataManager.LoadCustomContractTypes] Loaded '{contractTypes.Count}' custom contract type(s)");
+      ContractTypeExclusions.ValidateAndLogConfiguredExclusions();
     }
 
     private void WriteMDDToDiskV1() {
-      Thread.Sleep(Main.Settings.ContractTypeLoaderWait);
-      MetadataDatabase mdd = MetadataDatabase.Instance;
-      List<ContractType_MDD> contractTypes = mdd.GetCustomContractTypes();
-      foreach (ContractType_MDD contractType in contractTypes) {
-        AddContractType(mdd, contractType);
-        LoadEncounterLayersV1(contractType.Name);
+      try {
+        Thread.Sleep(Main.Settings.ContractTypeLoaderWait);
+        MetadataDatabase mdd = MetadataDatabase.Instance;
+        List<ContractType_MDD> contractTypes = mdd.GetCustomContractTypes();
+        foreach (ContractType_MDD contractType in contractTypes) {
+          AddContractType(mdd, contractType);
+          LoadEncounterLayersV1(contractType.Name);
+        }
+        MetadataDatabase.Instance.WriteInMemoryDBToDisk();
+      } finally {
+        hasFinishedV1CustomContractTypeLoad = true;
       }
-      MetadataDatabase.Instance.WriteInMemoryDBToDisk();
     }
 
     private void LoadEncounterLayersV1(string name) {

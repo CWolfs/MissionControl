@@ -124,6 +124,9 @@ namespace MissionControl.Config {
     public static string CustomData_Search = "CustomData.Search";
     public static string CustomData_SearchType = "CustomData.SearchType";
 
+    public static string ContractTypes_ExcludeContractTypes = "ContractTypes.ExcludeContractTypes";
+
+    public static string CustomContractType_Enable = "CustomContractTypes.Enable";
     public static string CustomContractType_DeveloperMode = "CustomContractTypes.DeveloperMode";
     public static string CustomContractType_Accessibility_AllowCameraShake = "CustomContractTypes.Accessibility.AllowCameraShake";
 
@@ -202,6 +205,7 @@ namespace MissionControl.Config {
         LoadAI(settings);
         LoadSpawners(settings);
         LoadCustomData(settings);
+        LoadContractTypes(settings);
         LoadCustomContractTypes(settings);
         LoadMisc(settings);
       }
@@ -377,7 +381,41 @@ namespace MissionControl.Config {
       if (Has(CustomData_SearchType)) settings.CustomData.SearchType = GetString(CustomData_SearchType);
     }
 
+    public void LoadContractTypes(Settings settings) {
+      if (settings.ContractTypes == null) settings.ContractTypes = new ContractTypesSettings();
+
+      if (Has(ContractTypes_ExcludeContractTypes)) {
+        JToken token = Properties.SelectToken(ContractTypes_ExcludeContractTypes);
+        if (token.Type == JTokenType.Null) {
+          settings.ContractTypes.ExcludeContractTypes = new List<string>();
+        } else if (token is JArray array) {
+          List<string> parsed = new List<string>();
+          foreach (JToken item in array) {
+            if (item.Type == JTokenType.Null) continue;
+            if (item.Type == JTokenType.String) {
+              parsed.Add((string)item);
+            } else {
+              Main.Logger.LogWarning($"[SettingsOverride] Ignoring non-string entry '{item}' in '{ContractTypes_ExcludeContractTypes}' from 'settings.{Type}.json'.");
+            }
+          }
+          settings.ContractTypes.ExcludeContractTypes = parsed;
+        } else {
+          Main.Logger.LogWarning($"[SettingsOverride] '{ContractTypes_ExcludeContractTypes}' in 'settings.{Type}.json' must be a JSON array of strings. Keeping previous value.");
+        }
+      }
+    }
+
     public void LoadCustomContractTypes(Settings settings) {
+      if (settings.CustomContractTypes == null) settings.CustomContractTypes = new CustomContractTypesSettings();
+
+      if (Has(CustomContractType_Enable)) {
+        JToken token = Properties.SelectToken(CustomContractType_Enable);
+        if (token.Type == JTokenType.Boolean) {
+          settings.CustomContractTypes.Enable = token.ToObject<bool>();
+        } else {
+          Main.Logger.LogWarning($"[SettingsOverride] '{CustomContractType_Enable}' in 'settings.{Type}.json' must be a boolean. Keeping previous value.");
+        }
+      }
       if (Has(CustomContractType_DeveloperMode)) settings.CustomContractTypes.DeveloperMode = GetBool(CustomContractType_DeveloperMode);
       if (Has(CustomContractType_Accessibility_AllowCameraShake)) settings.CustomContractTypes.AccessibilitySettings.AllowCameraShake = GetBool(CustomContractType_Accessibility_AllowCameraShake);
     }

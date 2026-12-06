@@ -78,6 +78,9 @@ namespace MissionControl.Config {
     [JsonProperty("CustomData")]
     public CustomDataSettings CustomData { get; set; } = new CustomDataSettings();
 
+    [JsonProperty("ContractTypes")]
+    public ContractTypesSettings ContractTypes { get; set; } = new ContractTypesSettings();
+
     [JsonProperty("CustomContractTypes")]
     public CustomContractTypesSettings CustomContractTypes { get; set; } = new CustomContractTypesSettings();
 

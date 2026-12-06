@@ -99,8 +99,11 @@ Each contract type has `common.jsonc` plus optional map-specific overrides.
 
 ### settings.json
 60+ config options including feature toggles: RandomSpawns, HotDropProtection, AdditionalLances,
-ExtendedLances, ExtendedBoundaries, DynamicWithdraw. Uses `TypeNameHandling.All` for polymorphic
-deserialization.
+ExtendedLances, ExtendedBoundaries, DynamicWithdraw, `ContractTypes.ExcludeContractTypes` (excludes any
+vanilla or custom procedural contract type by internal name without breaking existing saves, Flashpoints or
+story contracts), and `CustomContractTypes.Enable` (toggles all procedural custom contract types). Uses
+`TypeNameHandling.All` for polymorphic deserialisation. All settings are overridable via `settings.modpack.json`
+and `settings.user.json` (`SettingsOverride.cs`).
 
 ### mod.json
 Declares DLL entry point, custom resource types (EncounterLayer), manifest paths, and

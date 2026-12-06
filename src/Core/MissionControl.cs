@@ -119,6 +119,7 @@ namespace MissionControl {
 
     // Used at Contract generation
     public StarSystem System { get; set; }
+    public WeightedList<MapAndEncounters> PlayableMaps { get; set; }
     public Dictionary<int, List<ContractOverride>> PotentialContracts { get; set; } = new Dictionary<int, List<ContractOverride>>();
     // End
 

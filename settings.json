@@ -151,7 +151,11 @@
     "Search": true,
     "SearchType": "ShallowFromModsFolder"
   },
+  "ContractTypes": {
+    "ExcludeContractTypes": []
+  },
   "CustomContractTypes": {
+    "Enable": true,
     "DeveloperMode": false,
     "Accessibility": {
       "AllowCameraShake": true
