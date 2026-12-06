@@ -393,14 +393,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Contact on the flank! They've split the column, a second group is taking another way in.",
+          "words": "Contact on the flank! They've split the column - second group's coming in another way!",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "b98f5898-821e-5705-a4c9-835f2398630d",
@@ -425,7 +425,7 @@
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_TeamPilot_Random",
+          "selectedCastDefId": "castDef_TeamLeader_Employer",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "",
@@ -457,6 +457,22 @@
           "cameraDistance": "Medium",
           "cameraHeight": "Default",
           "revealRadius": -1
+        },
+        {
+          "words": "Coming in hot on the LZ, Commander. Everybody aboard!",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_SumireDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
         }
       ]
     },
@@ -468,14 +484,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "One of them made it to the staging ground. Don't let any more through!",
+          "words": "One of them just slipped onto the staging ground! Don't let any more through!",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
@@ -757,6 +773,22 @@
           "cameraDistance": "Far",
           "cameraHeight": "High",
           "revealRadius": 120.0
+        },
+        {
+          "words": "Yeah, we're not holding that. Full throttle to the LZ!",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_TeamPilot_Random",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
         }
       ]
     }

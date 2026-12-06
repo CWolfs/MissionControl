@@ -361,6 +361,22 @@
           "cameraDistance": "Medium",
           "cameraHeight": "Default",
           "revealRadius": -1
+        },
+        {
+          "words": "Remind me never to stand on the wrong side of those guns.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_TeamPilot_Random",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
         }
       ]
     },
@@ -397,14 +413,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "They've split up! A second group is coming in another way, away from the guns.",
+          "words": "Contacts breaking off! A second group's flanking wide, clear of the guns!",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "b98f5898-821e-5705-a4c9-835f2398630d",
@@ -447,14 +463,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "One of them made it to the staging ground. Don't let any more through!",
+          "words": "One of them just slipped onto the staging ground! Don't let any more through!",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
@@ -586,6 +602,22 @@
           "cameraDistance": "Far",
           "cameraHeight": "High",
           "revealRadius": 120.0
+        },
+        {
+          "words": "Yeah, we're not holding that. Full throttle to the LZ!",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_TeamPilot_Random",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
         }
       ]
     }

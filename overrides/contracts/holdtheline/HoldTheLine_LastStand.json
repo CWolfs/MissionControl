@@ -383,6 +383,22 @@
           "cameraDistance": "Medium",
           "cameraHeight": "Default",
           "revealRadius": -1
+        },
+        {
+          "words": "Only if we're around to tell them. Good work, everyone.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_Commander",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
         }
       ]
     },
@@ -426,7 +442,7 @@
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_TeamPilot_Random",
+          "selectedCastDefId": "castDef_TeamLeader_Employer",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "",
@@ -494,14 +510,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "One of them made it to the staging ground. Don't let any more through!",
+          "words": "One of them just slipped onto the staging ground! Don't let any more through!",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
@@ -694,14 +710,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Third wave. They're not holding anything back.",
+          "words": "Third wave dropping! How many of these bastards are there?",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "77a85231-2052-53ee-ba0e-2100788a07e7",
@@ -719,14 +735,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Third wave. They're not holding anything back.",
+          "words": "Third wave dropping! How many of these bastards are there?",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "f3219e08-3769-5773-a027-e2e647300c68",
@@ -744,14 +760,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Third wave. They're not holding anything back.",
+          "words": "Third wave dropping! How many of these bastards are there?",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "a6efaec6-8135-59fc-8927-cd9d1eb99bdd",
@@ -783,6 +799,22 @@
           "cameraDistance": "Far",
           "cameraHeight": "High",
           "revealRadius": 120.0
+        },
+        {
+          "words": "Yeah, we're not holding that. Full throttle to the pad!",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_TeamPilot_Random",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
         }
       ]
     }

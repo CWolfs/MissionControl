@@ -375,6 +375,22 @@
           "cameraDistance": "Medium",
           "cameraHeight": "Default",
           "revealRadius": -1
+        },
+        {
+          "words": "All batteries silenced. Good work out there, lance.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_Commander",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
         }
       ]
     },
@@ -427,14 +443,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "We're inside their danger zone, Commander. The gunners have us on their plot - next salvo comes down on us, not the city.",
+          "words": "We're inside their danger zone, Commander! They've shifted fire - next salvo's coming down on us!",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "",
@@ -477,14 +493,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "The guards are finished and the gun crews have their hands up.",
+          "words": "Guards are finished and the gun crews have their hands up. Battery's ours, Commander.",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "",
@@ -593,14 +609,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Those first shells went wide. They're bracketing the city - every salvo lands closer than the last.",
+          "words": "First shells went wide, but they're bracketing the city. Every salvo's landing closer.",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "",
@@ -618,7 +634,23 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Spotters are down. The guns are firing blind until they find new eyes. That buys the city a few rounds.",
+          "words": "Spotters are down! Those gunners are firing blind now.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_TeamPilot_Random",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
+        },
+        {
+          "words": "That buys the city a few rounds until they find new eyes. Press on.",
           "wordsColor": {
             "r": 1,
             "g": 1,

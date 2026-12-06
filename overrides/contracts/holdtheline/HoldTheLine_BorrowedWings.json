@@ -352,6 +352,22 @@
           "cameraDistance": "Medium",
           "cameraHeight": "Default",
           "revealRadius": -1
+        },
+        {
+          "words": "Steal an OpFor dropship out from under them. Sure, why not.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_TeamPilot_Random",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
         }
       ]
     },
@@ -371,6 +387,22 @@
             "a": 1
           },
           "selectedCastDefId": "castDef_DariusDefault",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
+        },
+        {
+          "words": "Never in doubt, Darius. Let's get out of here.",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_Commander",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "",
@@ -463,14 +495,14 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "One of them made it to the staging ground. Don't let any more through!",
+          "words": "One of them just slipped onto the staging ground! Don't let any more through!",
           "wordsColor": {
             "r": 1,
             "g": 1,
             "b": 1,
             "a": 1
           },
-          "selectedCastDefId": "castDef_DariusDefault",
+          "selectedCastDefId": "castDef_TeamPilot_Random",
           "emote": "Default",
           "audioName": "NONE",
           "cameraFocusGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
@@ -677,6 +709,22 @@
           "cameraDistance": "Far",
           "cameraHeight": "High",
           "revealRadius": 120.0
+        },
+        {
+          "words": "Yeah, we're not holding that. Full throttle to the pad!",
+          "wordsColor": {
+            "r": 1,
+            "g": 1,
+            "b": 1,
+            "a": 1
+          },
+          "selectedCastDefId": "castDef_TeamPilot_Random",
+          "emote": "Default",
+          "audioName": "NONE",
+          "cameraFocusGuid": "",
+          "cameraDistance": "Medium",
+          "cameraHeight": "Default",
+          "revealRadius": -1
         }
       ]
     }
