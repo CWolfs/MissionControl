@@ -1,8 +1,10 @@
 
+using System.Collections.Generic;
+
 using BattleTech;
 using BattleTech.Framework;
 
-using Harmony;
+using MissionControl.Data;
 
 public static class ContractOverrideExtensions {
   public static string GetTeamLanceBelongsTo(this ContractOverride contractOverride, string lanceGuid) {
@@ -59,5 +61,37 @@ public static class ContractOverrideExtensions {
     if (player2Team.IsLanceInTeam(lanceGuid)) return player2Team;
 
     return null;
+  }
+
+  public static HashSet<string> GetContractTags(this ContractOverride contractOverride) {
+    return ContractOverrideDataStore.GetTags(contractOverride);
+  }
+
+  public static bool HasContractTag(this ContractOverride contractOverride, string tag) {
+    return ContractOverrideDataStore.HasTag(contractOverride, tag);
+  }
+
+  public static void AddContractTag(this ContractOverride contractOverride, string tag) {
+    ContractOverrideDataStore.AddTag(contractOverride, tag);
+  }
+
+  public static bool RemoveContractTag(this ContractOverride contractOverride, string tag) {
+    return ContractOverrideDataStore.RemoveTag(contractOverride, tag);
+  }
+
+  public static bool HasExtraField(this ContractOverride contractOverride, string path) {
+    return ContractOverrideDataStore.HasField(contractOverride, path);
+  }
+
+  public static T GetExtraField<T>(this ContractOverride contractOverride, string path, T fallback = default) {
+    return ContractOverrideDataStore.GetField<T>(contractOverride, path, fallback);
+  }
+
+  public static void SetExtraField(this ContractOverride contractOverride, string key, object value) {
+    ContractOverrideDataStore.SetField(contractOverride, key, value);
+  }
+
+  public static Newtonsoft.Json.Linq.JObject GetMissionControlData(this ContractOverride contractOverride) {
+    return ContractOverrideDataStore.GetMissionControlData(contractOverride);
   }
 }

@@ -4,5 +4,6 @@ namespace MissionControl.Data {
     SwapTeamFaction = 101,
     ActivateDialogue = 102,
     DisablePilotDeath = 103,
+    CarryOverLanceState = 104,
   };
 }

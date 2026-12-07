@@ -88,6 +88,7 @@ namespace MissionControl.ContractTypeBuilders {
         case "Artillery": BuildArtilleryResult(result); break;
         case "ArtilleryByTag": BuildArtilleryByTagResult(result); break;
         case "MoveRegionToUnit": BuildMoveRegionToUnitResult(result); break;
+        case "QueueNextContract": BuildQueueNextContractResult(result); break;
         default:
           Main.Logger.LogError($"[ResultsBuilder.{contractTypeBuilder.ContractTypeKey}] No valid result was built for '{type}'");
           break;
@@ -999,6 +1000,54 @@ namespace MissionControl.ContractTypeBuilders {
       result.SelectionMode = selectionMode;
       result.AliveOnly = aliveOnly;
       result.OffsetRadius = offsetRadius;
+
+      results.Add(result);
+    }
+
+    private void BuildQueueNextContractResult(JObject resultObject) {
+      Main.LogDebug("[BuildQueueNextContractResult] Building 'QueueNextContract' result");
+      string contractOverrideId = resultObject.ContainsKey("ContractOverrideId") && resultObject["ContractOverrideId"].Type != JTokenType.Null
+        ? resultObject["ContractOverrideId"].ToString().Trim()
+        : "";
+      string targetFaction = resultObject.ContainsKey("TargetFaction") && resultObject["TargetFaction"].Type != JTokenType.Null
+        ? resultObject["TargetFaction"].ToString().Trim()
+        : "";
+      string employerFaction = resultObject.ContainsKey("EmployerFaction") && resultObject["EmployerFaction"].Type != JTokenType.Null
+        ? resultObject["EmployerFaction"].ToString().Trim()
+        : "";
+      string targetAllyFaction = resultObject.ContainsKey("TargetAllyFaction") && resultObject["TargetAllyFaction"].Type != JTokenType.Null
+        ? resultObject["TargetAllyFaction"].ToString().Trim()
+        : "";
+      string employerAllyFaction = resultObject.ContainsKey("EmployerAllyFaction") && resultObject["EmployerAllyFaction"].Type != JTokenType.Null
+        ? resultObject["EmployerAllyFaction"].ToString().Trim()
+        : "";
+      string neutralToAllFaction = resultObject.ContainsKey("NeutralToAllFaction") && resultObject["NeutralToAllFaction"].Type != JTokenType.Null
+        ? resultObject["NeutralToAllFaction"].ToString().Trim()
+        : "";
+      string hostileToAllFaction = resultObject.ContainsKey("HostileToAllFaction") && resultObject["HostileToAllFaction"].Type != JTokenType.Null
+        ? resultObject["HostileToAllFaction"].ToString().Trim()
+        : "";
+      bool ignoreBiomes = !resultObject.ContainsKey("IgnoreBiomes") || (bool)resultObject["IgnoreBiomes"];
+      bool immediateConsecutiveDrop = !resultObject.ContainsKey("ImmediateConsecutiveDrop") || (bool)resultObject["ImmediateConsecutiveDrop"];
+      bool onlyOnVictory = !resultObject.ContainsKey("OnlyOnVictory") || (bool)resultObject["OnlyOnVictory"];
+      bool inheritDifficulty = !resultObject.ContainsKey("InheritDifficulty") || (bool)resultObject["InheritDifficulty"];
+      int difficultyOffset = resultObject.ContainsKey("DifficultyOffset") && resultObject["DifficultyOffset"].Type != JTokenType.Null
+        ? (int)resultObject["DifficultyOffset"]
+        : 0;
+
+      QueueNextContractResult result = ScriptableObject.CreateInstance<QueueNextContractResult>();
+      result.ContractOverrideId = contractOverrideId;
+      result.TargetFaction = targetFaction;
+      result.EmployerFaction = employerFaction;
+      result.TargetAllyFaction = targetAllyFaction;
+      result.EmployerAllyFaction = employerAllyFaction;
+      result.NeutralToAllFaction = neutralToAllFaction;
+      result.HostileToAllFaction = hostileToAllFaction;
+      result.IgnoreBiomes = ignoreBiomes;
+      result.ImmediateConsecutiveDrop = immediateConsecutiveDrop;
+      result.OnlyOnVictory = onlyOnVictory;
+      result.InheritDifficulty = inheritDifficulty;
+      result.DifficultyOffset = difficultyOffset;
 
       results.Add(result);
     }

@@ -21,6 +21,7 @@ using MissionControl.Patches;
 using MissionControl.Config;
 using MissionControl.Interpolation;
 using MissionControl.Result;
+using MissionControl.EncounterNodes.CombatStates;
 
 using Newtonsoft.Json.Linq;
 
@@ -99,6 +100,7 @@ namespace MissionControl {
     public bool IsCustomContractType { get; set; } = false;
     public List<object[]> QueuedBuildingMounts { get; set; } = new List<object[]>();
     public List<DelayResult> DelayResults { get; set; } = new List<DelayResult>();
+    public CarryOverLanceStateGameLogic ActiveCarryOverLanceState { get; set; } = null;
 
     private Dictionary<string, string> CustomGameLogicData { get; set; } = new Dictionary<string, string>();
 
@@ -205,6 +207,24 @@ namespace MissionControl {
 
       EncounterLayerGameObject = EncounterLayerData.gameObject;
       EncounterLayerData.CalculateEncounterBoundary();
+
+      // If no Designer CarryOverLanceState node was registered, allow vanilla or custom contracts
+      // to opt into default lance-state carryover via "MissionControl": { "CarryOverLanceState": true }.
+      if (ActiveCarryOverLanceState == null && SaveSupport.LastLancePersistence.HasCarryOverLanceStateSetting(CurrentContract)) {
+        Main.Logger.Log($"[MissionControl.InitSceneData] Enabling default CarryOverLanceState via MissionControl.{SaveSupport.LastLancePersistence.CARRY_OVER_LANCE_STATE_FIELD}.");
+        ActiveCarryOverLanceState = CombatStateFactory.CreateCarryOverLanceState(
+          EncounterLayerGameObject,
+          "CombatState_CarryOverLanceState_FromContractOverride",
+          Guid.NewGuid().ToString(),
+          keepArmour: true,
+          keepStructureAndLimbs: true,
+          keepComponentDamage: true,
+          keepAmmo: true,
+          keepHeat: false,
+          keepPilotInjuries: true,
+          onlyIfSameDay: true
+        );
+      }
     }
 
     public void SetPreContractTypeInfo(Contract contract) {
@@ -248,6 +268,8 @@ namespace MissionControl {
         EncounterDataManager.Instance.RecordJsonMergeMs(swMerge.Elapsed.TotalMilliseconds);
 
         DelayResults.Clear();
+        ActiveCarryOverLanceState = null;
+        CarryOverLanceStateGameLogic.ResetTransientTracking();
         ContractTypeBuilder contractTypeBuilder = new ContractTypeBuilder(encounterLayerGo, contractTypeBuild, contractTypeName);
         contractTypeBuilder.Build();
       } else {
@@ -812,6 +834,10 @@ namespace MissionControl {
       EncounterObjectDictionary.Clear();
       QueuedBuildingMounts.Clear();
       DelayResults.Clear();
+      ActiveCarryOverLanceState = null;
+      CarryOverLanceStateGameLogic.ResetTransientTracking();
+      SaveSupport.LastLancePersistence.DiscardPendingSnapshot();
+      SaveSupport.NextContractPersistence.DiscardPending();
       TeamActivationRedirect.Clear();
       ResetGameLogicData();
 

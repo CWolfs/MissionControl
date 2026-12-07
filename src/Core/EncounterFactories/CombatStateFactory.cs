@@ -45,5 +45,32 @@ namespace MissionControl.EncounterFactories {
 
       return autoComplete;
     }
+
+    public static CarryOverLanceStateGameLogic CreateCarryOverLanceState(
+      GameObject parent,
+      string name,
+      string guid,
+      bool keepArmour,
+      bool keepStructureAndLimbs,
+      bool keepComponentDamage,
+      bool keepAmmo,
+      bool keepHeat,
+      bool keepPilotInjuries,
+      bool onlyIfSameDay
+    ) {
+      GameObject carryOverGo = CreateGameObject(parent, name ?? "CombatState_CarryOverLanceState");
+
+      CarryOverLanceStateGameLogic carryOver = carryOverGo.AddComponent<CarryOverLanceStateGameLogic>();
+      carryOver.encounterObjectGuid = guid;
+      carryOver.KeepArmour = keepArmour;
+      carryOver.KeepStructureAndLimbs = keepStructureAndLimbs;
+      carryOver.KeepComponentDamage = keepComponentDamage;
+      carryOver.KeepAmmo = keepAmmo;
+      carryOver.KeepHeat = keepHeat;
+      carryOver.KeepPilotInjuries = keepPilotInjuries;
+      carryOver.OnlyIfSameDay = onlyIfSameDay;
+
+      return carryOver;
+    }
   }
 }

@@ -39,6 +39,7 @@ namespace MissionControl.ContractTypeBuilders {
       switch (subType) {
         case "DisablePilotDeath": BuildDisablePilotDeath(parent, state, name, guid); break;
         case "Autocomplete": BuildAutocomplete(parent, state, name, guid); break;
+        case "CarryOverLanceState": BuildCarryOverLanceState(parent, state, name, guid); break;
         default: Main.LogDebug($"[CombatStateBuilder.{contractTypeBuilder.ContractTypeKey}] No support for sub-type '{subType}'. Check for spelling mistakes."); break;
       }
     }
@@ -47,6 +48,46 @@ namespace MissionControl.ContractTypeBuilders {
       bool disableInjuries = state.ContainsKey("DisableInjuries") ? (bool)state["DisableInjuries"] : false;
 
       CombatStateFactory.CreateDisablePilotDeath(parent, name, guid, disableInjuries);
+    }
+
+    private void BuildCarryOverLanceState(GameObject parent, JObject state, string name, string guid) {
+      bool keepArmour = ReadBool(state, "KeepArmour", true);
+      bool keepStructureAndLimbs = ReadBool(state, "KeepStructureAndLimbs", true);
+      bool keepComponentDamage = ReadBool(state, "KeepComponentDamage", true);
+      bool keepAmmo = ReadBool(state, "KeepAmmo", true);
+      bool keepHeat = ReadBool(state, "KeepHeat", false);
+      bool keepPilotInjuries = ReadBool(state, "KeepPilotInjuries", true);
+      bool onlyIfSameDay = ReadBool(state, "OnlyIfSameDay", true);
+
+      CarryOverLanceStateGameLogic carryOver = CombatStateFactory.CreateCarryOverLanceState(
+        parent,
+        name,
+        guid,
+        keepArmour,
+        keepStructureAndLimbs,
+        keepComponentDamage,
+        keepAmmo,
+        keepHeat,
+        keepPilotInjuries,
+        onlyIfSameDay
+      );
+
+      // Register immediately only when the entire ancestor chunk hierarchy starts Active,
+      // so player lance spawning (which can run before this chunk's OnEnterActive depending
+      // on hierarchy order) sees it while inactive/finished/conditional chunks still defer to OnEnterActive.
+      bool allAncestorsStartActive = true;
+      if (parent != null) {
+        EncounterChunkGameLogic[] ancestorChunks = parent.GetComponentsInParent<EncounterChunkGameLogic>(true);
+        for (int i = 0; i < ancestorChunks.Length; i++) {
+          if (ancestorChunks[i] != null && ancestorChunks[i].startingStatus != EncounterObjectStatus.Active) {
+            allAncestorsStartActive = false;
+            break;
+          }
+        }
+      }
+      if (allAncestorsStartActive) {
+        MissionControl.Instance.ActiveCarryOverLanceState = carryOver;
+      }
     }
 
     private void BuildAutocomplete(GameObject parent, JObject state, string name, string guid) {
