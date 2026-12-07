@@ -153,9 +153,9 @@ namespace MissionControl.Patches {
 
   [HarmonyPatch(typeof(JumpjetRepresentation), "SetState")]
   public static class JumpjetRepresentationSetStateCarryOverPatch {
-    public static void Prefix(JumpjetRepresentation __instance, ref JumpjetRepresentation.JumpjetState state) {
-      if (state != JumpjetRepresentation.JumpjetState.Landed && CarryOverLanceStateGameLogic.IsJumpjetOnDestroyedLocation(__instance)) {
-        state = JumpjetRepresentation.JumpjetState.Landed;
+    public static void Prefix(JumpjetRepresentation __instance, ref JumpjetRepresentation.JumpjetState newState) {
+      if (newState != JumpjetRepresentation.JumpjetState.Landed && CarryOverLanceStateGameLogic.IsJumpjetOnDestroyedLocation(__instance)) {
+        newState = JumpjetRepresentation.JumpjetState.Landed;
       }
     }
   }
