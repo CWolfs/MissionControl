@@ -836,6 +836,7 @@ namespace MissionControl {
       DelayResults.Clear();
       ActiveCarryOverLanceState = null;
       CarryOverLanceStateGameLogic.ResetTransientTracking();
+      Patches.ElementManagerRefreshCommandBufferPatch.ResetDiagnostics();
       SaveSupport.LastLancePersistence.DiscardPendingSnapshot();
       SaveSupport.NextContractPersistence.DiscardPending();
       TeamActivationRedirect.Clear();

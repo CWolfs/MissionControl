@@ -323,6 +323,9 @@ namespace MissionControl.EncounterNodes.CombatStates {
       if (KeepHeat && mech.CurrentHeat > 0) {
         mech.GameRep.UpdateHeatSetting();
       }
+      if (mech.GameRep.propertyBlock != null && mech.GameRep.edgeHighlight != null) {
+        mech.GameRep.RefreshEdgeCache();
+      }
       mech.GameRep.needsToRefreshCombinedMesh = true;
     }
 
@@ -355,10 +358,15 @@ namespace MissionControl.EncounterNodes.CombatStates {
     public static void ReconcileSingleDestructibleAfterStart(MechDestructibleObject dest) {
       if (dest == null) return;
 
+      CarryOverLanceStateGameLogic carryOver = MissionControl.Instance.ActiveCarryOverLanceState;
+      if (carryOver == null) return;
+
       MechRepresentation gameRep = dest.GetComponentInParent<MechRepresentation>();
       if (gameRep == null || gameRep.parentMech == null) return;
 
       Mech mech = gameRep.parentMech;
+      if (!carryOver.IsMechCarriedOver(mech)) return;
+
       for (int i = 0; i < LastLancePersistence.SingleLocations.Length; i++) {
         ChassisLocations loc = LastLancePersistence.SingleLocations[i];
         if (gameRep.GetDestructibleObject((int)loc) == dest) {
@@ -367,6 +375,9 @@ namespace MissionControl.EncounterNodes.CombatStates {
           if (isDestroyed) {
             dest.CollapseSwap(isDestroyed: true);
             gameRep.StopAllPersistentVFXAttachedToLocation((int)loc);
+            if (gameRep.propertyBlock != null && gameRep.edgeHighlight != null) {
+              gameRep.RefreshEdgeCache();
+            }
             gameRep.needsToRefreshCombinedMesh = true;
           }
           return;
