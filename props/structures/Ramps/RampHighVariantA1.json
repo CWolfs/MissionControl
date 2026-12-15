@@ -1,5 +1,5 @@
 {
   "Key": "HighRampVariantA1",
-  "MainModel": "RampHighA",
-  "Hidden": true
+  "FriendlyName": "High Ramp (Concrete / Asphalt)",
+  "MainModel": "RampHighA"
 }
