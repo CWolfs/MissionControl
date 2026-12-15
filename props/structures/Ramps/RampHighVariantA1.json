@@ -1,4 +1,5 @@
 {
   "Key": "HighRampVariantA1",
-  "MainModel": "RampHighA"
+  "MainModel": "RampHighA",
+  "Hidden": true
 }

@@ -1,0 +1,6 @@
+{
+  "Key": "GuardPostBuilding",
+  "FriendlyName": "Guard Post",
+  "BuildingDefID": "buildingdef_Military_Small",
+  "MainModel": "GrdPost"
+}

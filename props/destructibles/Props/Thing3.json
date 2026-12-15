@@ -2,5 +2,6 @@
   "Key": "Thing3",
   "FriendlyName": "Thing3",
   "MainModel": "Thing3",
-  "Mass": 500.0
+  "Mass": 500.0,
+  "Hidden": true
 }

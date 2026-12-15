@@ -1,0 +1,19 @@
+{
+  "Key": "BadlandsRockTowerA",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "envMdlRock_TowerA_badlands_static_obstruct",
+  "PivotMode": "Bottom",
+  "TargetHeight": 21.5,
+  "Materials": [
+    {
+      "Name": "envMatRock_baseSet_badlands"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "large",
+  "DestructibleMaterial": "stone",
+  "FlimsyDestructibleType": "largeStone"
+}

@@ -1,0 +1,19 @@
+{
+  "Key": "HighlandsRockSpire",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "env_rockSpire_highlands",
+  "PivotMode": "Bottom",
+  "TargetHeight": 31.2,
+  "Materials": [
+    {
+      "Name": "envMatRock_baseSet_highland"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "large",
+  "DestructibleMaterial": "stone",
+  "FlimsyDestructibleType": "largeStone"
+}

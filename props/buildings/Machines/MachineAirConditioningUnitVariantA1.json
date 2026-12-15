@@ -1,5 +1,6 @@
 {
   "Key": "MachineAirConditioningUnitVariantA1",
   "BuildingDefID": "buildingdef_Civilian_Small",
-  "MainModel": "MachineAirConditioningUnitA"
+  "MainModel": "MachineAirConditioningUnitA",
+  "Hidden": true
 }

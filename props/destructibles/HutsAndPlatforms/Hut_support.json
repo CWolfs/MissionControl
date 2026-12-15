@@ -2,5 +2,6 @@
   "Key": "Hut_support",
   "FriendlyName": "Hut Support",
   "MainModel": "Hut_support",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

@@ -2,5 +2,6 @@
   "Key": "LightD",
   "FriendlyName": "Light D",
   "MainModel": "LightD",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

@@ -1,0 +1,18 @@
+{
+  "Key": "FoundationMediumRectangleAsphalt",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "envMdlFndn_medRectangleAsphaltFoundation_generic_static_obstruc",
+  "PivotMode": "Bottom",
+  "Materials": [
+    {
+      "Name": "envMatStct_asphalt_generic"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "huge",
+  "DestructibleMaterial": "stone",
+  "FlimsyDestructibleType": "largeStone"
+}

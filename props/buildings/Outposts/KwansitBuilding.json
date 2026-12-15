@@ -1,0 +1,6 @@
+{
+  "Key": "KwansitBuilding",
+  "FriendlyName": "Quonset Hut",
+  "BuildingDefID": "buildingdef_Civilian_Small",
+  "MainModel": "Kwansit"
+}

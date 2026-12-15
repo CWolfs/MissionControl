@@ -1,0 +1,6 @@
+{
+  "Key": "VehicleShelterBuilding",
+  "FriendlyName": "Vehicle Shelter",
+  "BuildingDefID": "buildingdef_Civilian_Medium",
+  "MainModel": "VhlPrk"
+}

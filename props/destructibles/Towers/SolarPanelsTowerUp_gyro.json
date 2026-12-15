@@ -2,5 +2,6 @@
   "Key": "SolarPanelsTowerUp_gyro",
   "FriendlyName": "Solar Panels Tower Up Gyro",
   "MainModel": "SolarPanelsTowerUp_gyro",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

@@ -2,5 +2,6 @@
   "Key": "TankDetails",
   "FriendlyName": "Tank Details",
   "MainModel": "TankDetails",
-  "Mass": 500.0
+  "Mass": 500.0,
+  "Hidden": true
 }

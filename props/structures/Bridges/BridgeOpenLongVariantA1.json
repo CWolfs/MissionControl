@@ -1,4 +1,5 @@
 {
   "Key": "BridgeOpenLongVariantA1",
-  "MainModel": "BridgeOpenLongA"
+  "MainModel": "BridgeOpenLongA",
+  "FriendlyName": "Bridge (Indestructible)"
 }

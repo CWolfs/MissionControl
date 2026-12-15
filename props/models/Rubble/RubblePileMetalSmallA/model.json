@@ -1,0 +1,20 @@
+{
+  "Key": "RubblePileMetalSmallA",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "rubblePileMetalSmallA",
+  "Materials": [
+    {
+      "Name": "envMatStct_lightRust_generic"
+    },
+    {
+      "Name": "envMatStct_scrapRubble_generic"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "medium",
+  "DestructibleMaterial": "metal",
+  "FlimsyDestructibleType": "mediumMetal"
+}

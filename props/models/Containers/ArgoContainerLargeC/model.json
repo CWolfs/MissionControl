@@ -1,0 +1,24 @@
+{
+  "Key": "ArgoContainerLargeC",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "envMdlArgo_container_lrg3",
+  "PivotMode": "Bottom",
+  "Materials": [
+    {
+      "Name": "envMatArgo_darkMetal_generic"
+    },
+    {
+      "Name": "envMatArgo_mediumMetal_generic"
+    },
+    {
+      "Name": "envMatArgo_lightMetal_generic"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "small",
+  "DestructibleMaterial": "metal",
+  "FlimsyDestructibleType": "smallMetal"
+}

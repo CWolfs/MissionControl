@@ -2,5 +2,6 @@
   "Key": "MedSquareAsphaltFoundation",
   "FriendlyName": "Med Square Asphalt Foundation",
   "MainModel": "MedSquareAsphaltFoundation",
-  "Mass": 500.0
+  "Mass": 500.0,
+  "Hidden": true
 }

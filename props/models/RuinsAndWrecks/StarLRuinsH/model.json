@@ -1,0 +1,20 @@
+{
+  "Key": "StarLRuinsH",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "starLRuinsH",
+  "Materials": [
+    {
+      "Name": "envMatStct_lightRust_generic"
+    },
+    {
+      "Name": "envMatStct_darkRust_generic"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "medium",
+  "DestructibleMaterial": "stone",
+  "FlimsyDestructibleType": "mediumStone"
+}

@@ -1,0 +1,19 @@
+{
+  "Key": "BadlandsCliffA",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "envMdlRock_cliffA_static_obstruct",
+  "PivotMode": "Bottom",
+  "TargetHeight": 19.2,
+  "Materials": [
+    {
+      "Name": "envMatRock_baseSet_badlands"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "large",
+  "DestructibleMaterial": "stone",
+  "FlimsyDestructibleType": "largeStone"
+}

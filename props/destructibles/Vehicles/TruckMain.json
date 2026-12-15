@@ -1,6 +1,6 @@
 {
   "Key": "TruckMain",
-  "FriendlyName": "Truck Main",
+  "FriendlyName": "Truck Body",
   "MainModel": "TruckMain",
   "Mass": 500.0
 }

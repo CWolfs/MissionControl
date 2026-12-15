@@ -2,5 +2,6 @@
   "Key": "HutElevatedRamp_base",
   "FriendlyName": "Hut Elevated Ramp Base",
   "MainModel": "HutElevatedRamp_base",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

@@ -1,6 +1,6 @@
 {
   "Key": "LargeMilitaryBldgA",
-  "FriendlyName": "Large Military Bldg A",
+  "FriendlyName": "Large Military Building A (Plain)",
   "BuildingDefID": "buildingdef_Military_Large",
   "MainModel": "LargeMilitaryBldgA"
 }

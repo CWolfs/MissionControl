@@ -2,5 +2,6 @@
   "Key": "SolarPanelsSpire_base",
   "FriendlyName": "Solar Panels Spire Base",
   "MainModel": "SolarPanelsSpire_base",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

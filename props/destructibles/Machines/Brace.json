@@ -2,5 +2,6 @@
   "Key": "Brace",
   "FriendlyName": "Brace",
   "MainModel": "Brace",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

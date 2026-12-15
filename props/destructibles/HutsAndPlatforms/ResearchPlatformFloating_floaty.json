@@ -2,5 +2,6 @@
   "Key": "ResearchPlatformFloating_floaty",
   "FriendlyName": "Research Platform Floating Floaty",
   "MainModel": "ResearchPlatformFloating_floaty",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

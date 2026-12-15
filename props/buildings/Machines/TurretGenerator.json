@@ -1,6 +1,6 @@
 {
   "Key": "TurretGenerator",
-  "FriendlyName": "Turret Generator",
+  "FriendlyName": "Power Generator (Plain)",
   "BuildingDefID": "buildingdef_Military_Medium",
   "MainModel": "TurretGenerator"
 }

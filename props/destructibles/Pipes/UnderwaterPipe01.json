@@ -2,5 +2,6 @@
   "Key": "UnderwaterPipe01",
   "FriendlyName": "Underwater Pipe01",
   "MainModel": "UnderwaterPipe01",
-  "Mass": 500.0
+  "Mass": 500.0,
+  "Hidden": true
 }

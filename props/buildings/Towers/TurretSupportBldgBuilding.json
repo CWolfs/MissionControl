@@ -1,0 +1,6 @@
+{
+  "Key": "TurretSupportBldgBuilding",
+  "FriendlyName": "Turret Support Building",
+  "BuildingDefID": "buildingdef_Military_Large",
+  "MainModel": "TurretSupportBldg"
+}

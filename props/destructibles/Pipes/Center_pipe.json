@@ -2,5 +2,6 @@
   "Key": "Center_pipe",
   "FriendlyName": "Center Pipe",
   "MainModel": "Center_pipe",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

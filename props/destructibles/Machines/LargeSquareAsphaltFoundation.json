@@ -2,5 +2,6 @@
   "Key": "LargeSquareAsphaltFoundation",
   "FriendlyName": "Large Square Asphalt Foundation",
   "MainModel": "LargeSquareAsphaltFoundation",
-  "Mass": 500.0
+  "Mass": 500.0,
+  "Hidden": true
 }

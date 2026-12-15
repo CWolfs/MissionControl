@@ -1,0 +1,18 @@
+{
+  "Key": "HayBaleA",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "envMdlBush_hay_generic_farm_shapeA",
+  "PivotMode": "Bottom",
+  "Materials": [
+    {
+      "Name": "envMatBush_hay_generic"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "small",
+  "DestructibleMaterial": "mixed",
+  "FlimsyDestructibleType": "smallStone"
+}

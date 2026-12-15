@@ -65,6 +65,10 @@ Working bundled examples are included under:
 - `props/models/Arenas/ArenaLargeOneSideOpenA/` (demonstrates a multi-submesh custom bundled structure with `MeshOffsets`)
 - `props/models/Blocks/SmallCuboidA/` and `props/models/Walls/WallTinyThinRectangle/` (demonstrate standalone `*-bundle` files co-located with `model.json`)
 
+Optional fields on prop definitions (`buildings/`, `structures/`, `destructibles/`, `dropships/`):
+
+- `"Hidden": true`: Hides legacy duplicates or sub-part fragments from Designer's prop picker and category lists while keeping them loaded in `DataManager` so existing `DeadClaim`, `MissionControl`, and external contract builds continue to load and duplicate cleanly (ignored by `MissionControl` at runtime).
+
 Campaign mods can also place their own custom prop definitions and bundles under `<Mod>/mcData/props/` (using the same `models/`, `buildings/`, `structures/`, `destructibles/`, `decals/` folder structure).
 
 ## Post-1.6 TODO: Urban Warfare (`uTech`) Buildings

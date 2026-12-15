@@ -2,5 +2,6 @@
   "Key": "GeneratorGreeble19",
   "FriendlyName": "Generator Greeble19",
   "MainModel": "GeneratorGreeble19",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

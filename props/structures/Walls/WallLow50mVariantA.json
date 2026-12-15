@@ -1,4 +1,5 @@
 {
   "Key": "WallLow50mVariantA",
-  "MainModel": "WallLow50m"
+  "MainModel": "WallLow50m",
+  "FriendlyName": "Low Wall 50m (Indestructible)"
 }

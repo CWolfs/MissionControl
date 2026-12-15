@@ -2,5 +2,6 @@
   "Key": "ResearchPlatformFloating_dock",
   "FriendlyName": "Research Platform Floating Dock",
   "MainModel": "ResearchPlatformFloating_dock",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

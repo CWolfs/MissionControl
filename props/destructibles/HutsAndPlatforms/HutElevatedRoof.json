@@ -2,5 +2,6 @@
   "Key": "HutElevatedRoof",
   "FriendlyName": "Hut Elevated Roof",
   "MainModel": "HutElevatedRoof",
-  "Mass": 500.0
+  "Mass": 500.0,
+  "Hidden": true
 }

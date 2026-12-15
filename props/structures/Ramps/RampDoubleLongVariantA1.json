@@ -1,4 +1,5 @@
 {
   "Key": "RampDoubleLongVariantA1",
-  "MainModel": "RampDoubleLongA"
+  "MainModel": "RampDoubleLongA",
+  "Hidden": true
 }

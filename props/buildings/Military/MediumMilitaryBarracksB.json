@@ -1,6 +1,6 @@
 {
   "Key": "MediumMilitaryBarracksB",
-  "FriendlyName": "Medium Military Barracks B",
+  "FriendlyName": "Medium Military Barracks B (Plain)",
   "BuildingDefID": "buildingdef_Military_Large",
   "MainModel": "MediumMilitaryBarracksB"
 }

@@ -2,5 +2,6 @@
   "Key": "FenceShortStraightVariantA1",
   "MainModel": "FenceShortStraightA",
   "FriendlyName": "Short Straight Fence vA1",
-  "Mass": 100
+  "Mass": 100,
+  "Hidden": true
 }

@@ -2,5 +2,6 @@
   "Key": "LamppostLargeB",
   "MainModel": "LamppostLargeB",
   "FriendlyName": "Large Lamppost B",
-  "Mass": 1000
+  "Mass": 1000,
+  "Hidden": true
 }

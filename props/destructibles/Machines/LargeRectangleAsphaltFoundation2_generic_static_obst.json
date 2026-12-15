@@ -2,5 +2,6 @@
   "Key": "LargeRectangleAsphaltFoundation2_generic_static_obst",
   "FriendlyName": "Large Rectangle Asphalt Foundation2 Generic Static Obst",
   "MainModel": "LargeRectangleAsphaltFoundation2_generic_static_obst",
-  "Mass": 500.0
+  "Mass": 500.0,
+  "Hidden": true
 }

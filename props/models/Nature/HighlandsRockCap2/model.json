@@ -1,0 +1,18 @@
+{
+  "Key": "HighlandsRockCap2",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "env_rockCap2_highlands",
+  "PivotMode": "Bottom",
+  "Materials": [
+    {
+      "Name": "envMatRock_baseSet_highland"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "large",
+  "DestructibleMaterial": "stone",
+  "FlimsyDestructibleType": "largeStone"
+}

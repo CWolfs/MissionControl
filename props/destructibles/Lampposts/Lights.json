@@ -2,5 +2,6 @@
   "Key": "Lights",
   "FriendlyName": "Lights",
   "MainModel": "Lights",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

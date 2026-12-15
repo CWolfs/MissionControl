@@ -1,4 +1,5 @@
 {
   "Key": "BuildingMediumMilitaryVariantB1",
-  "MainModel": "MediumMilitaryBuildingB"
+  "MainModel": "MediumMilitaryBuildingB",
+  "FriendlyName": "Medium Military Barracks B (Indestructible)"
 }

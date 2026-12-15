@@ -2,5 +2,6 @@
   "Key": "Turret",
   "FriendlyName": "Turret",
   "MainModel": "Turret",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

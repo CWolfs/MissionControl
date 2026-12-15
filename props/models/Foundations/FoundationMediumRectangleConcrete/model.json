@@ -1,0 +1,18 @@
+{
+  "Key": "FoundationMediumRectangleConcrete",
+  "IsVanilla": true,
+  "AssetSource": "GameData",
+  "Mesh": "envMdlFndn_medRectangleConcreteFoundation_generic_static_obstru",
+  "PivotMode": "Bottom",
+  "Materials": [
+    {
+      "Name": "envMatStct_concrete_generic"
+    }
+  ],
+  "IsMeshInBundle": false,
+  "HasCustomSplits": false,
+  "HasCustomShell": false,
+  "DestructibleSize": "huge",
+  "DestructibleMaterial": "stone",
+  "FlimsyDestructibleType": "largeStone"
+}

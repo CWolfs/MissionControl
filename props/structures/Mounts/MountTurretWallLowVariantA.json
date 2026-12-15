@@ -1,4 +1,5 @@
 {
   "Key": "MountTurretWallLowVariantA",
-  "MainModel": "MountTurretWallLow"
+  "MainModel": "MountTurretWallLow",
+  "Hidden": true
 }

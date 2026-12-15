@@ -1,0 +1,6 @@
+{
+  "Key": "WallBldgBBuilding",
+  "FriendlyName": "Wall Building B",
+  "BuildingDefID": "buildingdef_Civilian_Medium",
+  "MainModel": "WallBldgB"
+}

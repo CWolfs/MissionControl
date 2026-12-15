@@ -2,5 +2,6 @@
   "Key": "Bucket",
   "FriendlyName": "Bucket",
   "MainModel": "Bucket",
-  "Mass": 100.0
+  "Mass": 100.0,
+  "Hidden": true
 }

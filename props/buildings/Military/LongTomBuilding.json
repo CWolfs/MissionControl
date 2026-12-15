@@ -1,0 +1,6 @@
+{
+  "Key": "LongTomBuilding",
+  "FriendlyName": "Long Tom Artillery",
+  "BuildingDefID": "buildingdef_Military_Small",
+  "MainModel": "LongTom"
+}

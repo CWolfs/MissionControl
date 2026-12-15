@@ -1,0 +1,5 @@
+{
+  "Key": "RoadTunnelStructure",
+  "FriendlyName": "Road Tunnel (Indestructible)",
+  "MainModel": "RoadTunnelDestructible"
+}
