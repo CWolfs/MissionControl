@@ -97,20 +97,28 @@ namespace BTAssetReader.Unity {
     }
 
     public Texture2D TryLoadTexture(string textureName, string sourceAssetFile = null) {
+      return TryLoadTexture(textureName, sourceAssetFile, forcePin: false);
+    }
+
+    public Texture2D TryLoadTexture(string textureName, string sourceAssetFile, bool forcePin) {
       if (string.IsNullOrEmpty(textureName)) return null;
       EnsureIndex();
 
       AssetRef aref = _index.FindTexture(textureName, sourceAssetFile);
       if (aref.IsNull) return null;
 
-      return LoadTextureByRef(aref);
+      return LoadTextureByRef(aref, forcePin);
     }
 
     public Texture2D LoadTextureByRef(AssetRef aref) {
+      return LoadTextureByRef(aref, forcePin: false);
+    }
+
+    public Texture2D LoadTextureByRef(AssetRef aref, bool forcePin) {
       if (aref.IsNull) return null;
       EnsureIndex();
 
-      bool pin = !PreviewLoadMode;
+      bool pin = forcePin || !PreviewLoadMode;
       if (_cache.TryGetTexture(aref, pin, out Texture2D cached)) {
         return cached;
       }
@@ -142,7 +150,8 @@ namespace BTAssetReader.Unity {
       if (aref.IsNull) return null;
       EnsureIndex();
 
-      if (_cache.TryGetMaterial(aref, out Material cached)) {
+      bool pin = !PreviewLoadMode;
+      if (_cache.TryGetMaterial(aref, pin, out Material cached)) {
         return cached;
       }
 
@@ -150,8 +159,14 @@ namespace BTAssetReader.Unity {
         RawMaterialData raw = _index.DecodeMaterial(aref);
         if (raw == null) return null;
 
-        Material mat = UnityMaterialBuilder.Build(raw, _dataDir, LoadTextureByRef, _logWarning);
-        _cache.PutMaterial(aref, mat);
+        var referencedTextures = new List<AssetRef>();
+        Func<AssetRef, Texture2D> resolveTexture = texRef => {
+          if (!texRef.IsNull) referencedTextures.Add(texRef);
+          return LoadTextureByRef(texRef, pin);
+        };
+
+        Material mat = UnityMaterialBuilder.Build(raw, _dataDir, resolveTexture, _logWarning);
+        _cache.PutMaterial(aref, mat, pin, referencedTextures);
         return mat;
       } catch (Exception ex) {
         _logWarning?.Invoke($"[BTAssetReader] Failed to load Material {aref}: {ex.Message}");

@@ -36,6 +36,9 @@ namespace BTAssetReader.Unity {
     private readonly Dictionary<MeshCacheKey, Mesh> _meshes = new Dictionary<MeshCacheKey, Mesh>();
     private readonly Dictionary<AssetRef, Texture2D> _textures = new Dictionary<AssetRef, Texture2D>();
     private readonly Dictionary<AssetRef, Material> _materials = new Dictionary<AssetRef, Material>();
+    private readonly Dictionary<AssetRef, List<AssetRef>> _materialTextureRefs = new Dictionary<AssetRef, List<AssetRef>>();
+    private readonly HashSet<AssetRef> _pinnedMaterials = new HashSet<AssetRef>();
+    private readonly HashSet<Material> _managedMaterials = new HashSet<Material>();
     private readonly LinkedList<AssetRef> _textureLru = new LinkedList<AssetRef>();
     private readonly Dictionary<AssetRef, LinkedListNode<AssetRef>> _textureLruNodes = new Dictionary<AssetRef, LinkedListNode<AssetRef>>();
     private readonly HashSet<AssetRef> _pinnedTextures = new HashSet<AssetRef>();
@@ -43,6 +46,10 @@ namespace BTAssetReader.Unity {
     public int CachedMeshCount => _meshes.Count;
     public int CachedTextureCount => _textures.Count;
     public int CachedMaterialCount => _materials.Count;
+
+    public bool IsManagedMaterial(Material mat) {
+      return mat != null && _managedMaterials.Contains(mat);
+    }
 
     public bool TryGetMesh(AssetRef aref, bool readable, MeshPivotMode pivotMode, out Mesh mesh) {
       if (_meshes.TryGetValue(new MeshCacheKey(aref, readable, pivotMode), out mesh) && mesh != null) {
@@ -74,16 +81,62 @@ namespace BTAssetReader.Unity {
     }
 
     public bool TryGetMaterial(AssetRef aref, out Material mat) {
-      if (_materials.TryGetValue(aref, out mat) && mat != null) {
-        return true;
+      return TryGetMaterial(aref, pin: false, out mat);
+    }
+
+    public bool TryGetMaterial(AssetRef aref, bool pin, out Material mat) {
+      if (_materials.TryGetValue(aref, out mat)) {
+        if (mat != null) {
+          if (pin) {
+            PinMaterial(aref);
+          }
+          return true;
+        }
+        _materials.Remove(aref);
+        _pinnedMaterials.Remove(aref);
+        _materialTextureRefs.Remove(aref);
+        _managedMaterials.RemoveWhere(m => m == null);
       }
       mat = null;
       return false;
     }
 
     public void PutMaterial(AssetRef aref, Material mat) {
-      if (mat != null) {
-        _materials[aref] = mat;
+      PutMaterial(aref, mat, pin: false, textureRefs: null);
+    }
+
+    public void PutMaterial(AssetRef aref, Material mat, bool pin, IList<AssetRef> textureRefs) {
+      if (mat == null) return;
+      if (_materials.TryGetValue(aref, out Material previous) && previous != null && !ReferenceEquals(previous, mat)) {
+        _managedMaterials.Remove(previous);
+      }
+      _materials[aref] = mat;
+      _managedMaterials.Add(mat);
+
+      if (textureRefs != null) {
+        var copy = new List<AssetRef>(textureRefs.Count);
+        for (int i = 0; i < textureRefs.Count; i++) {
+          if (!textureRefs[i].IsNull) copy.Add(textureRefs[i]);
+        }
+        _materialTextureRefs[aref] = copy;
+      } else {
+        _materialTextureRefs.Remove(aref);
+      }
+
+      if (pin) {
+        PinMaterial(aref);
+      }
+    }
+
+    private void PinMaterial(AssetRef aref) {
+      _pinnedMaterials.Add(aref);
+      if (_materialTextureRefs.TryGetValue(aref, out List<AssetRef> texRefs) && texRefs != null) {
+        for (int i = 0; i < texRefs.Count; i++) {
+          AssetRef texRef = texRefs[i];
+          if (_textures.ContainsKey(texRef)) {
+            TouchTexture(texRef, pin: true);
+          }
+        }
       }
     }
 
@@ -99,14 +152,18 @@ namespace BTAssetReader.Unity {
     }
 
     /// <summary>
-    /// Evicts unpinned (preview-only) textures and materials referencing them when cache exceeds budget.
+    /// Evicts unpinned (preview-only) textures and unpinned materials referencing them when cache exceeds budget.
+    /// Pinned materials and textures (used by placed scene props) are never evicted.
     /// Useful in Designer during large thumbnail browsing sessions.
     /// </summary>
     public int EvictUnpinnedTextures(int maxUnpinnedTextures) {
+      _managedMaterials.RemoveWhere(m => m == null);
+
       int unpinnedCount = _textures.Count - _pinnedTextures.Count;
       if (unpinnedCount <= maxUnpinnedTextures) return 0;
 
       int evicted = 0;
+      var evictedTextures = new HashSet<AssetRef>();
       var node = _textureLru.First;
       while (node != null && unpinnedCount > maxUnpinnedTextures) {
         var next = node.Next;
@@ -118,22 +175,50 @@ namespace BTAssetReader.Unity {
           _textures.Remove(aref);
           _textureLru.Remove(node);
           _textureLruNodes.Remove(aref);
+          evictedTextures.Add(aref);
           unpinnedCount--;
           evicted++;
         }
         node = next;
       }
 
-      // Drop cached materials whose textures may have been evicted so they recreate cleanly if needed again
+      // Drop only unpinned materials whose textures were evicted (never touch pinned scene materials)
       if (evicted > 0) {
         var staleMats = new List<AssetRef>();
         foreach (var kv in _materials) {
-          if (kv.Value != null) {
-            UnityEngine.Object.Destroy(kv.Value);
+          if (kv.Value == null) {
+            staleMats.Add(kv.Key);
+            continue;
           }
-          staleMats.Add(kv.Key);
+
+          if (_pinnedMaterials.Contains(kv.Key)) {
+            continue;
+          }
+
+          bool referencesEvictedTexture = true;
+          if (_materialTextureRefs.TryGetValue(kv.Key, out List<AssetRef> texRefs)) {
+            referencesEvictedTexture = false;
+            if (texRefs != null) {
+              for (int i = 0; i < texRefs.Count; i++) {
+                if (evictedTextures.Contains(texRefs[i])) {
+                  referencesEvictedTexture = true;
+                  break;
+                }
+              }
+            }
+          }
+
+          if (referencesEvictedTexture) {
+            // Keep in _managedMaterials until Unity finishes deferred Destroy (pruned once m == null)
+            UnityEngine.Object.Destroy(kv.Value);
+            staleMats.Add(kv.Key);
+          }
         }
-        foreach (var mref in staleMats) _materials.Remove(mref);
+        foreach (var mref in staleMats) {
+          _materials.Remove(mref);
+          _pinnedMaterials.Remove(mref);
+          _materialTextureRefs.Remove(mref);
+        }
       }
 
       return evicted;
@@ -149,6 +234,9 @@ namespace BTAssetReader.Unity {
         if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
       }
       _materials.Clear();
+      _materialTextureRefs.Clear();
+      _pinnedMaterials.Clear();
+      _managedMaterials.Clear();
 
       foreach (var kv in _textures) {
         if (kv.Value != null) UnityEngine.Object.Destroy(kv.Value);
