@@ -8,9 +8,11 @@ namespace MissionControl.Logic {
   public class SpawnLanceAroundTarget : SpawnLanceLogic {
     private string lanceKey = "";
     private string orientationTargetKey = "";
+    private string lookTargetKey = "";
 
     private GameObject lance;
     private GameObject orientationTarget;
+    private GameObject lookTarget;
     private float minDistanceFromTarget = 50f;
     private float maxDistanceFromTarget = 150f;
     private LookDirection lookDirection = LookDirection.TOWARDS_TARGET;
@@ -21,18 +23,29 @@ namespace MissionControl.Logic {
     private bool inited = false;
     private Vector3 validOrientationTargetPosition;
 
-    public SpawnLanceAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, LookDirection lookDirection) : base(encounterRules) {
+    public SpawnLanceAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, LookDirection lookDirection)
+      : this(encounterRules, lanceKey, orientationTargetKey, orientationTargetKey, lookDirection) { }
+
+    public SpawnLanceAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, string lookTargetKey, LookDirection lookDirection) : base(encounterRules) {
       this.lanceKey = lanceKey;
       this.orientationTargetKey = orientationTargetKey;
+      this.lookTargetKey = string.IsNullOrEmpty(lookTargetKey) ? orientationTargetKey : lookTargetKey;
       this.lookDirection = lookDirection;
     }
 
     public SpawnLanceAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, LookDirection lookDirection, float minDistance, float maxDistance, bool fitLanceMembers)
-      : this(encounterRules, lanceKey, orientationTargetKey, lookDirection, minDistance, maxDistance, fitLanceMembers, false, false) { }
+      : this(encounterRules, lanceKey, orientationTargetKey, orientationTargetKey, lookDirection, minDistance, maxDistance, fitLanceMembers, false, false) { }
 
-    public SpawnLanceAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, LookDirection lookDirection, float minDistance, float maxDistance, bool fitLanceMembers, bool clusterUnits, bool preferNearTargetFallback) : base(encounterRules) {
+    public SpawnLanceAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, string lookTargetKey, LookDirection lookDirection, float minDistance, float maxDistance, bool fitLanceMembers)
+      : this(encounterRules, lanceKey, orientationTargetKey, lookTargetKey, lookDirection, minDistance, maxDistance, fitLanceMembers, false, false) { }
+
+    public SpawnLanceAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, LookDirection lookDirection, float minDistance, float maxDistance, bool fitLanceMembers, bool clusterUnits, bool preferNearTargetFallback)
+      : this(encounterRules, lanceKey, orientationTargetKey, orientationTargetKey, lookDirection, minDistance, maxDistance, fitLanceMembers, clusterUnits, preferNearTargetFallback) { }
+
+    public SpawnLanceAroundTarget(EncounterRules encounterRules, string lanceKey, string orientationTargetKey, string lookTargetKey, LookDirection lookDirection, float minDistance, float maxDistance, bool fitLanceMembers, bool clusterUnits, bool preferNearTargetFallback) : base(encounterRules) {
       this.lanceKey = lanceKey;
       this.orientationTargetKey = orientationTargetKey;
+      this.lookTargetKey = string.IsNullOrEmpty(lookTargetKey) ? orientationTargetKey : lookTargetKey;
       this.minDistanceFromTarget = Mathf.Min(minDistance, maxDistance);
       this.maxDistanceFromTarget = Mathf.Max(minDistance, maxDistance);
       this.lookDirection = lookDirection;
@@ -52,7 +65,21 @@ namespace MissionControl.Logic {
     }
 
     public override void Run(RunPayload payload) {
-      if (!GetObjectReferences()) return;
+      if (!GetObjectReferences()) {
+        if (lance != null && IsLanceEligibleToMove(lance) && IsUnplacedGeneratedLance(lance)) {
+          bool startedFallbackSession = BeginLocalSpawnSessionIfNeeded();
+          try {
+            SaveSpawnPositions(lance);
+            SaveAttemptFormation(lance);
+            Main.Logger.LogWarning($"[SpawnLanceAroundTarget] Orientation target '{orientationTargetKey}' missing for generated lance '{lance.name}'. Routing to safe fallback placement.");
+            HandleFallback(payload, this.lanceKey, this.orientationTargetKey, preferNearTargetFallback: false, fallbackLookDirection: this.lookDirection, fallbackLookTargetKey: this.lookTargetKey);
+          } finally {
+            EndLocalSpawnSessionIfNeeded(startedFallbackSession);
+          }
+        }
+        return;
+      }
+      if (!IsLanceEligibleToMove(lance)) return;
 
       bool startedLocalSession = BeginLocalSpawnSessionIfNeeded();
       try {
@@ -72,7 +99,7 @@ namespace MissionControl.Logic {
           return;
         }
 
-        HandleFallback(payload, this.lanceKey, this.orientationTargetKey, this.preferNearTargetFallback, this.lookDirection);
+        HandleFallback(payload, this.lanceKey, this.orientationTargetKey, this.preferNearTargetFallback, this.lookDirection, this.lookTargetKey);
       } finally {
         EndLocalSpawnSessionIfNeeded(startedLocalSession);
       }
@@ -94,8 +121,10 @@ namespace MissionControl.Logic {
       List<Vector3> failedAnchors = new List<Vector3>(24);
       int probeBudget = 180;
       CandidateSpacingContext spacingContext = BuildCandidateSpacingContext(lance, lanceKey, orientationTarget, orientationTargetKey);
+      GameObject activeLookTarget = lookTarget ?? orientationTarget;
+      int maxWiden = (maxWidenStepsOverride >= 0) ? (maxWidenStepsOverride + 1) : 8;
 
-      for (int widen = 0; widen < 8 && probeBudget > 0; widen++) {
+      for (int widen = 0; widen < maxWiden && probeBudget > 0; widen++) {
         candidates.Clear();
         float minSqr = minDist * minDist;
         float maxSqr = maxDist * maxDist;
@@ -113,7 +142,7 @@ namespace MissionControl.Logic {
         if (candidates.Count > 0) {
           candidates.Shuffle();
           PrioritiseCandidatesBySpacing(candidates, spacingContext, isLanceAnchor: true);
-          if (TrySelectAndPackFromAnchors(lance, candidates, 8, orientationTarget, true, lookDirection, primaryReachTarget, secondaryReachTarget, ref probeBudget, requireNonTrivialPrimary: true, allowMemberRepacking: fitLanceMembers, sharedFailedAnchors: failedAnchors, spacingContext: spacingContext)) {
+          if (TrySelectAndPackFromAnchors(lance, candidates, 8, activeLookTarget, true, lookDirection, primaryReachTarget, secondaryReachTarget, ref probeBudget, requireNonTrivialPrimary: true, allowMemberRepacking: fitLanceMembers, sharedFailedAnchors: failedAnchors, spacingContext: spacingContext)) {
             Main.Logger.Log("[SpawnLanceAroundTarget] Lance spawn complete");
             return true;
           }
@@ -124,23 +153,33 @@ namespace MissionControl.Logic {
       }
 
       // Small-map / tight-band fallback: pick from reachable hexes closest to the requested [min, max] band
-      // rather than dropping into unconstrained SpawnAnywhere (e.g. FireMission 500-700m on a 450x450 map)
-      if (probeBudget > 0 && reachableHexes.Count > 0) {
-        List<Vector3> closestToBand = new List<Vector3>(reachableHexes);
-        closestToBand.Sort((a, b) => GetDistanceBandPenalty(a).CompareTo(GetDistanceBandPenalty(b)));
-        float bestPenalty = GetDistanceBandPenalty(closestToBand[0]);
-        int bandEnd = 1;
-        while (bandEnd < closestToBand.Count && bandEnd < 24) {
-          if (bandEnd >= 8 && GetDistanceBandPenalty(closestToBand[bandEnd]) > bestPenalty + 48f) {
-            break;
+      // rather than dropping into unconstrained SpawnAnywhere (e.g. FireMission 500-700m on a 450x450 map).
+      // For authored lances that opted into a strict local band, skip this pass so HandleFallback restores the authored formation.
+      bool allowClosestToBand = !disallowClosestToBandFallback || IsUnplacedGeneratedLance(lance);
+      if (allowClosestToBand && probeBudget > 0 && reachableHexes.Count > 0) {
+        List<Vector3> closestToBand = new List<Vector3>(reachableHexes.Count);
+        for (int i = 0; i < reachableHexes.Count; i++) {
+          if (!IsCandidateHardExcluded(reachableHexes[i], spacingContext)) {
+            closestToBand.Add(reachableHexes[i]);
           }
-          bandEnd++;
         }
-        ShuffleRange(closestToBand, 0, bandEnd);
-        PrioritiseCandidatesBySpacing(closestToBand, spacingContext, isLanceAnchor: true, count: bandEnd);
-        if (TrySelectAndPackFromAnchors(lance, closestToBand, 8, orientationTarget, true, lookDirection, primaryReachTarget, secondaryReachTarget, ref probeBudget, requireNonTrivialPrimary: true, allowMemberRepacking: fitLanceMembers, sharedFailedAnchors: failedAnchors, spacingContext: spacingContext)) {
-          Main.Logger.Log("[SpawnLanceAroundTarget] Lance spawn complete (closest-to-band)");
-          return true;
+
+        if (closestToBand.Count > 0) {
+          closestToBand.Sort((a, b) => GetDistanceBandPenalty(a).CompareTo(GetDistanceBandPenalty(b)));
+          float bestPenalty = GetDistanceBandPenalty(closestToBand[0]);
+          int bandEnd = 1;
+          while (bandEnd < closestToBand.Count && bandEnd < 24) {
+            if (bandEnd >= 8 && GetDistanceBandPenalty(closestToBand[bandEnd]) > bestPenalty + 48f) {
+              break;
+            }
+            bandEnd++;
+          }
+          ShuffleRange(closestToBand, 0, bandEnd);
+          PrioritiseCandidatesBySpacing(closestToBand, spacingContext, isLanceAnchor: true, count: bandEnd);
+          if (TrySelectAndPackFromAnchors(lance, closestToBand, 8, activeLookTarget, true, lookDirection, primaryReachTarget, secondaryReachTarget, ref probeBudget, requireNonTrivialPrimary: true, allowMemberRepacking: fitLanceMembers, sharedFailedAnchors: failedAnchors, spacingContext: spacingContext)) {
+            Main.Logger.Log("[SpawnLanceAroundTarget] Lance spawn complete (closest-to-band)");
+            return true;
+          }
         }
       }
 
@@ -167,6 +206,11 @@ namespace MissionControl.Logic {
     protected override bool GetObjectReferences() {
       this.EncounterRules.ObjectLookup.TryGetValue(lanceKey, out lance);
       this.EncounterRules.ObjectLookup.TryGetValue(orientationTargetKey, out orientationTarget);
+      if (!string.IsNullOrEmpty(lookTargetKey)) {
+        this.EncounterRules.ObjectLookup.TryGetValue(lookTargetKey, out lookTarget);
+      } else {
+        lookTarget = orientationTarget;
+      }
 
       if (lance == null) {
         Main.Logger.LogWarning($"[SpawnLanceAroundTarget] Object reference for target '{lanceKey}' is null. This will be handled gracefully.");
@@ -176,6 +220,11 @@ namespace MissionControl.Logic {
       if (orientationTarget == null) {
         Main.Logger.LogWarning($"[SpawnLanceAroundTarget] Object reference for orientation target '{orientationTargetKey}' is null. This will be handled gracefully.");
         return false;
+      }
+
+      if (lookTarget == null) {
+        Main.Logger.LogWarning($"[SpawnLanceAroundTarget] Object reference for look target '{lookTargetKey}' is null. Falling back to orientation target '{orientationTargetKey}'.");
+        lookTarget = orientationTarget;
       }
 
       return true;

@@ -19,9 +19,7 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
   `docs/contract-types/hold-the-line/map-overlays/`.
 - `overrides/encounterLayers/holdtheline/` - one layer per map
 - `overrides/contracts/holdtheline/` - six contracts
-- `src/Core/EncounterRules/HoldTheLine/HoldTheLineEncounterRules.cs` - random spawns only shuffle lance members around
-  their own spawner (the player drop and start points are part of the design); additional enemy lances spawn around
-  wave 1's start B, allies around the player
+- `src/Core/EncounterRules/HoldTheLine/HoldTheLineEncounterRules.cs` - keeps all column wave starts on their routes and varies `SpawnerPlayerLance` as one compact formation in a preferred 24-72m band around its authored flank (widening up to 2 steps or restoring the authored drop), facing `Spawner_Enemy_Wave1_B` and hard-excluding enabled artillery and kill-zone regions; enemy additional lances drop in compact formation in a preferred 72-168m band around `ColumnSupport` (preferring `WaveOneStartB`, or falling back to `A`/`C` when friendly artillery is active and `B` sits inside/near `Region_Kill_Zone`, facing the player, avoiding kill zone/staging/artillery and >=200m from the player with logged last-resort emergency relaxation only if needed), allies 25-100m around the player
 - `overrides/enums/ContractType.json` (10003) and the `HoldTheLine` entry in `dialogue/AllyDrop.json`
 
 ## Flow

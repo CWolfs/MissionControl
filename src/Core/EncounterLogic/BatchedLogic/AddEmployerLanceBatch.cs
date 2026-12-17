@@ -12,17 +12,34 @@ using BattleTech;
 namespace MissionControl.Logic {
   public class AddEmployerLanceBatch {
     public AddEmployerLanceBatch(EncounterRules encounterRules, string orientationTargetKey,
-      SpawnLogic.LookDirection lookDirection, float minDistance, float maxDistance, List<string> lanceTags, MLanceOverride manuallySpecifiedLance = null) {
+      SpawnLogic.LookDirection lookDirection, float minDistance, float maxDistance, List<string> lanceTags,
+      MLanceOverride manuallySpecifiedLance = null)
+      : this(encounterRules, orientationTargetKey, lookDirection, minDistance, maxDistance, lanceTags, manuallySpecifiedLance,
+        lookTargetKey: null, softAvoidTargetKeys: null, hardAvoidTargetKeys: null) { }
+
+    public AddEmployerLanceBatch(EncounterRules encounterRules, string orientationTargetKey,
+      SpawnLogic.LookDirection lookDirection, float minDistance, float maxDistance, List<string> lanceTags,
+      MLanceOverride manuallySpecifiedLance, string lookTargetKey,
+      string[] softAvoidTargetKeys, string[] hardAvoidTargetKeys) {
 
       int numberOfUnitsInLance = 4;
       string lanceGuid = Guid.NewGuid().ToString();
       List<string> unitGuids = encounterRules.GenerateGuids(numberOfUnitsInLance);
       string employerTeamGuid = EncounterRules.EMPLOYER_TEAM_ID;
       string spawnerName = $"Lance_Ally_SupportingForce_{lanceGuid}";
+      string effectiveLookTargetKey = string.IsNullOrEmpty(lookTargetKey) ? orientationTargetKey : lookTargetKey;
 
       encounterRules.EncounterLogic.Add(new AddLanceToAllyTeam(lanceGuid, unitGuids, manuallySpecifiedLance));
       encounterRules.EncounterLogic.Add(new AddLanceSpawnChunk(employerTeamGuid, lanceGuid, unitGuids, spawnerName, lanceTags, "Spawns a non-objective related ally supporting lance"));
-      encounterRules.EncounterLogic.Add(new SpawnLanceMembersAroundTarget(encounterRules, spawnerName, orientationTargetKey, lookDirection, minDistance, maxDistance));
+
+      SpawnLanceMembersAroundTarget spawnLogic = new SpawnLanceMembersAroundTarget(encounterRules, spawnerName, orientationTargetKey, effectiveLookTargetKey, lookDirection, minDistance, maxDistance);
+      if (softAvoidTargetKeys != null && softAvoidTargetKeys.Length > 0) {
+        spawnLogic.WithSoftAvoidTargetKeys(softAvoidTargetKeys);
+      }
+      if (hardAvoidTargetKeys != null && hardAvoidTargetKeys.Length > 0) {
+        spawnLogic.WithHardAvoidTargetKeys(hardAvoidTargetKeys);
+      }
+      encounterRules.EncounterLogic.Add(spawnLogic);
 
       bool useDialogue = false;
 

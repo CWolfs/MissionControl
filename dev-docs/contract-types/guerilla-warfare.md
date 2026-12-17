@@ -21,7 +21,7 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
   `docs/contract-types/guerilla-warfare/map-overlays/`.
 - `overrides/encounterLayers/guerillawarfare/` - one layer per map
 - `overrides/contracts/guerillawarfare/` - six contracts
-- `src/Core/EncounterRules/GuerillaWarfare/GuerillaWarfareEncounterRules.cs` - random spawns move each response lance 250-400m around its site; additional lances as Blackout
+- `src/Core/EncounterRules/GuerillaWarfare/GuerillaWarfareEncounterRules.cs` - keeps the player at the authored base (`Region_Extraction` coincides on all 7 maps) and varies each ordinary site response lance in a preferred 24-72m band around its own authored landing point (widening up to 2 steps or restoring the authored drop, facing its site, preserving the authored side relative to the rally, hard-excluding enabled rallies/extraction, and skipping/excluding Site C response when `Chunk_Site_C` is disabled); enemy additional lances drop in compact formation in a preferred 96-180m band around `Region_Site_B` (avoiding rallies/extraction and >=200m from the player, with logged last-resort emergency relaxation only if needed), allies 25-100m around the player
 - `overrides/enums/ContractType.json` (10004) and the `GuerillaWarfare` entry in `dialogue/AllyDrop.json`
 
 ## Flow

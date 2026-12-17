@@ -110,7 +110,13 @@ internal static class Program {
       return RunBreakingPointSuite(maps, hexGrid);
     }
     if (mode == "--encounter-rules") {
-      return RunEncounterRulesSuite(maps, hexGrid);
+      int r1 = RunEncounterRulesSuite(maps, hexGrid);
+      Console.WriteLine();
+      int r2 = CustomEncounterRulesSuite.Run(maps, hexGrid);
+      return (r1 == 0 && r2 == 0) ? 0 : 2;
+    }
+    if (mode == "--custom-encounter-rules") {
+      return CustomEncounterRulesSuite.Run(maps, hexGrid);
     }
     if (mode == "--vehicle-audit") {
       return RunVehicleAuditSuite(maps, hexGrid);
@@ -156,6 +162,9 @@ internal static class Program {
       if (RunEncounterRulesSuite(maps, hexGrid) != 0) invariantFailures++;
 
       Console.WriteLine("\n======================================================================");
+      if (CustomEncounterRulesSuite.Run(maps, hexGrid) != 0) invariantFailures++;
+
+      Console.WriteLine("\n======================================================================");
       if (RunVehicleAuditSuite(maps, hexGrid) != 0) invariantFailures++;
     }
 
@@ -176,7 +185,8 @@ internal static class Program {
     Console.WriteLine("  --compare          3-lance Legacy vs 210m vs 60m local-grid comparison across all 85 maps");
     Console.WriteLine("  --stress-lances    6-lance and 8-lance x 4/8/12-unit stress tests across all 85 maps");
     Console.WriteLine("  --breaking-point   Scaling sweep up to 60 lances (240u) / 30 lances (360u) across all 85 maps");
-    Console.WriteLine("  --encounter-rules  Real EncounterRules simulation (PlotBase, hot drops, Additional Lances)");
+    Console.WriteLine("  --encounter-rules  Real EncounterRules simulation (PlotBase, hot drops, Additional Lances) + custom types");
+    Console.WriteLine("  --custom-encounter-rules Real-map simulation of ArtilleryAssault, GuerillaWarfare, and HoldTheLine");
     Console.WriteLine("  --vehicle-audit    Mech vs Vehicle traversability & Vehicle SpawnNavigationMap audit");
     Console.WriteLine("  --inspect-local    Diagnostic audit of 60m vs 95m vs 210m local PathNodeGrid budgets");
     Console.WriteLine("  --inspect5d        Diagnostic breakdown of UpdateBuild(1) vs UpdateBuild(10000)");

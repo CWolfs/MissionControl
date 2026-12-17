@@ -39,13 +39,13 @@ dotnet build src/MissionControl.csproj
 - `BTAssetReader/BTAssetReader.Unity/` - Unity runtime reconstruction layer (`GameAssetProvider`, `RuntimeAssetCache`, `UnityMeshBuilder`, `UnityTextureBuilder`, `UnityMaterialBuilder`, plus shared procedural prop foundation & footprint utilities `PropFoundationTypes`, `PropFoundationMesh`)
 - `BTAssetReader/BTAssetReader.Tests/` - Offline verification runner validating binary decoding and every `GameData` `model.json` against `BattleTech_Data`
 - `tools/VanillaPropCatalogueGenerator/` - Offline CLI scanning classic maps (`level8`..`level83`) to auto-generate vanilla `props/` JSON definitions (`--include-urban` flag reserved for post-1.6)
-- `tools/SpawnHarness/` - Offline `.NET 8` verification and benchmarking harness that reads all 85 vanilla maps (`*_TerrainData.bin`, `*_LayerData_RaycastInfo.bin`, `designMasks/*.json`) directly from `BattleTech_Data` and tests RandomSpawns, `SpawnNavigationMap`, vehicle traversability, `EncounterRules`, and scaling sweeps (`--all`, `--compare`, `--stress-lances`, `--breaking-point`, `--encounter-rules`, `--vehicle-audit`)
+- `tools/SpawnHarness/` - Offline `.NET 8` verification and benchmarking harness that reads all 85 vanilla maps (`*_TerrainData.bin`, `*_LayerData_RaycastInfo.bin`, `designMasks/*.json`) directly from `BattleTech_Data` and tests RandomSpawns, `SpawnNavigationMap`, vehicle traversability, `EncounterRules`, and scaling sweeps (`--all`, `--compare`, `--stress-lances`, `--breaking-point`, `--encounter-rules`, `--custom-encounter-rules`, `--vehicle-audit`)
 - `src/Main.cs` - Entry point, Harmony setup
 - `Core/MissionControl.cs` - Singleton managing encounter state
 - `Core/DataManager.cs` - Loads contract type builds, configs, props
 - `Core/API.cs` - Public API for external mods
 - `Core/ContractTypeBuilders/` - Parses JSONC build files into Unity GameObjects
-- `Core/EncounterRules/` - Contract type rules (~12 types: SimpleBattle, CaptureBase, Blackout, DuoDuel, SoloDuel, etc.)
+- `Core/EncounterRules/` - Contract type rules (~16 types: vanilla contracts plus `Blackout`, `HoldTheLine`, `GuerillaWarfare`, `ArtilleryAssault`). `SpawnLanceLogic` supports opt-in hard region exclusions (`WithHardAvoidTargetKeys`), contract-disabled eligibility & sibling-chunk exclusion (`WithRequiredEnabledObjectKey`, `ExcludeSpawnerFromSpawnSession`), separate placement/facing targets, strict local distance bands (`WithStrictDistanceBand`), explicit reachability targets (`WithReachabilityTargetKey`), and formation-based enemy Additional Lances (`AdditionalLanceSpawnOptions`).
 - `Core/EncounterLogic/` - Runtime spawn, boundary, lance, objective logic
 - `Core/EncounterFactories/` - Factory pattern for creating encounter objects (PropFactory, SpawnerFactory)
 - `Core/EncounterNodes/` - Node types (Generator, Objectives, Dialogue, Dropship, CombatStates)

@@ -95,6 +95,7 @@ namespace MissionControl.Logic {
 
     public override void Run(RunPayload payload) {
       if (!GetObjectReferences()) return;
+      if (!IsLanceEligibleToMove(lance)) return;
 
       bool startedLocalSession = BeginLocalSpawnSessionIfNeeded();
       try {

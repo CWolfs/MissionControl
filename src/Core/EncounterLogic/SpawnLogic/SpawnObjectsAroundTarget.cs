@@ -102,6 +102,10 @@ namespace MissionControl.Logic {
             Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Found a null object. Skipping.'");
             continue;
           }
+          if (PathFinderManager.Instance.IsLanceExcludedFromSpawnSession(objectGo)) {
+            Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Skipping session-excluded object '{objectGo.name}'.");
+            continue;
+          }
           Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Attempting for '{objectGo.name}'");
 
           string objectKey = (objectKeys.Count > i) ? objectKeys[i] : "INVALID";
@@ -115,6 +119,10 @@ namespace MissionControl.Logic {
           }
 
           GameObject orientationTarget = orientationTargets[orientationTargetKey];
+          if (PathFinderManager.Instance.IsLanceExcludedFromSpawnSession(orientationTarget)) {
+            Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Skipping object '{objectGo.name}' because orientation target '{orientationTarget.name}' is session-excluded.");
+            continue;
+          }
           Main.Logger.LogDebug($"[SpawnObjectsAroundTarget] Using orientation target key '{orientationTargetKey}' and Go name '{orientationTarget.transform.name}'");
 
           SpawnObjectAroundTarget(objectGo, orientationTarget);
@@ -277,9 +285,9 @@ namespace MissionControl.Logic {
       EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
       if (encounterLayerData == null) return;
 
-      UnitSpawnPointGameLogic[] unitSpawns = encounterLayerData.GetComponentsInChildren<UnitSpawnPointGameLogic>();
+      UnitSpawnPointGameLogic[] unitSpawns = PathFinderManager.GetUnitSpawnPointsForOccupancyCheck(encounterLayerData);
       foreach (UnitSpawnPointGameLogic unitSpawn in unitSpawns) {
-        if (unitSpawn == null) continue;
+        if (unitSpawn == null || !unitSpawn.gameObject.activeInHierarchy) continue;
         GameObject go = unitSpawn.gameObject;
         cachedSpawnRawPositions[go] = go.transform.position;
         cachedSpawnSnappedPositions[go] = go.transform.position.GetClosestHexLerpedPointOnGrid();

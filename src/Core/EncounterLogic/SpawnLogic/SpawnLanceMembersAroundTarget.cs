@@ -39,6 +39,7 @@ namespace MissionControl.Logic {
 
     public override void Run(RunPayload payload) {
       if (!GetObjectReferences()) return;
+      if (!IsLanceEligibleToMove(lance)) return;
 
       bool startedLocalSession = BeginLocalSpawnSessionIfNeeded();
       try {
@@ -161,6 +162,7 @@ namespace MissionControl.Logic {
             for (int i = 0; i < ringCandidates.Count && nextMember < profileSpawns.Count && probeBudget > 0; i++) {
               Vector3 hex = ringCandidates[i];
               if (!tried.Add(hex)) continue;
+              if (IsCandidateHardExcluded(hex, spacingContext)) continue;
               if (IsTooCloseToPlacedHexes(hex, placed)) continue;
 
               GameObject sp = profileSpawns[nextMember];
@@ -214,6 +216,7 @@ namespace MissionControl.Logic {
               for (int i = 0; i < ringCandidates.Count && nextMember < profileSpawns.Count && probeBudget > 0; i++) {
                 Vector3 hex = ringCandidates[i];
                 if (!tried.Add(hex)) continue;
+                if (IsCandidateHardExcluded(hex, spacingContext)) continue;
                 if (IsTooCloseToPlacedHexes(hex, placed)) continue;
 
                 GameObject sp = profileSpawns[nextMember];

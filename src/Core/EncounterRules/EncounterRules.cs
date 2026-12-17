@@ -35,6 +35,13 @@ namespace MissionControl.Rules {
     public List<LogicBlock> EncounterLogic { get; private set; } = new List<LogicBlock>();
     public Dictionary<string, GameObject> ObjectLookup { get; private set; } = new Dictionary<string, GameObject>();
     public List<string> ObjectReferenceQueue { get; private set; } = new List<string>();
+    private readonly HashSet<GameObject> excludedSpawners = new HashSet<GameObject>();
+
+    protected void ExcludeSpawnerFromSpawnSession(GameObject spawnerGo) {
+      if (spawnerGo != null) {
+        excludedSpawners.Add(spawnerGo);
+      }
+    }
 
     public EncounterState State { get; protected set; } = EncounterState.NOT_STARTED;
 
@@ -159,6 +166,9 @@ namespace MissionControl.Rules {
         Stopwatch sceneManipSw = Stopwatch.StartNew();
         int blockCount = 0;
         PathFinderManager.Instance.BeginSpawnSession();
+        foreach (GameObject excludedSpawner in excludedSpawners) {
+          PathFinderManager.Instance.ExcludeLanceFromSpawnSession(excludedSpawner);
+        }
         try {
           foreach (SceneManipulationLogic sceneManipulationLogic in logicBlocks) {
             PathFinderManager.InvalidateSpawnPointCache();
@@ -330,10 +340,50 @@ namespace MissionControl.Rules {
       return plotGO;
     }
 
+    protected static bool IsEncounterObjectEnabled(GameObject go) {
+      if (go == null) return false;
+
+      EncounterObjectGameLogic obj = go.GetComponent<EncounterObjectGameLogic>();
+      if (obj != null && obj.IsState(EncounterObjectStatus.Finished)) return false;
+
+      Transform current = go.transform;
+      while (current != null) {
+        EncounterChunkGameLogic chunk = current.GetComponent<EncounterChunkGameLogic>();
+        if (chunk != null) {
+          if (chunk.IsState(EncounterObjectStatus.Finished)
+              || chunk.startingStatus == EncounterObjectStatus.Finished
+              || chunk.startingStatus == EncounterObjectStatus.ControlledByContract) {
+            return false;
+          }
+        }
+        if (current.GetComponent<EncounterLayerData>() != null) break;
+        current = current.parent;
+      }
+
+      return true;
+    }
+
+    protected sealed class AdditionalLanceSpawnOptions {
+      public bool UseEnemyFormationSpawn { get; set; } = false;
+      public string EnemyLookTargetKey { get; set; } = null;
+      public string[] EnemySoftAvoidTargetKeys { get; set; } = null;
+      public string[] EnemyHardAvoidTargetKeys { get; set; } = null;
+      public string AllyLookTargetKey { get; set; } = null;
+      public string[] AllySoftAvoidTargetKeys { get; set; } = null;
+      public string[] AllyHardAvoidTargetKeys { get; set; } = null;
+    }
+
     protected void BuildAdditionalLances(string enemyOrientationTargetKey, SpawnLogic.LookDirection enemyLookDirection,
       string allyOrientationKey, SpawnLogic.LookDirection allyLookDirection, float mustBeBeyondDistance, float mustBeWithinDistance) {
 
-      BuildAdditionalLances(enemyOrientationTargetKey, enemyLookDirection, 100f, 400f, allyOrientationKey, allyLookDirection, mustBeBeyondDistance, mustBeWithinDistance);
+      BuildAdditionalLances(enemyOrientationTargetKey, enemyLookDirection, 100f, 400f, allyOrientationKey, allyLookDirection, mustBeBeyondDistance, mustBeWithinDistance, null);
+    }
+
+    protected void BuildAdditionalLances(string enemyOrientationTargetKey, SpawnLogic.LookDirection enemyLookDirection, float mustBeBeyondDistanceOfTarget, float mustBeWithinDistanceOfTarget,
+      string allyOrientationKey, SpawnLogic.LookDirection allyLookDirection, float mustBeBeyondDistance, float mustBeWithinDistance) {
+
+      BuildAdditionalLances(enemyOrientationTargetKey, enemyLookDirection, mustBeBeyondDistanceOfTarget, mustBeWithinDistanceOfTarget,
+        allyOrientationKey, allyLookDirection, mustBeBeyondDistance, mustBeWithinDistance, null);
     }
 
     /*
@@ -343,7 +393,8 @@ namespace MissionControl.Rules {
       - API override - a caller specifies the lance count and LanceOverrides
     */
     protected void BuildAdditionalLances(string enemyOrientationTargetKey, SpawnLogic.LookDirection enemyLookDirection, float mustBeBeyondDistanceOfTarget, float mustBeWithinDistanceOfTarget,
-      string allyOrientationKey, SpawnLogic.LookDirection allyLookDirection, float mustBeBeyondDistance, float mustBeWithinDistance) {
+      string allyOrientationKey, SpawnLogic.LookDirection allyLookDirection, float mustBeBeyondDistance, float mustBeWithinDistance,
+      AdditionalLanceSpawnOptions options) {
 
       Main.Logger.Log($"[{this.GetType().Name}] Building additional lance rules");
 
@@ -411,10 +462,12 @@ namespace MissionControl.Rules {
 
               Main.Logger.Log($"[{this.GetType().Name}] Using contract-specific settings override for contract '{MissionControl.Instance.CurrentContract.Name}'. Resolved Enemy lance will be '{lanceOverride.LanceKey}'.");
               new AddTargetLanceWithDestroyObjectiveBatch(this, enemyOrientationTargetKey, enemyLookDirection, mustBeBeyondDistanceOfTarget, mustBeWithinDistanceOfTarget,
-                objectiveName, objectivePriority--, isPrimaryObjective, displayToUser, showObjectiveOnLanceDetected, excludeFromAutocomplete, lanceTags, lanceOverride);
+                objectiveName, objectivePriority--, isPrimaryObjective, displayToUser, showObjectiveOnLanceDetected, excludeFromAutocomplete, lanceTags, lanceOverride,
+                options?.UseEnemyFormationSpawn ?? false, options?.EnemyLookTargetKey, options?.EnemySoftAvoidTargetKeys, options?.EnemyHardAvoidTargetKeys);
             } else {
               new AddTargetLanceWithDestroyObjectiveBatch(this, enemyOrientationTargetKey, enemyLookDirection, mustBeBeyondDistanceOfTarget, mustBeWithinDistanceOfTarget,
-                $"Destroy {{TEAM_TAR.FactionDef.Demonym}} Support Lance {i}", objectivePriority--, isPrimaryObjective, displayToUser, showObjectiveOnLanceDetected, excludeFromAutocomplete, lanceTags);
+                $"Destroy {{TEAM_TAR.FactionDef.Demonym}} Support Lance {i}", objectivePriority--, isPrimaryObjective, displayToUser, showObjectiveOnLanceDetected, excludeFromAutocomplete, lanceTags,
+                null, options?.UseEnemyFormationSpawn ?? false, options?.EnemyLookTargetKey, options?.EnemySoftAvoidTargetKeys, options?.EnemyHardAvoidTargetKeys);
             }
           }
         }
@@ -462,9 +515,11 @@ namespace MissionControl.Rules {
             MLanceOverride lanceOverride = manuallySpecifiedLanceOverrides[i - 1];
 
             Main.Logger.Log($"[{this.GetType().Name}] Using contract-specific settings override for contract '{MissionControl.Instance.CurrentContract.Name}'. Resolved Ally lance will be '{lanceOverride.LanceKey}'.");
-            new AddEmployerLanceBatch(this, allyOrientationKey, allyLookDirection, mustBeBeyondDistance, mustBeWithinDistance, lanceTags, lanceOverride);
+            new AddEmployerLanceBatch(this, allyOrientationKey, allyLookDirection, mustBeBeyondDistance, mustBeWithinDistance, lanceTags, lanceOverride,
+              options?.AllyLookTargetKey, options?.AllySoftAvoidTargetKeys, options?.AllyHardAvoidTargetKeys);
           } else {
-            new AddEmployerLanceBatch(this, allyOrientationKey, allyLookDirection, mustBeBeyondDistance, mustBeWithinDistance, lanceTags);
+            new AddEmployerLanceBatch(this, allyOrientationKey, allyLookDirection, mustBeBeyondDistance, mustBeWithinDistance, lanceTags,
+              null, options?.AllyLookTargetKey, options?.AllySoftAvoidTargetKeys, options?.AllyHardAvoidTargetKeys);
           }
         }
       }

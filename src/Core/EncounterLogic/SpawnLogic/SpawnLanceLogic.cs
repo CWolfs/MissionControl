@@ -19,6 +19,12 @@ namespace MissionControl.Logic {
     };
     protected float minDistanceToSpawnFromInvalidSpawn = 10f;
     private List<string> softAvoidTargetKeys;
+    private List<string> hardAvoidTargetKeys;
+    private float hardAvoidRegionMargin = 24f;
+    private string requiredEnabledObjectKey;
+    private string reachabilityTargetKey;
+    protected int maxWidenStepsOverride = -1;
+    protected bool disallowClosestToBandFallback = false;
 
     public SpawnLanceLogic(EncounterRules encounterRules) : base(encounterRules) { }
 
@@ -33,6 +39,61 @@ namespace MissionControl.Logic {
         }
       }
       return this;
+    }
+
+    public SpawnLanceLogic WithHardAvoidTargetKeys(params string[] targetKeys) {
+      if (targetKeys == null || targetKeys.Length == 0) return this;
+      if (hardAvoidTargetKeys == null) {
+        hardAvoidTargetKeys = new List<string>(targetKeys.Length);
+      }
+      for (int i = 0; i < targetKeys.Length; i++) {
+        if (!string.IsNullOrEmpty(targetKeys[i]) && !hardAvoidTargetKeys.Contains(targetKeys[i])) {
+          hardAvoidTargetKeys.Add(targetKeys[i]);
+        }
+      }
+      return this;
+    }
+
+    public SpawnLanceLogic WithRequiredEnabledObjectKey(string objectKey) {
+      requiredEnabledObjectKey = objectKey;
+      return this;
+    }
+
+    public SpawnLanceLogic WithReachabilityTargetKey(string targetKey) {
+      reachabilityTargetKey = targetKey;
+      return this;
+    }
+
+    public SpawnLanceLogic WithStrictDistanceBand(int maxWidenSteps) {
+      maxWidenStepsOverride = Math.Max(0, maxWidenSteps);
+      disallowClosestToBandFallback = true;
+      return this;
+    }
+
+    protected bool IsLanceEligibleToMove(GameObject lance) {
+      if (lance == null) return false;
+      if (PathFinderManager.Instance.IsLanceExcludedFromSpawnSession(lance)) {
+        Main.LogDebug($"[{this.GetType().Name}] Skipping session-excluded lance '{lance.name}'.");
+        return false;
+      }
+
+      EncounterObjectGameLogic lanceObj = lance.GetComponent<EncounterObjectGameLogic>();
+      if (lanceObj != null && IsEffectivelyFinished(lanceObj)) {
+        Main.LogDebug($"[{this.GetType().Name}] Skipping contract-disabled or finished lance '{lance.name}'.");
+        return false;
+      }
+
+      if (!string.IsNullOrEmpty(requiredEnabledObjectKey)) {
+        if (this.EncounterRules?.ObjectLookup == null
+            || !this.EncounterRules.ObjectLookup.TryGetValue(requiredEnabledObjectKey, out GameObject requiredGo)
+            || requiredGo == null
+            || IsEffectivelyFinished(requiredGo.GetComponent<EncounterObjectGameLogic>())) {
+          Main.LogDebug($"[{this.GetType().Name}] Skipping lance '{lance.name}' because required object '{requiredEnabledObjectKey}' is disabled or missing.");
+          return false;
+        }
+      }
+
+      return true;
     }
 
     protected bool BeginLocalSpawnSessionIfNeeded() {
@@ -51,6 +112,15 @@ namespace MissionControl.Logic {
       SpawnLanceAnywhere spawnAnywhere = new SpawnLanceAnywhere(EncounterRules, lanceKey, orientationTargetKey);
       if (softAvoidTargetKeys != null && softAvoidTargetKeys.Count > 0) {
         spawnAnywhere.WithSoftAvoidTargetKeys(softAvoidTargetKeys.ToArray());
+      }
+      if (hardAvoidTargetKeys != null && hardAvoidTargetKeys.Count > 0) {
+        spawnAnywhere.WithHardAvoidTargetKeys(hardAvoidTargetKeys.ToArray());
+      }
+      if (!string.IsNullOrEmpty(reachabilityTargetKey)) {
+        spawnAnywhere.WithReachabilityTargetKey(reachabilityTargetKey);
+      }
+      if (!string.IsNullOrEmpty(requiredEnabledObjectKey)) {
+        spawnAnywhere.WithRequiredEnabledObjectKey(requiredEnabledObjectKey);
       }
       spawnAnywhere.Run(payload);
     }
@@ -122,12 +192,16 @@ namespace MissionControl.Logic {
 
       string effectiveLookTargetKey = !string.IsNullOrEmpty(fallbackLookTargetKey) ? fallbackLookTargetKey : orientationTargetKey;
       if (lance != null && lance.activeInHierarchy && !string.IsNullOrEmpty(effectiveLookTargetKey)) {
-        if (fallbackLookDirection == LookDirection.AWAY_FROM_TARGET) {
-          LookAwayFromTarget lookAwayFromTarget = new LookAwayFromTarget(this.EncounterRules, lanceKey, effectiveLookTargetKey, true);
-          lookAwayFromTarget.Run(payload);
-        } else {
-          LookAtTarget lookAtTarget = new LookAtTarget(this.EncounterRules, lanceKey, effectiveLookTargetKey, true);
-          lookAtTarget.Run(payload);
+        GameObject lookTargetGo = null;
+        this.EncounterRules?.ObjectLookup?.TryGetValue(effectiveLookTargetKey, out lookTargetGo);
+        if (lookTargetGo != null && !AreTransformsRelated(lookTargetGo, lance)) {
+          if (fallbackLookDirection == LookDirection.AWAY_FROM_TARGET) {
+            LookAwayFromTarget lookAwayFromTarget = new LookAwayFromTarget(this.EncounterRules, lanceKey, effectiveLookTargetKey, true);
+            lookAwayFromTarget.Run(payload);
+          } else {
+            LookAtTarget lookAtTarget = new LookAtTarget(this.EncounterRules, lanceKey, effectiveLookTargetKey, true);
+            lookAtTarget.Run(payload);
+          }
         }
       }
     }
@@ -143,6 +217,7 @@ namespace MissionControl.Logic {
       CombatGameState combatState = UnityGameInstance.BattleTechGame.Combat;
       EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
       List<Vector3> candidateAnchors = new List<Vector3>();
+      bool isHostile = IsLanceHostileToPlayer(lance, lanceKey);
 
       Vector3 actualPlayerPos = Vector3.zero;
       Vector3 validPlayerAnchor = Vector3.zero;
@@ -157,7 +232,10 @@ namespace MissionControl.Logic {
       Vector3 actualOrientationPos = Vector3.zero;
       Vector3 validOrientationAnchor = Vector3.zero;
       bool hasValidOrientationAnchor = false;
-      if (this.EncounterRules.ObjectLookup.TryGetValue(orientationTargetKey, out GameObject orientationTarget) && orientationTarget != null) {
+      GameObject orientationTarget = null;
+      if (!string.IsNullOrEmpty(orientationTargetKey)
+          && this.EncounterRules.ObjectLookup.TryGetValue(orientationTargetKey, out orientationTarget)
+          && orientationTarget != null) {
         actualOrientationPos = orientationTarget.transform.position.GetClosestHexLerpedPointOnGrid();
         hasValidOrientationAnchor = TryFindVerifiedAnchor(orientationTarget, $"FallbackAnchor.{orientationTarget.name}", encounterLayerData, verifiedPlayerTarget, out validOrientationAnchor);
         if (hasValidOrientationAnchor) {
@@ -165,9 +243,12 @@ namespace MissionControl.Logic {
         }
       }
 
-      if (hasValidPlayerAnchor && !candidateAnchors.Contains(validPlayerAnchor)) {
+      // Never centre a hostile fallback search directly on the player anchor when avoiding player hot-drops
+      if (!isHostile && hasValidPlayerAnchor && !candidateAnchors.Contains(validPlayerAnchor)) {
         candidateAnchors.Add(validPlayerAnchor);
       }
+
+      CandidateSpacingContext spacingContext = BuildCandidateSpacingContext(lance, lanceKey, orientationTarget, orientationTargetKey);
 
       Vector3 verifiedOrientationTarget = hasValidOrientationAnchor ? validOrientationAnchor : actualOrientationPos;
       bool isPlayerLance = IsLancePlayerLance(lanceKey);
@@ -196,7 +277,7 @@ namespace MissionControl.Logic {
         foreach (Vector3 anchor in candidateAnchors) {
           if (!scanCenters.Contains(anchor)) scanCenters.Add(anchor);
         }
-        if (reachabilityTarget != Vector3.zero && !scanCenters.Contains(reachabilityTarget)) {
+        if (!isHostile && reachabilityTarget != Vector3.zero && !scanCenters.Contains(reachabilityTarget)) {
           scanCenters.Add(reachabilityTarget);
         }
         if (!restrictToTargetArea && hasBoundaryRect) {
@@ -204,102 +285,171 @@ namespace MissionControl.Logic {
           if (!scanCenters.Contains(boundaryCenter)) scanCenters.Add(boundaryCenter);
         }
 
-        int nextMemberIdx = 0;
-        HashSet<Vector3> visitedHexes = new HashSet<Vector3>();
-        int ringTerrainProbeBudget = MAX_RING_FALLBACK_TERRAIN_PROBES;
-        int ringPathfindBudget = MAX_RING_FALLBACK_PATHFIND_CHECKS;
+        if (TryPlaceGeneratedFallbackWithContext(
+          combatState, encounterLayerData, lance, spawnPoints, scanCenters, restrictToTargetArea, hasBoundaryRect, boundaryRect,
+          reachabilityTarget, secondaryReachabilityTarget, spacingContext, enforceHardExclusions: true, enforceHardPlayerClearance: true)) {
+          committed = true;
+          return true;
+        }
 
-        for (int centerIdx = 0; centerIdx < scanCenters.Count; centerIdx++) {
-          if (ringTerrainProbeBudget <= 0 || ringPathfindBudget <= 0) break;
+        // Last-resort emergency relaxation only on the final unrestricted fallback (preserve 200m player clearance if possible)
+        if (!restrictToTargetArea && spacingContext != null && spacingContext.HasHardExclusions) {
+          Main.Logger.LogWarning($"[{this.GetType().Name}] Generated lance '{lanceKey}' exhausted strict hard-exclusion fallback. Attempting emergency relaxation while preserving player clearance.");
+          StageLanceOffMap(lance, spawnPoints, offMapStaging);
+          if (TryPlaceGeneratedFallbackWithContext(
+            combatState, encounterLayerData, lance, spawnPoints, scanCenters, restrictToTargetArea: false, hasBoundaryRect, boundaryRect,
+            reachabilityTarget, secondaryReachabilityTarget, spacingContext, enforceHardExclusions: false, enforceHardPlayerClearance: true)) {
+            committed = true;
+            return true;
+          }
 
-          Vector3 center = scanCenters[centerIdx];
-          int centersRemaining = scanCenters.Count - centerIdx;
-          int centerTerrainBudget = Math.Max(1, ringTerrainProbeBudget / centersRemaining);
-          int centerPathfindBudget = Math.Max(1, ringPathfindBudget / centersRemaining);
-          int terrainBefore = centerTerrainBudget;
-          int pathfindBefore = centerPathfindBudget;
-
-          List<Vector3> ringHexes = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(center, 20);
-          ringHexes.Sort((a, b) => (a - center).sqrMagnitude.CompareTo((b - center).sqrMagnitude));
-          bool done = TryCollectFallbackHexes(combatState, encounterLayerData, spawnPoints, ref nextMemberIdx, ringHexes, visitedHexes, reachabilityTarget, secondaryReachabilityTarget, ref centerTerrainBudget, ref centerPathfindBudget);
-          ringTerrainProbeBudget -= (terrainBefore - centerTerrainBudget);
-          ringPathfindBudget -= (pathfindBefore - centerPathfindBudget);
-          if (done) {
-            SetLanceRootPreservingChildren(lance, spawnPoints[0].transform.position, spawnPoints);
-            if (TryComputeInBoundsLanceCentroid(lance, encounterLayerData, out Vector3 fallbackCentroid)) {
-              PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, fallbackCentroid);
-            }
+          Main.Logger.LogWarning($"[{this.GetType().Name}] Generated lance '{lanceKey}' exhausted player-clearance fallback. Attempting final unconstrained emergency placement.");
+          StageLanceOffMap(lance, spawnPoints, offMapStaging);
+          if (TryPlaceGeneratedFallbackWithContext(
+            combatState, encounterLayerData, lance, spawnPoints, scanCenters, restrictToTargetArea: false, hasBoundaryRect, boundaryRect,
+            reachabilityTarget, secondaryReachabilityTarget, spacingContext: null, enforceHardExclusions: false, enforceHardPlayerClearance: false)) {
             committed = true;
             return true;
           }
         }
 
-        if (!restrictToTargetArea && hasBoundaryRect) {
-          List<Vector3> allBoundaryHexes = EnumerateBoundaryHexes(combatState.HexGrid, boundaryRect);
-          if (allBoundaryHexes.Count > 0) {
-            int terrainProbeBudget = MAX_BOUNDARY_FALLBACK_TERRAIN_PROBES;
-            int boundaryPathfindBudget = MAX_BOUNDARY_FALLBACK_PATHFIND_CHECKS;
-            int step = PickCoprimeStep(allBoundaryHexes.Count);
-            int idx = 0;
-
-            for (int probed = 0; probed < allBoundaryHexes.Count && terrainProbeBudget > 0 && boundaryPathfindBudget > 0 && nextMemberIdx < spawnPoints.Count; probed++) {
-              Vector3 hex = allBoundaryHexes[idx].GetClosestHexLerpedPointOnGrid();
-              idx = (idx + step) % allBoundaryHexes.Count;
-
-              if (!visitedHexes.Add(hex)) continue;
-              if (!encounterLayerData.IsInEncounterBounds(hex)) continue;
-
-              terrainProbeBudget--;
-              if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
-
-              GameObject spawnPoint = spawnPoints[nextMemberIdx];
-              if (hex.IsTooCloseToAnotherSpawn(spawnPoint)) continue;
-
-              if (!IsFallbackHexReachable(spawnPoint, hex, reachabilityTarget, secondaryReachabilityTarget, ref boundaryPathfindBudget)) continue;
-
-              spawnPoint.transform.position = hex;
-              nextMemberIdx++;
-
-              if (nextMemberIdx < spawnPoints.Count && terrainProbeBudget > 0 && boundaryPathfindBudget > 0) {
-                // Once we find a reachable landmass, check immediate surrounding hexes first for the rest of the lance
-                int localTerrainBudget = Math.Min(terrainProbeBudget, 60);
-                int localPathfindBudget = Math.Min(boundaryPathfindBudget, 24);
-                List<Vector3> localHexes = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(hex, 5);
-                localHexes.Sort((a, b) => (a - hex).sqrMagnitude.CompareTo((b - hex).sqrMagnitude));
-                int terrainBefore = localTerrainBudget;
-                int pathfindBefore = localPathfindBudget;
-                bool done = TryCollectFallbackHexes(combatState, encounterLayerData, spawnPoints, ref nextMemberIdx, localHexes, visitedHexes, reachabilityTarget, secondaryReachabilityTarget, ref localTerrainBudget, ref localPathfindBudget);
-                terrainProbeBudget -= (terrainBefore - localTerrainBudget);
-                boundaryPathfindBudget -= (pathfindBefore - localPathfindBudget);
-                if (done) {
-                  SetLanceRootPreservingChildren(lance, spawnPoints[0].transform.position, spawnPoints);
-                  if (TryComputeInBoundsLanceCentroid(lance, encounterLayerData, out Vector3 fallbackCentroid)) {
-                    PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, fallbackCentroid);
-                  }
-                  committed = true;
-                  return true;
-                }
-              }
-            }
-
-            if (nextMemberIdx >= spawnPoints.Count) {
-              SetLanceRootPreservingChildren(lance, spawnPoints[0].transform.position, spawnPoints);
-              if (TryComputeInBoundsLanceCentroid(lance, encounterLayerData, out Vector3 fallbackCentroid)) {
-                PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, fallbackCentroid);
-              }
-              committed = true;
-              return true;
-            }
-          }
-        }
-
-        Main.Logger.LogError($"[{this.GetType().Name}] Could not place generated lance '{lanceKey}' on distinct reachable in-bounds hexes ({nextMemberIdx}/{spawnPoints.Count} placed).");
+        Main.Logger.LogError($"[{this.GetType().Name}] Could not place generated lance '{lanceKey}' on distinct reachable in-bounds hexes.");
         return false;
       } finally {
         if (!committed) {
           RestoreSpawnPositions(lance);
         }
       }
+    }
+
+    private bool TryPlaceGeneratedFallbackWithContext(
+      CombatGameState combatState,
+      EncounterLayerData encounterLayerData,
+      GameObject lance,
+      List<GameObject> spawnPoints,
+      List<Vector3> scanCenters,
+      bool restrictToTargetArea,
+      bool hasBoundaryRect,
+      Rect boundaryRect,
+      Vector3 reachabilityTarget,
+      Vector3 secondaryReachabilityTarget,
+      CandidateSpacingContext spacingContext,
+      bool enforceHardExclusions,
+      bool enforceHardPlayerClearance
+    ) {
+      int nextMemberIdx = 0;
+      HashSet<Vector3> visitedHexes = new HashSet<Vector3>();
+      int ringTerrainProbeBudget = MAX_RING_FALLBACK_TERRAIN_PROBES;
+      int ringPathfindBudget = MAX_RING_FALLBACK_PATHFIND_CHECKS;
+
+      for (int centerIdx = 0; centerIdx < scanCenters.Count; centerIdx++) {
+        if (ringTerrainProbeBudget <= 0 || ringPathfindBudget <= 0) break;
+
+        Vector3 center = scanCenters[centerIdx];
+        int centersRemaining = scanCenters.Count - centerIdx;
+        int centerTerrainBudget = Math.Max(1, ringTerrainProbeBudget / centersRemaining);
+        int centerPathfindBudget = Math.Max(1, ringPathfindBudget / centersRemaining);
+        int terrainBefore = centerTerrainBudget;
+        int pathfindBefore = centerPathfindBudget;
+
+        List<Vector3> ringHexes = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(center, 20);
+        ringHexes.Sort((a, b) => (a - center).sqrMagnitude.CompareTo((b - center).sqrMagnitude));
+        bool done = TryCollectFallbackHexes(combatState, encounterLayerData, spawnPoints, ref nextMemberIdx, ringHexes, visitedHexes, reachabilityTarget, secondaryReachabilityTarget, ref centerTerrainBudget, ref centerPathfindBudget, spacingContext, enforceHardExclusions, enforceHardPlayerClearance);
+        ringTerrainProbeBudget -= (terrainBefore - centerTerrainBudget);
+        ringPathfindBudget -= (pathfindBefore - centerPathfindBudget);
+        if (done) {
+          SetLanceRootPreservingChildren(lance, spawnPoints[0].transform.position, spawnPoints);
+          if (TryComputeInBoundsLanceCentroid(lance, encounterLayerData, out Vector3 fallbackCentroid)) {
+            PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, fallbackCentroid);
+          }
+          return true;
+        }
+      }
+
+      if (!restrictToTargetArea && hasBoundaryRect) {
+        List<Vector3> allBoundaryHexes = EnumerateBoundaryHexes(combatState.HexGrid, boundaryRect);
+        if (allBoundaryHexes.Count > 0) {
+          int terrainProbeBudget = MAX_BOUNDARY_FALLBACK_TERRAIN_PROBES;
+          int boundaryPathfindBudget = MAX_BOUNDARY_FALLBACK_PATHFIND_CHECKS;
+          int step = PickCoprimeStep(allBoundaryHexes.Count);
+          int idx = 0;
+
+          for (int probed = 0; probed < allBoundaryHexes.Count && terrainProbeBudget > 0 && boundaryPathfindBudget > 0 && nextMemberIdx < spawnPoints.Count; probed++) {
+            Vector3 hex = allBoundaryHexes[idx].GetClosestHexLerpedPointOnGrid();
+            idx = (idx + step) % allBoundaryHexes.Count;
+
+            if (!visitedHexes.Add(hex)) continue;
+            if (!encounterLayerData.IsInEncounterBounds(hex)) continue;
+            if (IsFallbackHexHardExcluded(hex, spacingContext, enforceHardExclusions, enforceHardPlayerClearance)) continue;
+
+            terrainProbeBudget--;
+            if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
+
+            GameObject spawnPoint = spawnPoints[nextMemberIdx];
+            if (hex.IsTooCloseToAnotherSpawn(spawnPoint)) continue;
+
+            if (!IsFallbackHexReachable(spawnPoint, hex, reachabilityTarget, secondaryReachabilityTarget, ref boundaryPathfindBudget)) continue;
+
+            spawnPoint.transform.position = hex;
+            nextMemberIdx++;
+
+            if (nextMemberIdx < spawnPoints.Count && terrainProbeBudget > 0 && boundaryPathfindBudget > 0) {
+              // Once we find a reachable landmass, check immediate surrounding hexes first for the rest of the lance
+              int localTerrainBudget = Math.Min(terrainProbeBudget, 60);
+              int localPathfindBudget = Math.Min(boundaryPathfindBudget, 24);
+              List<Vector3> localHexes = combatState.HexGrid.GetGridPointsAroundPointWithinRadius(hex, 5);
+              localHexes.Sort((a, b) => (a - hex).sqrMagnitude.CompareTo((b - hex).sqrMagnitude));
+              int terrainBefore = localTerrainBudget;
+              int pathfindBefore = localPathfindBudget;
+              bool done = TryCollectFallbackHexes(combatState, encounterLayerData, spawnPoints, ref nextMemberIdx, localHexes, visitedHexes, reachabilityTarget, secondaryReachabilityTarget, ref localTerrainBudget, ref localPathfindBudget, spacingContext, enforceHardExclusions, enforceHardPlayerClearance);
+              terrainProbeBudget -= (terrainBefore - localTerrainBudget);
+              boundaryPathfindBudget -= (pathfindBefore - localPathfindBudget);
+              if (done) {
+                SetLanceRootPreservingChildren(lance, spawnPoints[0].transform.position, spawnPoints);
+                if (TryComputeInBoundsLanceCentroid(lance, encounterLayerData, out Vector3 fallbackCentroid)) {
+                  PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, fallbackCentroid);
+                }
+                return true;
+              }
+            }
+          }
+
+          if (nextMemberIdx >= spawnPoints.Count) {
+            SetLanceRootPreservingChildren(lance, spawnPoints[0].transform.position, spawnPoints);
+            if (TryComputeInBoundsLanceCentroid(lance, encounterLayerData, out Vector3 fallbackCentroid)) {
+              PathFinderManager.Instance.RecordPlacedLanceAnchor(lance, fallbackCentroid);
+            }
+            return true;
+          }
+        }
+      }
+
+      return false;
+    }
+
+    private static bool IsFallbackHexHardExcluded(
+      Vector3 hex,
+      CandidateSpacingContext spacingContext,
+      bool enforceHardExclusions,
+      bool enforceHardPlayerClearance
+    ) {
+      if (spacingContext == null) return false;
+      if (enforceHardPlayerClearance && spacingContext.HardPlayerMinDistSqr > 0f && spacingContext.PlayerPoints != null && spacingContext.PlayerPoints.Count > 0) {
+        if (GetMinFlatDistSqr(hex, spacingContext.PlayerPoints) < spacingContext.HardPlayerMinDistSqr) {
+          return true;
+        }
+      }
+      if (enforceHardExclusions && spacingContext.HardExclusions != null) {
+        for (int i = 0; i < spacingContext.HardExclusions.Count; i++) {
+          HardClearanceZone zone = spacingContext.HardExclusions[i];
+          float dx = hex.x - zone.Center.x;
+          float dz = hex.z - zone.Center.z;
+          if ((dx * dx) + (dz * dz) < zone.RadiusSqr) {
+            return true;
+          }
+        }
+      }
+      return false;
     }
 
     private bool IsFallbackHexReachable(
@@ -471,7 +621,10 @@ namespace MissionControl.Logic {
       Vector3 reachabilityTarget,
       Vector3 secondaryReachabilityTarget,
       ref int remainingTerrainProbeBudget,
-      ref int remainingPathfindBudget
+      ref int remainingPathfindBudget,
+      CandidateSpacingContext spacingContext = null,
+      bool enforceHardExclusions = true,
+      bool enforceHardPlayerClearance = true
     ) {
       foreach (Vector3 rawPoint in candidatePoints) {
         if (nextMemberIdx >= spawnPoints.Count) return true;
@@ -480,6 +633,7 @@ namespace MissionControl.Logic {
         Vector3 hex = rawPoint.GetClosestHexLerpedPointOnGrid();
         if (!visitedHexes.Add(hex)) continue;
         if (!encounterLayerData.IsInEncounterBounds(hex)) continue;
+        if (IsFallbackHexHardExcluded(hex, spacingContext, enforceHardExclusions, enforceHardPlayerClearance)) continue;
 
         remainingTerrainProbeBudget--;
         if (!PathFinderManager.Instance.IsCellValidDrySpawn(combatState, hex)) continue;
@@ -558,9 +712,24 @@ namespace MissionControl.Logic {
       EncounterLayerData encounterLayerData = MissionControl.Instance.EncounterLayerData;
       bool isPlayerLance = IsLancePlayerLance(lanceKey);
 
+      Vector3 explicitReachTarget = Vector3.zero;
+      if (!string.IsNullOrEmpty(reachabilityTargetKey)
+          && this.EncounterRules?.ObjectLookup != null
+          && this.EncounterRules.ObjectLookup.TryGetValue(reachabilityTargetKey, out GameObject reachGo)
+          && reachGo != null) {
+        explicitReachTarget = ResolveVerifiedOrientationTargetPosition(reachGo, $"Reachability.{reachGo.name}");
+      }
+
       if (isPlayerLance) {
         if (orientationTargetPosition != Vector3.zero) {
           primaryTarget = orientationTargetPosition;
+          secondaryTarget = (explicitReachTarget != Vector3.zero && explicitReachTarget.DistanceFlat(orientationTargetPosition) > 1f)
+            ? (Vector3?)explicitReachTarget
+            : null;
+          return true;
+        }
+        if (explicitReachTarget != Vector3.zero) {
+          primaryTarget = explicitReachTarget;
           secondaryTarget = null;
           return true;
         }
@@ -578,13 +747,18 @@ namespace MissionControl.Logic {
 
       if (orientationTargetPosition != Vector3.zero) {
         primaryTarget = orientationTargetPosition;
-        secondaryTarget = (playerTarget != Vector3.zero && playerTarget.DistanceFlat(orientationTargetPosition) > 1f)
-          ? (Vector3?)playerTarget
-          : null;
+        // Honour an explicitly configured reachability target ahead of the implicit player target
+        if (explicitReachTarget != Vector3.zero && explicitReachTarget.DistanceFlat(orientationTargetPosition) > 1f) {
+          secondaryTarget = explicitReachTarget;
+        } else if (playerTarget != Vector3.zero && playerTarget.DistanceFlat(orientationTargetPosition) > 1f) {
+          secondaryTarget = playerTarget;
+        } else {
+          secondaryTarget = null;
+        }
         return true;
       }
 
-      primaryTarget = playerTarget;
+      primaryTarget = (playerTarget != Vector3.zero) ? playerTarget : explicitReachTarget;
       secondaryTarget = null;
       return primaryTarget != Vector3.zero;
     }
@@ -677,6 +851,7 @@ namespace MissionControl.Logic {
 
       for (int i = 0; i < candidateAnchors.Count && attempts < maxAnchorsToTry && localProbeBudget > 0 && dryCheckBudget > 0; i++) {
         Vector3 anchor = candidateAnchors[i];
+        if (IsCandidateHardExcluded(anchor, spacingContext)) continue;
 
         bool nearFailed = false;
         for (int f = 0; f < failedAnchors.Count; f++) {
@@ -788,7 +963,7 @@ namespace MissionControl.Logic {
       try {
         Vector3 snappedAnchor = anchorPosition.GetClosestHexLerpedPointOnGrid();
         lance.transform.position = snappedAnchor;
-        if (rotateLance && orientationTarget != null) {
+        if (rotateLance && orientationTarget != null && !AreTransformsRelated(orientationTarget, lance)) {
           if (lookDirection == LookDirection.AWAY_FROM_TARGET) {
             RotateAwayFromTarget(lance, orientationTarget);
           } else {
@@ -828,7 +1003,8 @@ namespace MissionControl.Logic {
           GameObject sp = spawnPoints[i];
           UnitType memberUnitType = GetSpawnPointUnitType(sp);
           bool valid = false;
-          if (!IsTooCloseToPlacedHexes(candidate, placedPositions)
+          if (!IsCandidateHardExcluded(candidate, spacingContext)
+              && !IsTooCloseToPlacedHexes(candidate, placedPositions)
               && !IsTooCloseToReservedFallbacks(candidate, deferredFallbackPos, deferredFallbackTier, ignoreIndex: i)
               && localProbeBudget > 0) {
             localProbeBudget--;
@@ -927,6 +1103,7 @@ namespace MissionControl.Logic {
 
                 if (!profileTried.Add(hex)) continue;
                 if (!encounterLayerData.IsInEncounterBounds(hex)) continue;
+                if (IsCandidateHardExcluded(hex, spacingContext)) continue;
                 if (IsTooCloseToPlacedHexes(hex, placedPositions)) continue;
                 if (IsTooCloseToReservedFallbacks(hex, deferredFallbackPos, deferredFallbackTier, ignoreIndex: memberIdx)) continue;
                 if (hex.IsTooCloseToAnotherSpawn(sp)) continue;
@@ -1051,11 +1228,26 @@ namespace MissionControl.Logic {
       }
     }
 
+    protected struct HardClearanceZone {
+      public Vector3 Center;
+      public float RadiusSqr;
+
+      public HardClearanceZone(Vector3 center, float radius) {
+        Center = center;
+        RadiusSqr = radius * radius;
+      }
+    }
+
     protected sealed class CandidateSpacingContext {
       public List<Vector3> PlayerPoints { get; }
       public List<SoftClearanceZone> HazardZones { get; }
+      public List<HardClearanceZone> HardExclusions { get; }
+      public float HardPlayerMinDistSqr { get; }
       public List<Vector3> OtherLanceAnchors { get; }
       internal List<Vector3>[] ScratchBuckets { get; set; }
+      public bool HasHardExclusions =>
+        (HardExclusions != null && HardExclusions.Count > 0)
+        || (HardPlayerMinDistSqr > 0f && PlayerPoints != null && PlayerPoints.Count > 0);
       public bool HasHazardPreferences =>
         (HazardZones != null && HazardZones.Count > 0)
         || (PlayerPoints != null && PlayerPoints.Count > 0);
@@ -1064,17 +1256,51 @@ namespace MissionControl.Logic {
         || (OtherLanceAnchors != null && OtherLanceAnchors.Count > 0);
 
       public CandidateSpacingContext(List<Vector3> playerPoints, List<Vector3> otherLanceAnchors)
-        : this(playerPoints, null, otherLanceAnchors) { }
+        : this(playerPoints, null, otherLanceAnchors, null, 0f) { }
 
       public CandidateSpacingContext(
         List<Vector3> playerPoints,
         List<SoftClearanceZone> hazardZones,
         List<Vector3> otherLanceAnchors
+      ) : this(playerPoints, hazardZones, otherLanceAnchors, null, 0f) { }
+
+      public CandidateSpacingContext(
+        List<Vector3> playerPoints,
+        List<SoftClearanceZone> hazardZones,
+        List<Vector3> otherLanceAnchors,
+        List<HardClearanceZone> hardExclusions,
+        float hardPlayerMinDist
       ) {
         PlayerPoints = playerPoints;
         HazardZones = hazardZones;
         OtherLanceAnchors = otherLanceAnchors;
+        HardExclusions = hardExclusions;
+        HardPlayerMinDistSqr = (hardPlayerMinDist > 0f) ? (hardPlayerMinDist * hardPlayerMinDist) : 0f;
       }
+    }
+
+    protected static bool IsCandidateHardExcluded(Vector3 candidate, CandidateSpacingContext context) {
+      if (context == null || !context.HasHardExclusions) return false;
+
+      if (context.HardPlayerMinDistSqr > 0f && context.PlayerPoints != null && context.PlayerPoints.Count > 0) {
+        if (GetMinFlatDistSqr(candidate, context.PlayerPoints) < context.HardPlayerMinDistSqr) {
+          return true;
+        }
+      }
+
+      List<HardClearanceZone> hardExclusions = context.HardExclusions;
+      if (hardExclusions != null) {
+        for (int i = 0; i < hardExclusions.Count; i++) {
+          HardClearanceZone zone = hardExclusions[i];
+          float dx = candidate.x - zone.Center.x;
+          float dz = candidate.z - zone.Center.z;
+          if ((dx * dx) + (dz * dz) < zone.RadiusSqr) {
+            return true;
+          }
+        }
+      }
+
+      return false;
     }
 
     private string GetProtectedPlayerTeamGuid() {
@@ -1198,12 +1424,13 @@ namespace MissionControl.Logic {
             continue;
           }
           if (AreTransformsRelated(avoidGo, lance) || AreTransformsRelated(avoidGo, orientationTarget)) continue;
+          if (IsEffectivelyFinished(avoidGo.GetComponent<EncounterObjectGameLogic>())) continue;
 
           RegionGameLogic[] regions = avoidGo.GetComponentsInChildren<RegionGameLogic>(true);
           if (regions != null && regions.Length > 0) {
             for (int r = 0; r < regions.Length; r++) {
               RegionGameLogic region = regions[r];
-              if (region == null || !addedAvoidRegions.Add(region)) continue;
+              if (region == null || IsEffectivelyFinished(region) || !addedAvoidRegions.Add(region)) continue;
               if (AreTransformsRelated(region.gameObject, orientationTarget)) continue;
               AddRegionClearanceZone(region, hazardZones, extraAnchorPrimaryMargin: 200f, extraAnchorSecondaryMargin: 72f, extraMemberPrimaryMargin: 175f, extraMemberSecondaryMargin: 48f);
             }
@@ -1217,6 +1444,36 @@ namespace MissionControl.Logic {
                 SOFT_PLAYER_CLEARANCE_DIST,
                 SOFT_PLAYER_FALLBACK_CLEARANCE_DIST
               ));
+            }
+          }
+        }
+      }
+
+      // Per-rule opt-in hard exclusion zones (exact radius + clearance margin on enabled regions)
+      List<HardClearanceZone> hardExclusions = null;
+      if (hardAvoidTargetKeys != null && hardAvoidTargetKeys.Count > 0 && this.EncounterRules?.ObjectLookup != null) {
+        hardExclusions = new List<HardClearanceZone>(hardAvoidTargetKeys.Count);
+        HashSet<RegionGameLogic> addedHardRegions = new HashSet<RegionGameLogic>();
+        for (int i = 0; i < hardAvoidTargetKeys.Count; i++) {
+          if (!this.EncounterRules.ObjectLookup.TryGetValue(hardAvoidTargetKeys[i], out GameObject avoidGo) || avoidGo == null) {
+            continue;
+          }
+          if (AreTransformsRelated(avoidGo, lance) || AreTransformsRelated(avoidGo, orientationTarget)) continue;
+          if (IsEffectivelyFinished(avoidGo.GetComponent<EncounterObjectGameLogic>())) continue;
+
+          RegionGameLogic[] regions = avoidGo.GetComponentsInChildren<RegionGameLogic>(true);
+          if (regions != null && regions.Length > 0) {
+            for (int r = 0; r < regions.Length; r++) {
+              RegionGameLogic region = regions[r];
+              if (region == null || IsEffectivelyFinished(region) || !addedHardRegions.Add(region)) continue;
+              if (AreTransformsRelated(region.gameObject, orientationTarget)) continue;
+              ComputeRegionBoundingCircle(region, out Vector3 center, out float effectiveRadius);
+              hardExclusions.Add(new HardClearanceZone(center, effectiveRadius + hardAvoidRegionMargin));
+            }
+          } else {
+            Vector3 pos = avoidGo.transform.position;
+            if (encounterLayerData == null || encounterLayerData.IsInEncounterBounds(pos)) {
+              hardExclusions.Add(new HardClearanceZone(pos, SOFT_PLAYER_FALLBACK_CLEARANCE_DIST));
             }
           }
         }
@@ -1237,8 +1494,10 @@ namespace MissionControl.Logic {
           bool isUnplacedGenerated = spawnerGo.GetComponent<UnplacedGeneratedLanceMarker>() != null;
           bool waitingToMove = !alreadyRecorded && targetedLances.Contains(spawnerGo);
 
+          bool isExcluded = PathFinderManager.Instance.IsLanceExcludedFromSpawnSession(spawnerGo);
+
           // Inter-lance spacing against stationary vanilla lances (already-placed session lances were added above)
-          if (!alreadyRecorded && !isUnplacedGenerated && !waitingToMove) {
+          if (!alreadyRecorded && !isUnplacedGenerated && !waitingToMove && !isExcluded && !IsEffectivelyFinished(spawner)) {
             if (TryComputeInBoundsLanceCentroid(spawnerGo, encounterLayerData, out Vector3 centroid)) {
               otherAnchors.Add(centroid);
             }
@@ -1248,6 +1507,7 @@ namespace MissionControl.Logic {
           if (isFriendlyToPlayer
               && !(isUnplacedGenerated && !alreadyRecorded)
               && !waitingToMove
+              && !isExcluded
               && !IsEffectivelyFinished(spawner)
               && !AreTransformsRelated(spawnerGo, orientationTarget)
               && IsTeamHostileToPlayer(spawner.teamDefinitionGuid, playerTeamGuid, combatState)) {
@@ -1270,7 +1530,8 @@ namespace MissionControl.Logic {
         }
       }
 
-      return new CandidateSpacingContext(playerPoints, hazardZones, otherAnchors);
+      float hardPlayerMinDist = (isHostile && hardExclusions != null && playerPoints != null && playerPoints.Count > 0) ? 200f : 0f;
+      return new CandidateSpacingContext(playerPoints, hazardZones, otherAnchors, hardExclusions, hardPlayerMinDist);
     }
 
     private static bool IsEffectivelyFinished(EncounterObjectGameLogic obj) {
@@ -1677,7 +1938,10 @@ namespace MissionControl.Logic {
       for (int i = 0; i < this.EncounterRules.EncounterLogic.Count; i++) {
         if (this.EncounterRules.EncounterLogic[i] is SpawnLanceLogic spawnLogic) {
           string key = spawnLogic.TargetLanceKey;
-          if (!string.IsNullOrEmpty(key) && this.EncounterRules.ObjectLookup.TryGetValue(key, out GameObject go) && go != null) {
+          if (!string.IsNullOrEmpty(key)
+              && this.EncounterRules.ObjectLookup.TryGetValue(key, out GameObject go)
+              && go != null
+              && spawnLogic.IsLanceEligibleToMove(go)) {
             targeted.Add(go);
           }
         }
