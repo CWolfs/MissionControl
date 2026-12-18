@@ -31,7 +31,7 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
 3. Target destroyed: the site region finishes, `Chunk_Site_X_Rally` opens and `Chunk_Site_X_Response` lands (Leopard).
 4. Rally reached (`OccupyRegion`, 1 unit): tag `gw_site_x_done`. The next site is chosen from whichever of the other two are not done. A guard tag `gw_next_from_x` stops a second choice firing later.
 5. `Trigger_Activate_Extraction` uses `ObjectiveStatuses` on the three rally objectives with `NotInContractObjectivesAreSuccesses`, so a site the contract turns off counts as done.
-6. `Objective_Extract` - all units into the evac zone at the base, by dropship.
+6. `Objective_Extract` - all units into the evac zone at the base, by dropship (`AfterMoveComplete`).
 
 Contract objectives: "Hit the targets" (primary: destroy and rally objectives), "Get back to the base" (primary), "Bonus objectives" (secondary: alarm generators, supply convoy, timer). Secondaries live in their own contract objective so they never block completion.
 

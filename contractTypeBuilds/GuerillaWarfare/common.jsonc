@@ -1418,7 +1418,7 @@
           "RequiredTagsOnOpposingUnits": [],
           "NumberOfUnitsToOccupy": 0,
           "DurationToOccupy": 0,
-          "DurationType": "Instant",
+          "DurationType": "AfterMoveComplete",
           "ProgressFormat": "with [unitsOccupyingSoFar] / [numberOfUnitsToOccupy]",
           "UseDropship": true
         },
