@@ -10,6 +10,8 @@ using BattleTech.UI;
 using BattleTech.Framework;
 using HBS.Collections;
 
+using MissionControl.EncounterNodes.Objectives;
+
 namespace MissionControl.Result {
   public class SetUnitsInRegionToBeTaggedObjectiveTargetsResult : EncounterResult {
     public string RegionGuid { get; set; }
@@ -85,6 +87,13 @@ namespace MissionControl.Result {
               if (destroyObjective == null || destroyObjective.IsComplete) continue;
               if (destroyObjective.requiredTagsOnUnit == null || destroyObjective.requiredTagsOnUnit.Count == 0) continue;
               if (!appliedTags.ContainsAll(destroyObjective.requiredTagsOnUnit)) continue;
+
+              // Dynamic AllMatchingUnits objectives manage their own target counts and optional stat gates;
+              // do not bypass them with direct SucceedObjective() or fixed-count clamping.
+              if (destroyObjective.GetComponent<DestroyXUnitsAllMatchingLink>() != null) {
+                destroyObjective.QueueCheckObjective();
+                continue;
+              }
 
               if (processedUnitCount == 0) {
                 Main.Logger.LogWarning($"[SetUnitsInRegionToBeTaggedObjectiveTargetsResult] Found 0 eligible buildings in region '{RegionGuid}' for objective '{destroyObjective.Name}'. Auto-succeeding objective to prevent soft-lock.");

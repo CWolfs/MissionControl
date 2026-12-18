@@ -96,7 +96,7 @@
         "EncounterObjectGuid": "724e211c-3b01-571f-a698-54460a8bd08b"
       },
       "title": "Destroy the column",
-      "description": "Destroy 8 units of the column.",
+      "description": "Destroy all units of the column.",
       "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
@@ -328,7 +328,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Big column, big guns and no pickup. We wreck enough of them, then fight our way onto one of their Leopards.",
+          "words": "Big column, big guns and no pickup. We wipe out their vanguard, then fight our way onto one of their Leopards.",
           "wordsColor": {
             "r": 1,
             "g": 1,
@@ -344,7 +344,7 @@
           "revealRadius": -1
         },
         {
-          "words": "Our turrets are at the choke and a lance is on its way. It's all we've got left, mercenary. Make it count.",
+          "words": "Our turrets are at the choke point and a lance is on its way. It's all we've got left, mercenary. Make it count.",
           "wordsColor": {
             "r": 1,
             "g": 1,
@@ -460,7 +460,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "That's enough of them, and their main body is four rounds out! Push to the pad and get aboard that Leopard before they overwhelm us!",
+          "words": "That's the last of the vanguard, and their main body is four rounds out! Push to the pad and get aboard that Leopard before they overwhelm us!",
           "wordsColor": {
             "r": 1,
             "g": 1,
@@ -485,7 +485,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "That's enough of them, and their main body is four rounds out! Push to the pad and get aboard that Leopard before they overwhelm us!",
+          "words": "That's the last of the vanguard, and their main body is four rounds out! Push to the pad and get aboard that Leopard before they overwhelm us!",
           "wordsColor": {
             "r": 1,
             "g": 1,

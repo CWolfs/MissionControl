@@ -205,7 +205,7 @@
       "Name": "Chunk_Objective_Destroy",
       "Type": "Chunk",
       "SubType": "Container",
-      "Description": "Objective variant: Destroy. 4 column units (one lance worth from any wave).",
+      "Description": "Objective variant: Destroy. Destroys all vanguard column units across enabled waves up through Wave 2 (Wave 1 + Split Column or Wave 1 + Wave 2).",
       "Guid": "812e2960-c120-54fa-82c7-7321813e122b",
       "ControlledByContract": true,
       "Children": [
@@ -213,7 +213,7 @@
           "Name": "Objective_Destroy",
           "Type": "Objective",
           "SubType": "DestroyXUnits",
-          "Description": "Destroy enough of the column to stop it. Counts any unit tagged htl_column.",
+          "Description": "Destroy all units of the vanguard column. Counts every unit tagged htl_column.",
           "Guid": "1394d10c-cd12-5b5a-94ea-900ae8b04627",
           "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
           "Title": "Break the column",
@@ -223,7 +223,9 @@
           "RequiredTagsOnUnit": [
             "htl_column"
           ],
-          "NumberOfUnitsToDestroy": 4,
+          "CountMode": "AllMatchingUnits",
+          "RequireEncounterStatKey": "htl_wave2_arrived",
+          "RequireEncounterStatValue": 1,
           "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
         }
       ]
@@ -232,7 +234,7 @@
       "Name": "Chunk_Objective_Destroy_Column",
       "Type": "Chunk",
       "SubType": "Container",
-      "Description": "Objective variant: Destroy (column). 8 column units. Only use with Wave 2 or Split Column enabled.",
+      "Description": "Objective variant: Destroy (column). Destroys all vanguard column units across all enabled waves up through Wave 3.",
       "Guid": "dc614475-48d1-50ae-8065-70d5b40a6761",
       "ControlledByContract": true,
       "Children": [
@@ -240,7 +242,7 @@
           "Name": "Objective_Destroy_Column",
           "Type": "Objective",
           "SubType": "DestroyXUnits",
-          "Description": "Destroy enough of the column to stop it. Counts any unit tagged htl_column.",
+          "Description": "Destroy all units of the vanguard column. Counts every unit tagged htl_column.",
           "Guid": "724e211c-3b01-571f-a698-54460a8bd08b",
           "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
           "Title": "Destroy the column",
@@ -250,7 +252,9 @@
           "RequiredTagsOnUnit": [
             "htl_column"
           ],
-          "NumberOfUnitsToDestroy": 8,
+          "CountMode": "AllMatchingUnits",
+          "RequireEncounterStatKey": "htl_wave3_arrived",
+          "RequireEncounterStatValue": 1,
           "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
         }
       ]
@@ -1132,7 +1136,7 @@
           "RequiredTagsOnOpposingUnits": [],
           "NumberOfUnitsToOccupy": 0,
           "DurationToOccupy": 0,
-          "DurationType": "Instant",
+          "DurationType": "AfterMoveComplete",
           "ProgressFormat": "Evacuating [unitsOccupyingSoFar] / [numberOfUnitsToOccupy] units",
           "UseDropship": true
         },
@@ -1225,7 +1229,7 @@
           "RequiredTagsOnOpposingUnits": [],
           "NumberOfUnitsToOccupy": 0,
           "DurationToOccupy": 0,
-          "DurationType": "Rounds",
+          "DurationType": "AfterMoveComplete",
           "ProgressFormat": "Boarding [unitsOccupyingSoFar] / [numberOfUnitsToOccupy] units",
           "UseDropship": false
         },
@@ -1318,7 +1322,7 @@
           "RequiredTagsOnOpposingUnits": [],
           "NumberOfUnitsToOccupy": 0,
           "DurationToOccupy": 0,
-          "DurationType": "Rounds",
+          "DurationType": "AfterMoveComplete",
           "ProgressFormat": "Boarding [unitsOccupyingSoFar] / [numberOfUnitsToOccupy] units",
           "UseDropship": false
         },
@@ -1502,6 +1506,16 @@
       ],
       "Results": [
         {
+          "Name": "Init Wave 1 Lane",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave1_lane",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
           "Name": "Pick Wave 1 Start",
           "Type": "SetStatusAtRandom",
           "Description": "",
@@ -1608,6 +1622,60 @@
               "Value": "1"
             }
           ]
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Mark_Wave2_Disabled",
+      "Description": "If Wave 2 is disabled by the contract (e.g. Kill Zone), mark htl_wave2_arrived immediately when its chunk finishes on start so AllMatchingUnits objectives do not wait for Round 3.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "71bc767d-0459-552e-91e3-7550ca6bb049",
+          "Status": "Finished"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Mark Wave 2 Arrived",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave2_arrived",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Mark_Wave3_Disabled",
+      "Description": "If Wave 3 is disabled by the contract, mark htl_wave3_arrived immediately when its chunk finishes on start so AllMatchingUnits objectives do not wait for Round 6.",
+      "TriggerOn": "OnEncounterStateChanged",
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "EncounterObjectMatchesState",
+          "Description": "",
+          "Guid": "d56bce7c-f1c0-5bcd-b29d-ffdb44383e96",
+          "Status": "Finished"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Mark Wave 3 Arrived",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_wave3_arrived",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
         }
       ]
     },

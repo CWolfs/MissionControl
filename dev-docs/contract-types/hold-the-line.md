@@ -34,7 +34,8 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
    different approach angle). Wave 3 picks from all three start chunks. Wave 2 and 3 incoming callouts live inside
    `Chunk_Wave2_A/B/C` and `Chunk_Wave3_A/B/C` so the camera pans to the chosen drop lane (`Far`/`High`,
    `revealRadius: 120`).
-4. Primary objective is whichever variant chunk the contract enabled (Delay 8 rounds, Delay 10 rounds, Destroy 4, Destroy 8).
+4. Primary objective is whichever variant chunk the contract enabled (Delay 8 rounds, Delay 10 rounds, Destroy 2-lance column, Destroy 3-lance column).
+   On Destroy variants, `Objective_Destroy` and `Objective_Destroy_Column` use the generic `DestroyXUnits` `CountMode: "AllMatchingUnits"` option gated by `RequireEncounterStatKey` (`htl_wave2_arrived` for 2-lance Destroy, `htl_wave3_arrived` for 3-lance Destroy, with `Trigger_Mark_Wave2_Disabled` / `Trigger_Mark_Wave3_Disabled` setting the stat immediately when a wave chunk is turned off by the contract). This dynamically tracks every spawned `htl_column` unit across all enabled lances (including Extended Lances and understrength lances) without completing early before scheduled reinforcements arrive.
    On Delay variants, wiping every `htl_column` vanguard unit after all scheduled waves have arrived (`htl_wave2_arrived`
    for short Delay, `htl_wave3_arrived` for long Delay) auto-completes the Delay objective on `OnRoundEnd` so the player
    does not have to brace through empty rounds.
@@ -46,8 +47,8 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
    The first breach fails the bonus objective and warns the player. One short of the limit warns again. At the limit
    (3 for the short delay, 4 for the long one) the Delay objective fails. Destroy variants only lose the bonus.
 7. Primary succeeds: `SetStatusAtRandom` over the three ending chunks activates whichever the contract enabled - normal
-   flyby dropship extraction (`OccupyRegion` with `UseDropship: true`, waiting for all surviving player units), or one
-   of the two landed OpFor Leopard pads at random. Surviving column units continue their staging-ground march while the
+   flyby dropship extraction (`OccupyRegion` with `UseDropship: true` and `DurationType: AfterMoveComplete`, waiting for all surviving player units), or one
+   of the two landed OpFor Leopard pads at random (also `AfterMoveComplete`). On Delay variants, surviving column units continue their staging-ground march while the
    player withdraws. At the same time, Darius warns that the main column is 4 rounds out, and a 4-round `Delay`
    activates `Chunk_Optional_Main_Force` (three `+2` difficulty `CoreAITree` lances dropping by Leopard across
    `Start A/B/C`, tagged `htl_main_force`) to force the player off the field.
@@ -60,7 +61,7 @@ secondary 25% bonus "Keep the staging ground clear" attached directly so it appe
 
 | Chunk (contract `chunkList`) | Start status | What it does |
 |---|---|---|
-| `Chunk_Objective_Delay` / `_Delay_Long` / `_Destroy` / `_Destroy_Column` | Active | Primary objective variants. Exactly one per contract. Destroy 8 needs wave 2 or the split column |
+| `Chunk_Objective_Delay` / `_Delay_Long` / `_Destroy` / `_Destroy_Column` | Active | Primary objective variants. Exactly one per contract. Both Destroy variants use `CountMode: "AllMatchingUnits"` gated on `htl_wave2_arrived` / `htl_wave3_arrived` so every vanguard unit across all enabled lances must be destroyed |
 | `Chunk_Optional_Wave2` / `Wave3` | Inactive | Extra waves by Leopard after 3 / 6 rounds, random start |
 | `Chunk_Optional_Split_Column` | Inactive | Second lance on `Route_Split`, arrives with wave 1 |
 | `Chunk_Optional_Friendly_Turrets` | Active | Employer turrets at the choke point |
@@ -81,7 +82,7 @@ secondary 25% bonus "Keep the staging ground clear" attached directly so it appe
 - **The staging Leopards are always there.** A landing spot's `ContractInitialize` runs even when its chunk is turned
   off, so the two pads' Leopards sit landed in every Hold the Line contract, as the OpFor's dropships. They are not
   targetable units, so they cannot be destroyed instead of stolen.
-- **Destroy counts assume 4-unit lances.**
+- **Destroy counts scale automatically with all matching vanguard units.** `Objective_Destroy` and `Objective_Destroy_Column` use `DestroyXUnits`'s generic `CountMode: "AllMatchingUnits"` paired with `RequireEncounterStatKey` (`htl_wave2_arrived` / `htl_wave3_arrived`), with `Trigger_Mark_Wave2_Disabled` / `Trigger_Mark_Wave3_Disabled` listening on `OnEncounterStateChanged` (`Finished`) to set the stat immediately when a wave chunk is disabled by the contract. This dynamically tracks all spawned `htl_column` units (handling Extended Lances, understrength lances, and combat saves created with Mission Control's stat/delay persistence) while waiting for all enabled waves to arrive before allowing completion.
 
 ## Engine behaviour worth knowing
 

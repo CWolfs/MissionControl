@@ -12,6 +12,7 @@ namespace MissionControl.Patches {
       if (HasLanceSpawnCompleted(__instance)) {
         LanceSpawnedMessage lanceSpawnedMessage = new LanceSpawnedMessage(__instance.encounterObjectGuid, __instance.LanceGuid);
         EncounterLayerParent.EnqueueLoadAwareMessage(lanceSpawnedMessage);
+        DestroyXUnitsAllMatchingHelper.RefreshActiveObjectives(__instance.Combat ?? UnityGameInstance.BattleTechGame?.Combat);
         /*
         // From the unit spawn message - might need a similar one for lance spawning to interrupt
         if (this.triggerInterruptPhaseOnSpawn) {

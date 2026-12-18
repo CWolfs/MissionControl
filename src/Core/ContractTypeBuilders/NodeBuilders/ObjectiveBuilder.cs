@@ -170,12 +170,24 @@ namespace MissionControl.ContractTypeBuilders {
       bool isPrimaryObjectve, int priority, bool displayToUser, string contractObjectiveGuid) {
 
       string[] requiredTagsOnUnit = (objective.ContainsKey("RequiredTagsOnUnit")) ? ((JArray)objective["RequiredTagsOnUnit"]).ToObject<string[]>() : null;
+      string countMode = (objective.ContainsKey("CountMode")) ? objective["CountMode"]?.ToString() : "Fixed";
+      bool countAllMatchingUnits = string.Equals(countMode, "AllMatchingUnits", StringComparison.OrdinalIgnoreCase);
+      if (!string.IsNullOrWhiteSpace(countMode)
+        && !countAllMatchingUnits
+        && !string.Equals(countMode, "Fixed", StringComparison.OrdinalIgnoreCase)) {
+        Main.Logger.LogWarning($"[ObjectiveBuilder] DestroyXUnits '{name}' has unrecognised CountMode '{countMode}'; defaulting to 'Fixed'.");
+      }
+      if (countAllMatchingUnits && (requiredTagsOnUnit == null || requiredTagsOnUnit.Length == 0 || Array.TrueForAll(requiredTagsOnUnit, string.IsNullOrWhiteSpace))) {
+        Main.Logger.LogError($"[ObjectiveBuilder] DestroyXUnits '{name}' uses CountMode 'AllMatchingUnits' with empty RequiredTagsOnUnit; an empty tag set matches every combatant and building on the map.");
+      }
       int numberOfUnitsToDestroy = (objective.ContainsKey("NumberOfUnitsToDestroy")) ? ((int)objective["NumberOfUnitsToDestroy"]) : 1;
+      string requireEncounterStatKey = (objective.ContainsKey("RequireEncounterStatKey")) ? objective["RequireEncounterStatKey"]?.ToString() : null;
+      int requireEncounterStatValue = (objective.ContainsKey("RequireEncounterStatValue")) ? (int)objective["RequireEncounterStatValue"] : 1;
       string progressFormat = (objective.ContainsKey("ProgressFormat")) ? objective["ProgressFormat"].ToString() : "";
       string description = (objective.ContainsKey("Description")) ? objective["Description"].ToString() : "";
       string regionGuid = (objective.ContainsKey("RegionGuid") ? objective["RegionGuid"]?.ToString() : null);
 
-      ObjectiveFactory.CreateDestroyXUnitsObjective(guid, parent, contractObjectiveGuid, name, title, isPrimaryObjectve, priority, progressFormat, description, requiredTagsOnUnit, numberOfUnitsToDestroy, displayToUser, regionGuid);
+      ObjectiveFactory.CreateDestroyXUnitsObjective(guid, parent, contractObjectiveGuid, name, title, isPrimaryObjectve, priority, progressFormat, description, requiredTagsOnUnit, numberOfUnitsToDestroy, displayToUser, regionGuid, countAllMatchingUnits, requireEncounterStatKey, requireEncounterStatValue);
     }
 
     private void BuildDestroyXDestructiblesObjective(GameObject parent, JObject objective, string name, string title, string guid,

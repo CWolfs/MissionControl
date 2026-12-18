@@ -29,11 +29,13 @@ namespace MissionControl.Patches {
       if (EvaluatedLayers.TryGetValue(__instance, out _)) return;
 
       CombatGameState combat = __instance.Combat;
-      if (combat == null || combat.IsLoadingFromSave) return;
+      if (combat == null || combat.IsLoadingFromSave || combat.ItemRegistry == null) return;
 
       EvaluatedLayers.Add(__instance, new object());
 
-      if (combat.WasFromSave || combat.ItemRegistry == null) return;
+      DestroyXUnitsAllMatchingHelper.RefreshActiveObjectives(combat);
+
+      if (combat.WasFromSave) return;
       if (!IsObjectiveClampingAllowed()) return;
 
       OccupyRegionObjective[] objectives = __instance.GetComponentsInChildren<OccupyRegionObjective>();

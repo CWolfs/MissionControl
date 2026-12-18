@@ -95,7 +95,7 @@
         "EncounterObjectGuid": "1394d10c-cd12-5b5a-94ea-900ae8b04627"
       },
       "title": "Break the column",
-      "description": "Destroy 4 units of the column.",
+      "description": "Destroy all units of the column.",
       "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],
@@ -306,7 +306,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "There's their staging ground. Anything that gets there turns into a problem for our employer, so it doesn't get there.",
+          "words": "There's their staging ground. Anything that gets there turns into a problem for our employer, so make sure it doesn't get there.",
           "wordsColor": {
             "r": 1,
             "g": 1,
@@ -322,7 +322,7 @@
           "revealRadius": -1
         },
         {
-          "words": "Watch the choke, Commander. Their artillery will be dropping shells on it every few rounds.",
+          "words": "Watch the choke point, Commander. Their artillery will be dropping shells on it every few rounds.",
           "wordsColor": {
             "r": 1,
             "g": 1,
@@ -413,7 +413,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "That's enough of them scrapped, and their main body is right behind them - four rounds out. Fall back to the LZ before they drop!",
+          "words": "That's the last of the vanguard, and their main body is right behind them - four rounds out. Fall back to the LZ before they drop!",
           "wordsColor": {
             "r": 1,
             "g": 1,

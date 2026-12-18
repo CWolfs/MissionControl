@@ -95,7 +95,7 @@
         "EncounterObjectGuid": "1394d10c-cd12-5b5a-94ea-900ae8b04627"
       },
       "title": "Break the column",
-      "description": "Destroy 4 units of the column.",
+      "description": "Destroy all units of the column.",
       "isPrimary": true,
       "OnSuccessResults": [],
       "OnFailureResults": [],

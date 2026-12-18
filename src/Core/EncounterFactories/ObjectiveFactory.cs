@@ -225,7 +225,8 @@ namespace MissionControl.EncounterFactories {
     }
 
     public static DestroyXUnitsObjective CreateDestroyXUnitsObjective(string objectiveGuid, GameObject parent, string contractObjectiveGuid, string objectName, string title, bool isPrimaryObjectve, int priority,
-      string progressFormat, string description, string[] requiredTagsOnUnit, int numberOfUnitsToDestroy, bool displayToUser = true, string regionGuid = null) {
+      string progressFormat, string description, string[] requiredTagsOnUnit, int numberOfUnitsToDestroy, bool displayToUser = true, string regionGuid = null,
+      bool countAllMatchingUnits = false, string requireEncounterStatKey = null, int requireEncounterStatValue = 1) {
 
       GameObject destroyXUnitsObjectiveGo = CreateGameObject(parent, objectName);
 
@@ -234,7 +235,7 @@ namespace MissionControl.EncounterFactories {
       destroyXUnitsObjective.encounterObjectGuid = objectiveGuid;
       destroyXUnitsObjective.requiredTagsOnUnit = (requiredTagsOnUnit == null) ? new TagSet() : new TagSet(requiredTagsOnUnit);
 
-      destroyXUnitsObjective.numberOfUnitsToKill = numberOfUnitsToDestroy;
+      destroyXUnitsObjective.numberOfUnitsToKill = countAllMatchingUnits ? 1 : numberOfUnitsToDestroy;
 
       destroyXUnitsObjective.title = title;
       destroyXUnitsObjective.showProgress = true;
@@ -249,6 +250,12 @@ namespace MissionControl.EncounterFactories {
       destroyXUnitsObjective.useBeacon = false;
       destroyXUnitsObjective.markUnitsWith = ObjectiveMark.AttackTarget;
       destroyXUnitsObjective.enableObjectiveLogging = true;
+
+      if (countAllMatchingUnits) {
+        DestroyXUnitsAllMatchingLink allMatchingLink = destroyXUnitsObjectiveGo.AddComponent<DestroyXUnitsAllMatchingLink>();
+        allMatchingLink.RequireEncounterStatKey = string.IsNullOrWhiteSpace(requireEncounterStatKey) ? "" : requireEncounterStatKey.Trim();
+        allMatchingLink.RequireEncounterStatValue = requireEncounterStatValue;
+      }
 
       if (!string.IsNullOrWhiteSpace(regionGuid)) {
         destroyXUnitsObjective.useBeacon = true;

@@ -3,6 +3,7 @@ using System.Globalization;
 using BattleTech;
 
 using MissionControl.Data;
+using MissionControl.Patches;
 
 /**
 This result will set, remove or modify a stat in a scope
@@ -22,6 +23,7 @@ namespace MissionControl.Result {
 
       if (Operation == StatOperation.Remove) {
         stats.RemoveStatistic(Key);
+        NotifyEncounterStatChanged();
         return;
       }
 
@@ -31,6 +33,13 @@ namespace MissionControl.Result {
         case DataType.Integer: TriggerForIntegerStat(stats); break;
         case DataType.Float: TriggerForFloatStat(stats); break;
       }
+
+      NotifyEncounterStatChanged();
+    }
+
+    private void NotifyEncounterStatChanged() {
+      if (Scope != Scope.Encounter || string.IsNullOrWhiteSpace(Key)) return;
+      DestroyXUnitsAllMatchingHelper.RefreshActiveObjectives(UnityGameInstance.BattleTechGame?.Combat, Key);
     }
 
     private void TriggerForStringStat(StatCollection stats) {
