@@ -1194,8 +1194,14 @@
           "TransitType": "Circuit",
           "RoutePointGuids": [
             "91f22dea-65aa-5403-8c21-166477387137",
+            "e2a41b70-3c8d-4f12-9a51-0b7e4c62d801",
+            "e2a41b70-3c8d-4f12-9a51-0b7e4c62d802",
             "6708dd08-640c-5e85-a846-93f36c8f4d54",
-            "cb57f57d-18e9-5ab8-98a4-31e95f5f331b"
+            "e2a41b70-3c8d-4f12-9a51-0b7e4c62d803",
+            "e2a41b70-3c8d-4f12-9a51-0b7e4c62d804",
+            "cb57f57d-18e9-5ab8-98a4-31e95f5f331b",
+            "e2a41b70-3c8d-4f12-9a51-0b7e4c62d805",
+            "e2a41b70-3c8d-4f12-9a51-0b7e4c62d806"
           ]
         },
         {

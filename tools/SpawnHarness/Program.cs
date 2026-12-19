@@ -14,13 +14,26 @@ internal static class Program {
     if (string.IsNullOrWhiteSpace(gameDir)) gameDir = DefaultGameDir;
 
     string mode = null;
+    string buildsDirArg = null;
+    string filterContract = null;
+    string filterMap = null;
+    string reportPath = null;
     for (int i = 0; i < args.Length; i++) {
       if (args[i] == "--help" || args[i] == "-h") {
         PrintUsage();
         return 0;
       }
-      if (args[i] == "--game-dir" && i + 1 < args.Length) {
-        gameDir = args[++i];
+      if (args[i] == "--game-dir" || args[i] == "--builds-dir" || args[i] == "--contract" || args[i] == "--map" || args[i] == "--report") {
+        if (i + 1 >= args.Length || args[i + 1].StartsWith("--", StringComparison.Ordinal)) {
+          Console.Error.WriteLine($"Missing value for option '{args[i]}'.");
+          return 1;
+        }
+        string val = args[++i];
+        if (args[i - 1] == "--game-dir") gameDir = val;
+        else if (args[i - 1] == "--builds-dir") buildsDirArg = val;
+        else if (args[i - 1] == "--contract") filterContract = val;
+        else if (args[i - 1] == "--map") filterMap = val;
+        else if (args[i - 1] == "--report") reportPath = val;
       } else if (args[i].StartsWith("--", StringComparison.Ordinal)) {
         mode = args[i];
       }
@@ -121,6 +134,12 @@ internal static class Program {
     if (mode == "--vehicle-audit") {
       return RunVehicleAuditSuite(maps, hexGrid);
     }
+    if (mode == "--audit-routes") {
+      return RoutePlannerSuite.Run(maps, hexGrid, applyFixes: false, buildsDirArg, filterContract, filterMap, reportPath);
+    }
+    if (mode == "--fix-routes") {
+      return RoutePlannerSuite.Run(maps, hexGrid, applyFixes: true, buildsDirArg, filterContract, filterMap, reportPath);
+    }
 
     bool runAll = mode == "--all";
 
@@ -188,6 +207,9 @@ internal static class Program {
     Console.WriteLine("  --encounter-rules  Real EncounterRules simulation (PlotBase, hot drops, Additional Lances) + custom types");
     Console.WriteLine("  --custom-encounter-rules Real-map simulation of ArtilleryAssault, GuerillaWarfare, and HoldTheLine");
     Console.WriteLine("  --vehicle-audit    Mech vs Vehicle traversability & Vehicle SpawnNavigationMap audit");
+    Console.WriteLine("  --audit-routes     Audit Navigation/Route waypoints across contractTypeBuilds against terrain, roads & buildings");
+    Console.WriteLine("  --fix-routes       Re-plan routes using terrain-, road-, and building-aware A* and update map .jsonc files");
+    Console.WriteLine("                     Optional filters: --builds-dir <dir> --contract <Name> --map <Name> --report <json>");
     Console.WriteLine("  --inspect-local    Diagnostic audit of 60m vs 95m vs 210m local PathNodeGrid budgets");
     Console.WriteLine("  --inspect5d        Diagnostic breakdown of UpdateBuild(1) vs UpdateBuild(10000)");
     Console.WriteLine("  --game-dir <path>  Override BattleTech install path (or set BATTLETECH_DIR env var)");

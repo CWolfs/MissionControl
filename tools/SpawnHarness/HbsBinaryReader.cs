@@ -336,6 +336,9 @@ public sealed class MapData {
     }
 
     int buildingCells = 0;
+    var bridgeWaterFlatCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+    var populatedCells = new List<MapTerrainCell>();
+
     for (int z = 0; z < dim1; z++) {
       for (int x = 0; x < dim0; x++) {
         int fog = s.GetInt();
@@ -363,22 +366,40 @@ public sealed class MapData {
           cell.BuildingHeight = topHeight;
           cell.BuildingSteepness = topSteepness;
           cell.BuildingGuid = topGuid;
-          // Without ObstructionGameLogic scene instances: tall buildings (> terrain + 2.5m) are impassable solid buildings;
-          // flat low structures over water/roads mimic bridges/ramps.
+          populatedCells.Add(cell);
+
           bool overWater = SplatMapInfo.IsDeepWater(cell.TerrainMask) || SplatMapInfo.IsWater(cell.TerrainMask);
           float deltaAboveTerrain = topHeight - cell.TerrainHeight;
-          if (overWater && deltaAboveTerrain >= 0.5f && deltaAboveTerrain <= 15f && topSteepness <= 25f) {
-            cell.BuildingMask = TerrainMaskFlags.Road;
-            cell.IsBridgeOrWalkableStructure = true;
-          } else if (deltaAboveTerrain > 2.5f) {
-            cell.BuildingMask = TerrainMaskFlags.Impassable;
-          } else {
-            cell.BuildingMask = TerrainMaskFlags.UseTerrain;
+          if (overWater && deltaAboveTerrain >= 0.5f && deltaAboveTerrain <= 45f && topSteepness <= 25f && !string.IsNullOrEmpty(topGuid)) {
+            bridgeWaterFlatCounts[topGuid] = bridgeWaterFlatCounts.TryGetValue(topGuid, out int cnt) ? cnt + 1 : 1;
           }
-          cell.UpdateCached();
           buildingCells++;
         }
       }
+    }
+
+    // Pass 2: Classify building cells. Multi-cell bridge prefabs (e.g. Grande River's gorge bridge) span both water
+    // and dry-bank approaches up to ~35-45m above the riverbed; mark their flat roadway deck cells walkable Road
+    // while keeping steep parapet/wall cells (>25 deg) impassable.
+    foreach (MapTerrainCell cell in populatedCells) {
+      bool overWater = SplatMapInfo.IsDeepWater(cell.TerrainMask) || SplatMapInfo.IsWater(cell.TerrainMask);
+      float deltaAboveTerrain = cell.BuildingHeight - cell.TerrainHeight;
+      bool isBridgePrefab = !string.IsNullOrEmpty(cell.BuildingGuid)
+        && bridgeWaterFlatCounts.TryGetValue(cell.BuildingGuid, out int waterFlat)
+        && waterFlat >= 10;
+
+      if (isBridgePrefab && deltaAboveTerrain >= 0.1f && deltaAboveTerrain <= 45f && cell.BuildingSteepness <= 22f) {
+        cell.BuildingMask = TerrainMaskFlags.Road;
+        cell.IsBridgeOrWalkableStructure = true;
+      } else if (overWater && deltaAboveTerrain >= 0.5f && deltaAboveTerrain <= 15f && cell.BuildingSteepness <= 25f) {
+        cell.BuildingMask = TerrainMaskFlags.Road;
+        cell.IsBridgeOrWalkableStructure = true;
+      } else if (deltaAboveTerrain > 2.5f) {
+        cell.BuildingMask = TerrainMaskFlags.Impassable;
+      } else {
+        cell.BuildingMask = TerrainMaskFlags.UseTerrain;
+      }
+      cell.UpdateCached();
     }
     BuildingCellCount = buildingCells;
   }
