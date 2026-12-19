@@ -11,8 +11,8 @@
   "missionSuccessStatementOverride": null,
   "badFaithStatementOverride": null,
   "goodFaithStatementOverride": null,
-  "shortDescription": "{TEAM_EMP.FactionDef.Name} artillery has a {TEAM_TAR.FactionDef.Demonym} column route ranged in on {TGT_SYSTEM.name}, but the column has split and the guns can only cover one approach. Bait them into the barrage and finish off whatever walks out.",
-  "longDescription": "Our employer's guns do the heavy lifting if we can steer the column into them. Mind your own feet when the shells come down.",
+  "shortDescription": "{TEAM_EMP.FactionDef.Name} artillery is bracketing an advancing {TEAM_TAR.FactionDef.Demonym} column on {TGT_SYSTEM.name}, but the column has split. Pin them in the barrage zones and finish off whatever walks out.",
+  "longDescription": "Our employer's guns will track the column every few rounds and do the heavy lifting if we can pin them in place. Mind your own feet when the shells come down.",
   "salvagePotential": 16,
   "requirementList": [
     {
@@ -106,8 +106,8 @@
       "objective": {
         "EncounterObjectGuid": "c171afea-2305-5953-8d2e-74b3d8be6cd9"
       },
-      "title": "Allied barrage on the kill zone",
-      "description": "Our artillery lands on the kill zone every 3 rounds.",
+      "title": "Allied artillery bracketing column",
+      "description": "Employer artillery brackets a column unit every few rounds.",
       "isPrimary": false,
       "OnSuccessResults": [],
       "OnFailureResults": [],
@@ -306,7 +306,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Our guns are ranged on that kill zone and fire every few rounds. Get the column standing in it when they do.",
+          "words": "Our employer's guns will bracket the column every few rounds. Pin them inside the danger zone when it lights up.",
           "wordsColor": {
             "r": 1,
             "g": 1,
@@ -316,7 +316,7 @@
           "selectedCastDefId": "castDef_DariusDefault",
           "emote": "Default",
           "audioName": "NONE",
-          "cameraFocusGuid": "8ddef7db-81c9-5069-8038-a83f53911240",
+          "cameraFocusGuid": "94c5c554-6304-5f90-a66b-431889fd1184",
           "cameraDistance": "Far",
           "cameraHeight": "Default",
           "revealRadius": -1
@@ -413,7 +413,7 @@
       "overrideDialogueBucketId": "",
       "dialogueContent": [
         {
-          "words": "Contacts breaking off! A second group's flanking wide, clear of the guns!",
+          "words": "Contacts breaking off! A second group's flanking wide - keep them pinned!",
           "wordsColor": {
             "r": 1,
             "g": 1,

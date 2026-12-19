@@ -11,8 +11,8 @@
   "missionSuccessStatementOverride": null,
   "badFaithStatementOverride": null,
   "goodFaithStatementOverride": null,
-  "shortDescription": "{TEAM_TAR.FactionDef.Demonym} forces are pushing a column across {TGT_SYSTEM.name} towards a forward staging ground. {TEAM_EMP.FactionDef.Name} want it stopped cold before it can link up. Expect a second group behind the first, and expect their guns to be ranged on the choke point.",
-  "longDescription": "Stand in front of a column and break it. Simple on paper. Their artillery spotters will have that pass marked, so don't get comfortable in one spot.",
+  "shortDescription": "{TEAM_TAR.FactionDef.Demonym} forces are pushing a column across {TGT_SYSTEM.name} towards a forward staging ground. {TEAM_EMP.FactionDef.Name} want it stopped cold before it can link up. Expect a second group behind the first, and expect their artillery to range in on your lance.",
+  "longDescription": "Stand in front of a column and break it. Simple on paper. Their artillery spotters will be ranging in on your positions, so don't get comfortable in one spot.",
   "salvagePotential": 16,
   "requirementList": [
     {
@@ -106,8 +106,8 @@
       "objective": {
         "EncounterObjectGuid": "4b0cadcf-6f71-5c32-b2bc-46c153e11819"
       },
-      "title": "Enemy artillery on the choke point",
-      "description": "OpFor artillery shells the choke point every 3 rounds.",
+      "title": "Enemy artillery ranging in",
+      "description": "OpFor artillery ranges in on your lance every few rounds. Move out of the red danger zone before shells land.",
       "isPrimary": false,
       "OnSuccessResults": [],
       "OnFailureResults": [],
@@ -322,7 +322,7 @@
           "revealRadius": -1
         },
         {
-          "words": "Watch the choke point, Commander. Their artillery will be dropping shells on it every few rounds.",
+          "words": "Watch for enemy artillery, Commander. Their spotters will be ranging in on our positions every few rounds - keep moving when the danger zone lights up.",
           "wordsColor": {
             "r": 1,
             "g": 1,

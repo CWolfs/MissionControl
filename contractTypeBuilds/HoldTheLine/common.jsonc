@@ -48,7 +48,7 @@
           "Description": "",
           "Guid": "94c5c554-6304-5f90-a66b-431889fd1184",
           "Radius": 120.0,
-          "RegionDefId": "regionDef_TargetZone",
+          "RegionDefId": "regionDef_DenialZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
           "AlwaysShowRegionWhenActive": true
@@ -932,61 +932,43 @@
       "Name": "Chunk_Optional_Enemy_Artillery",
       "Type": "Chunk",
       "SubType": "Container",
-      "Description": "Optional: enemy artillery on the choke point at intervals.",
+      "Description": "Optional: enemy artillery ranges in on player units every 3 rounds with a 1-round red danger zone warning.",
       "Guid": "64b19afe-0868-5129-83b1-45a6df6e2769",
       "ControlledByContract": true,
       "Children": [
         {
           "Name": "Objective_Enemy_Artillery",
           "Type": "Objective",
-          "SubType": "Artillery",
-          "Description": "OpFor artillery shells the choke point every 3 rounds for the whole contract.",
+          "SubType": "Generic",
+          "Description": "OpFor artillery ranges in on your lance every few rounds. Move out of the red danger zone before shells land.",
           "Guid": "4b0cadcf-6f71-5c32-b2bc-46c153e11819",
           "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
-          "Title": "Enemy artillery on the choke point",
+          "Title": "Enemy artillery ranging in",
           "Priority": -5,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false,
-          "DurationType": "Rounds",
-          "DurationCount": 2,
-          "RepeatAmount": -1,
-          "DurationCompleteType": "IgnoreObjective",
-          "ProgressFormat": "Next barrage in [durationRemaining] [pluralDurationType]",
-          "StartTimerAtRoundEnd": false,
-          "Damage": 30,
-          "HeatDamage": 10,
-          "StabilityDamage": 20,
-          "RegionIDs": [
-            "e15b1638-4b88-5bad-afe9-2078f45427c4",
-            "21e5f76c-471b-586c-b8f2-c1bb6115c8c9"
-          ],
-          "VFXType": "ArtilleryShellBarrage",
-          "AutomarkRegionAsDangerous": true,
-          "ForceShowRegionWhenActive": true
-        },
+          "IsPrimaryObjective": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Enemy_Artillery_Impact",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Telegraphed enemy artillery impact zone. Moved onto a living player unit and activated for 1 round before shells land, then hidden between volleys.",
+      "Guid": "8c4e1a27-9d3b-4f6a-b5e2-71c9a0d38f14",
+      "StartingStatus": "Inactive",
+      "Children": [
         {
           "Name": "Region_Enemy_Artillery_1",
           "Type": "Region",
           "SubType": "Normal",
-          "Description": "",
+          "Description": "Telegraphed impact zone for OpFor artillery barrage.",
           "Guid": "e15b1638-4b88-5bad-afe9-2078f45427c4",
           "Radius": 48.0,
-          "RegionDefId": "regionDef_TargetZone",
+          "RegionDefId": "regionDef_DangerZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
-          "AlwaysShowRegionWhenActive": false
-        },
-        {
-          "Name": "Region_Enemy_Artillery_2",
-          "Type": "Region",
-          "SubType": "Normal",
-          "Description": "",
-          "Guid": "21e5f76c-471b-586c-b8f2-c1bb6115c8c9",
-          "Radius": 48.0,
-          "RegionDefId": "regionDef_TargetZone",
-          "ShowPreviewOfRegionWhenInactive": false,
-          "ShowHexWhenActive": true,
-          "AlwaysShowRegionWhenActive": false
+          "AlwaysShowRegionWhenActive": true
         }
       ]
     },
@@ -994,48 +976,43 @@
       "Name": "Chunk_Optional_Friendly_Artillery",
       "Type": "Chunk",
       "SubType": "Container",
-      "Description": "Optional: friendly artillery on a kill zone along the column route.",
+      "Description": "Optional: employer artillery brackets advancing column units every 3 rounds with a 1-round red danger zone warning.",
       "Guid": "08e3912f-f306-5d57-aaa3-4481fe4286b7",
       "ControlledByContract": true,
       "Children": [
         {
           "Name": "Objective_Friendly_Artillery",
           "Type": "Objective",
-          "SubType": "Artillery",
-          "Description": "Employer artillery lands on a fixed kill zone on the column route every 3 rounds. Bait the column into it.",
+          "SubType": "Generic",
+          "Description": "Employer artillery brackets the advancing column every few rounds. Pin enemy units inside the red danger zone before shells land - and keep your own lance clear.",
           "Guid": "c171afea-2305-5953-8d2e-74b3d8be6cd9",
           "ContractObjectiveGuid": "c99502cb-840e-576c-9b73-1fb736c389f0",
-          "Title": "Allied barrage on the kill zone",
+          "Title": "Allied artillery bracketing column",
           "Priority": -5,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false,
-          "DurationType": "Rounds",
-          "DurationCount": 2,
-          "RepeatAmount": -1,
-          "DurationCompleteType": "IgnoreObjective",
-          "ProgressFormat": "Next barrage in [durationRemaining] [pluralDurationType]",
-          "StartTimerAtRoundEnd": false,
-          "Damage": 45,
-          "HeatDamage": 15,
-          "StabilityDamage": 30,
-          "RegionIDs": [
-            "8ddef7db-81c9-5069-8038-a83f53911240"
-          ],
-          "VFXType": "ArtilleryShellBarrage",
-          "AutomarkRegionAsDangerous": true,
-          "ForceShowRegionWhenActive": true
-        },
+          "IsPrimaryObjective": false
+        }
+      ]
+    },
+    {
+      "Name": "Chunk_Friendly_Artillery_Impact",
+      "Type": "Chunk",
+      "SubType": "Container",
+      "Description": "Telegraphed employer artillery impact zone. Moved onto a living column unit and activated for 1 round before shells land, then hidden between volleys.",
+      "Guid": "4f7c2b91-6e3a-4d18-9a5c-38e2d0b4f617",
+      "StartingStatus": "Inactive",
+      "Children": [
         {
           "Name": "Region_Kill_Zone",
           "Type": "Region",
           "SubType": "Normal",
-          "Description": "",
+          "Description": "Telegraphed impact zone for employer artillery barrage.",
           "Guid": "8ddef7db-81c9-5069-8038-a83f53911240",
           "Radius": 64.0,
-          "RegionDefId": "regionDef_TargetZone",
+          "RegionDefId": "regionDef_DangerZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
-          "AlwaysShowRegionWhenActive": false
+          "AlwaysShowRegionWhenActive": true
         }
       ]
     },
@@ -1205,7 +1182,7 @@
           "Description": "",
           "Guid": "52b49279-2f74-5f8e-9cbc-0b445f3a51c0",
           "Radius": 64.0,
-          "RegionDefId": "regionDef_TargetZone",
+          "RegionDefId": "regionDef_EvacZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
           "AlwaysShowRegionWhenActive": true
@@ -1298,7 +1275,7 @@
           "Description": "",
           "Guid": "f97cad5b-18e2-5c29-8f9f-78e7c1be5225",
           "Radius": 64.0,
-          "RegionDefId": "regionDef_TargetZone",
+          "RegionDefId": "regionDef_EvacZone",
           "ShowPreviewOfRegionWhenInactive": false,
           "ShowHexWhenActive": true,
           "AlwaysShowRegionWhenActive": true
@@ -2505,6 +2482,469 @@
           "Description": "",
           "ObjectiveGuid": "b414bdd2-841e-574c-a808-a3ba480b934e",
           "CompletionType": "Succeed"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Enemy_Artillery_Init",
+      "Description": "Initialises enemy artillery cycle stats when Chunk_Optional_Enemy_Artillery is enabled by the contract.",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "TriggerOnlyOnce": true,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "4b0cadcf-6f71-5c32-b2bc-46c153e11819",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Init Enemy Artillery Armed",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "Init Enemy Artillery Reload",
+          "Type": "SetStat",
+          "Description": "Start at 1 so Round 2 paints the first warning zone and Round 3 drops the first barrage.",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Enemy_Artillery_Fire",
+      "Description": "Fires the telegraphed OpFor artillery barrage onto Region_Enemy_Artillery_1 and hides the danger zone until the next cycle. Must stay before Trigger_Enemy_Artillery_Arm.",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "4b0cadcf-6f71-5c32-b2bc-46c153e11819",
+          "Status": "InProgress"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "OpFor Artillery Barrage",
+          "Type": "Artillery",
+          "Description": "Shell the telegraphed danger zone.",
+          "RegionIDs": [
+            "e15b1638-4b88-5bad-afe9-2078f45427c4"
+          ],
+          "ShotsFireAtAllRegions": true,
+          "Damage": 30,
+          "HeatDamage": 10,
+          "StabilityDamage": 20,
+          "ArtilleryVFXType": "ArtilleryShellBarrage"
+        },
+        {
+          "Name": "Disarm Enemy Artillery",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "Reset Enemy Artillery Reload",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "Hide Enemy Artillery Zone",
+          "Type": "SetStatus",
+          "Description": "Hide the red danger zone after shells impact.",
+          "Status": "Inactive",
+          "EncounterGuid": "8c4e1a27-9d3b-4f6a-b5e2-71c9a0d38f14"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Enemy_Artillery_Arm",
+      "Description": "Moves Region_Enemy_Artillery_1 onto a random living player unit and reveals the red danger zone for 1 round before impact.",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "4b0cadcf-6f71-5c32-b2bc-46c153e11819",
+          "Status": "InProgress"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "Only arm enemy artillery while at least one player unit is alive.",
+          "UnitTags": [
+            "Player 1"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Target Player Unit",
+          "Type": "MoveRegionToUnit",
+          "Description": "Centre the danger zone on a random living player unit.",
+          "RegionGuid": "e15b1638-4b88-5bad-afe9-2078f45427c4",
+          "TargetType": "Team",
+          "Team": "Player1",
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "Show Enemy Artillery Zone",
+          "Type": "SetStatus",
+          "Description": "Reveal the telegraphed red danger zone for 1 round.",
+          "Status": "Active",
+          "EncounterGuid": "8c4e1a27-9d3b-4f6a-b5e2-71c9a0d38f14"
+        },
+        {
+          "Name": "Arm Enemy Artillery",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "Reset Enemy Artillery Reload",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Enemy_Artillery_Reload",
+      "Description": "Advances enemy artillery reload counter at the end of unarmed rounds.",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "4b0cadcf-6f71-5c32-b2bc-46c153e11819",
+          "Status": "InProgress"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Increment Enemy Artillery Reload",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_enemy_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Friendly_Artillery_Init",
+      "Description": "Initialises friendly artillery cycle stats when Chunk_Optional_Friendly_Artillery is enabled by the contract.",
+      "TriggerOn": "OnEncounterIntroComplete",
+      "TriggerOnlyOnce": true,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "c171afea-2305-5953-8d2e-74b3d8be6cd9",
+          "Status": "InProgress"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Init Friendly Artillery Armed",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "Init Friendly Artillery Reload",
+          "Type": "SetStat",
+          "Description": "Start at 1 so Round 2 paints the first warning zone on a column unit and Round 3 drops the first barrage.",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Friendly_Artillery_Fire",
+      "Description": "Fires the telegraphed employer artillery barrage onto Region_Kill_Zone and hides the danger zone until the next cycle. Must stay before Trigger_Friendly_Artillery_Arm.",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "c171afea-2305-5953-8d2e-74b3d8be6cd9",
+          "Status": "InProgress"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "1"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Employer Artillery Barrage",
+          "Type": "Artillery",
+          "Description": "Shell the telegraphed kill zone.",
+          "RegionIDs": [
+            "8ddef7db-81c9-5069-8038-a83f53911240"
+          ],
+          "ShotsFireAtAllRegions": true,
+          "Damage": 45,
+          "HeatDamage": 15,
+          "StabilityDamage": 30,
+          "ArtilleryVFXType": "ArtilleryShellBarrage"
+        },
+        {
+          "Name": "Disarm Friendly Artillery",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "Reset Friendly Artillery Reload",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        },
+        {
+          "Name": "Hide Friendly Artillery Zone",
+          "Type": "SetStatus",
+          "Description": "Hide the red danger zone after shells impact.",
+          "Status": "Inactive",
+          "EncounterGuid": "4f7c2b91-6e3a-4d18-9a5c-38e2d0b4f617"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Friendly_Artillery_Arm",
+      "Description": "Moves Region_Kill_Zone onto a random living column unit and reveals the red danger zone for 1 round before impact.",
+      "TriggerOn": "OnRoundBegin",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "c171afea-2305-5953-8d2e-74b3d8be6cd9",
+          "Status": "InProgress"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "GreaterThanOrEqualsTo",
+          "Value": "2"
+        },
+        {
+          "Name": "",
+          "Type": "SeeWhoIsAlive",
+          "Description": "Only arm employer artillery while at least one column unit is alive.",
+          "UnitTags": [
+            "htl_column"
+          ],
+          "Operation": "GreaterThan",
+          "NumberAlive": 0
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Target Column Unit",
+          "Type": "MoveRegionToUnit",
+          "Description": "Centre the kill zone on a random living column unit.",
+          "RegionGuid": "8ddef7db-81c9-5069-8038-a83f53911240",
+          "TargetType": "EncounterTags",
+          "TargetTags": [
+            "htl_column"
+          ],
+          "MustMatchAllTags": true,
+          "SelectionMode": "Random",
+          "AliveOnly": true,
+          "OffsetRadius": 0.0
+        },
+        {
+          "Name": "Show Friendly Artillery Zone",
+          "Type": "SetStatus",
+          "Description": "Reveal the telegraphed red danger zone for 1 round.",
+          "Status": "Active",
+          "EncounterGuid": "4f7c2b91-6e3a-4d18-9a5c-38e2d0b4f617"
+        },
+        {
+          "Name": "Arm Friendly Artillery",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "1"
+        },
+        {
+          "Name": "Reset Friendly Artillery Reload",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "Set",
+          "Value": "0"
+        }
+      ]
+    },
+    {
+      "Name": "Trigger_Friendly_Artillery_Reload",
+      "Description": "Advances friendly artillery reload counter at the end of unarmed rounds.",
+      "TriggerOn": "OnRoundEnd",
+      "TriggerOnlyOnce": false,
+      "SucceedOn": "All",
+      "Conditionals": [
+        {
+          "Name": "",
+          "Type": "ObjectiveStatus",
+          "Description": "",
+          "Guid": "c171afea-2305-5953-8d2e-74b3d8be6cd9",
+          "Status": "InProgress"
+        },
+        {
+          "Name": "",
+          "Type": "EvaluateStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_armed",
+          "DataType": "Integer",
+          "Operation": "Equals",
+          "Value": "0"
+        }
+      ],
+      "Results": [
+        {
+          "Name": "Increment Friendly Artillery Reload",
+          "Type": "SetStat",
+          "Description": "",
+          "Scope": "Encounter",
+          "Key": "htl_friendly_artillery_reload",
+          "DataType": "Integer",
+          "Operation": "Modify",
+          "Value": "1"
         }
       ]
     }

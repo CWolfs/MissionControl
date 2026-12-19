@@ -349,13 +349,7 @@ internal static class CustomEncounterRulesSuite {
                 var waveC = mf.Spawners["Spawner_Enemy_Wave1_C"];
 
                 var pHardZones = new List<HardZone>();
-                foreach (string rn in new[] { "Region_Enemy_Artillery_1", "Region_Enemy_Artillery_2", "Region_Kill_Zone" }) {
-                  if (IsRegionEnabled(rn)) {
-                    var r = mf.Regions[rn];
-                    pHardZones.Add(new HardZone(rn, r.Pos, r.Radius + 24f));
-                  }
-                }
-                var eHardZones = new List<HardZone>(pHardZones);
+                var eHardZones = new List<HardZone>();
                 if (mf.Regions.TryGetValue("Region_Staging", out var stag)) {
                   eHardZones.Add(new HardZone("Region_Staging", stag.Pos, stag.Radius + 24f));
                 }
@@ -380,7 +374,7 @@ internal static class CustomEncounterRulesSuite {
                 hardViol += CountHardZoneViolations(playerUnits, pHardZones, $"{ct}/{mf.FileName}({ov.Name}) seed={effectiveSeed} Player", sampleIssues);
 
                 Vec3 pReach = ResolveVerifiedFromPoints(session, playerUnits, Vec3.Zero);
-                SpawnerFixture supportLane = ResolveHoldTheLineSupportLane(mf, IsRegionEnabled, pSp.Pos, waveA, waveB, waveC);
+                SpawnerFixture supportLane = ResolveHoldTheLineSupportLane(IsChunkEnabled, pSp.Pos, waveA, waveB, waveC);
                 Vec3 supportVerified = ResolveVerifiedForSpawner(session, supportLane, pReach);
 
                 Vec3[] alOffsets = MakeDiagonalFormationOffsets(profile.EnemyAlUnits);
@@ -528,33 +522,28 @@ internal static class CustomEncounterRulesSuite {
   }
 
   private static SpawnerFixture ResolveHoldTheLineSupportLane(
-    MapFixture mf,
-    Func<string, bool> isRegionEnabled,
+    Func<string, bool> isChunkEnabled,
     Vec3 playerPos,
     SpawnerFixture waveA,
     SpawnerFixture waveB,
     SpawnerFixture waveC
   ) {
-    if (!isRegionEnabled("Region_Kill_Zone")) return waveB;
-
-    var kz = mf.Regions["Region_Kill_Zone"];
-    float preferredClearance = kz.Radius + 168f;
     SpawnerFixture[] cands = { waveB, waveA, waveC };
-    SpawnerFixture best = waveB;
-    float bestScore = float.MinValue;
+    SpawnerFixture best = null;
+    float bestDist = float.MinValue;
 
     for (int i = 0; i < cands.Length; i++) {
-      float dKz = cands[i].Pos.FlatDistTo(kz.Pos);
-      float dPl = cands[i].Pos.FlatDistTo(playerPos);
-      if (i == 0 && dKz >= preferredClearance && dPl >= 400f) return cands[i];
-      float score = MathF.Min(dKz, 400f) + (dPl >= 400f ? 500f : dPl);
-      if (score > bestScore) {
-        bestScore = score;
-        best = cands[i];
+      SpawnerFixture lane = cands[i];
+      if (lane == null || !isChunkEnabled(lane.ChunkName)) continue;
+      float dPl = lane.Pos.FlatDistTo(playerPos);
+      if (i == 0 && dPl >= 400f) return lane;
+      if (dPl > bestDist) {
+        bestDist = dPl;
+        best = lane;
       }
     }
 
-    return best;
+    return best ?? waveB ?? waveA ?? waveC;
   }
 
   private static bool IsHardExcluded(Vec3 pos, IReadOnlyList<HardZone> zones, IReadOnlyList<Vec3> playerPoints, float playerMinDist) {

@@ -107,8 +107,8 @@
       "objective": {
         "EncounterObjectGuid": "4b0cadcf-6f71-5c32-b2bc-46c153e11819"
       },
-      "title": "Enemy artillery on the choke point",
-      "description": "OpFor artillery shells the choke point every 3 rounds.",
+      "title": "Enemy artillery ranging in",
+      "description": "OpFor artillery ranges in on your lance every few rounds. Move out of the red danger zone before shells land.",
       "isPrimary": false,
       "OnSuccessResults": [],
       "OnFailureResults": [],

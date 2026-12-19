@@ -19,7 +19,7 @@ Built by hand (generated, not in Designer), so the logic is complete but map pos
   `docs/contract-types/hold-the-line/map-overlays/`.
 - `overrides/encounterLayers/holdtheline/` - one layer per map
 - `overrides/contracts/holdtheline/` - six contracts
-- `src/Core/EncounterRules/HoldTheLine/HoldTheLineEncounterRules.cs` - keeps all column wave starts on their routes and varies `SpawnerPlayerLance` as one compact formation in a preferred 24-72m band around its authored flank (widening up to 2 steps or restoring the authored drop), facing `Spawner_Enemy_Wave1_B` and hard-excluding enabled artillery and kill-zone regions; enemy additional lances drop in compact formation in a preferred 72-168m band around `ColumnSupport` (preferring `WaveOneStartB`, or falling back to `A`/`C` when friendly artillery is active and `B` sits inside/near `Region_Kill_Zone`, facing the player, avoiding kill zone/staging/artillery and >=200m from the player with logged last-resort emergency relaxation only if needed), allies 25-100m around the player
+- `src/Core/EncounterRules/HoldTheLine/HoldTheLineEncounterRules.cs` - keeps all column wave starts on their routes and varies `SpawnerPlayerLance` as one compact formation in a preferred 24-72m band around its authored flank (widening up to 2 steps or restoring the authored drop), facing `Spawner_Enemy_Wave1_B`; enemy additional lances drop in compact formation in a preferred 72-168m band around `ColumnSupport` (preferring enabled `WaveOneStartB` when >=400m from the player, otherwise picking the enabled wave start furthest from the player, facing the player, avoiding staging and >=200m from the player with logged last-resort emergency relaxation only if needed), allies 25-100m around the player
 - `overrides/enums/ContractType.json` (10003) and the `HoldTheLine` entry in `dialogue/AllyDrop.json`
 
 ## Flow
@@ -65,8 +65,8 @@ secondary 25% bonus "Keep the staging ground clear" attached directly so it appe
 | `Chunk_Optional_Wave2` / `Wave3` | Inactive | Extra waves by Leopard after 3 / 6 rounds, random start |
 | `Chunk_Optional_Split_Column` | Inactive | Second lance on `Route_Split`, arrives with wave 1 |
 | `Chunk_Optional_Friendly_Turrets` | Active | Employer turrets at the choke point |
-| `Chunk_Optional_Enemy_Artillery` | Active | `Artillery` objective shelling the choke point every 3 rounds |
-| `Chunk_Optional_Friendly_Artillery` | Active | `Artillery` objective on a kill zone along the routes every 3 rounds |
+| `Chunk_Optional_Enemy_Artillery` | Active | Dynamic enemy artillery: every 3 rounds (`Trigger_Enemy_Artillery_Arm`/`Fire`/`Reload`), moves `Region_Enemy_Artillery_1` onto a random living player unit (`MoveRegionToUnit`) and reveals the red `DangerZone` for 1 round before firing (`Artillery`, 30 damage per location / 10 heat / 20 stability) and hiding it between volleys |
+| `Chunk_Optional_Friendly_Artillery` | Active | Dynamic employer artillery: every 3 rounds (`Trigger_Friendly_Artillery_Arm`/`Fire`/`Reload`), moves `Region_Kill_Zone` onto a random living `htl_column` unit (`MoveRegionToUnit`) and reveals the red `DangerZone` for 1 round before firing (`Artillery`, 45 damage per location / 15 heat / 30 stability) and hiding it between volleys. Stops arming once all `htl_column` units are destroyed (an already-telegraphed volley still impacts on schedule and clears the zone) |
 | `Chunk_Optional_Ally_Reinforcements` | Inactive | Employer lance by Leopard after 4 rounds |
 | `Chunk_Optional_Extraction` | Inactive | Normal dropship extraction |
 | `Chunk_Optional_Steal_Leopard_A` + `_B` | Inactive | Steal a Leopard ending. Enable both (a pad is picked at random) and turn extraction off |
@@ -93,8 +93,9 @@ secondary 25% bonus "Keep the staging ground clear" attached directly so it appe
   `OnObjectiveUpdated`.
 - Encounter stats and active `DelayResult` timers survive saving mid-combat (`CombatStatePersistence` stores elapsed
   round/phase counts, remaining time, and completion state for matching delay IDs and restores them in save pass two).
-- MC's `ObjectiveFactory` adds 1 to every `Timer`/`Artillery` `DurationCount` on purpose, so the build's counts are one
-  less than the rounds the player sees (`7` -> 8 rounds, `9` -> 10 rounds, `2` -> 3-round artillery cadence).
+- MC's `ObjectiveFactory` adds 1 to every `Timer` `DurationCount` on purpose, so the build's counts are one
+  less than the rounds the player sees (`7` -> 8 rounds, `9` -> 10 rounds). Both enemy and friendly artillery use
+  trigger-driven 3-round telegraph-and-fire cycles (`MoveRegionToUnit` + `Artillery`) instead of static `ArtilleryObjective`s.
 - `Region_Staging` has `AlwaysShowRegionWhenActive` on and is linked to `Objective_Keep_Staging_Clear` via `RegionGuid`.
 - Breach deduplication: column spawners carry both `htl_column` and `htl_unbreached`. After `Trigger_Staging_Breach_Count`
   and the warning/failure triggers evaluate on `OnRegionEntered`, `Trigger_Staging_Clear_Unbreached` strips
