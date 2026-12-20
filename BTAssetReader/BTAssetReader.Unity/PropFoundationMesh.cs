@@ -18,6 +18,7 @@ namespace BTAssetReader.Unity {
 
   public static class PropFoundationMesh {
     public const string FoundationObjectName = "_MCFoundation";
+    public const float OctagonChamfer = 0.24f;
 
     private const float MaxSegmentLength = 8f;
     private const float TileMetres = 8f;
@@ -604,15 +605,57 @@ namespace BTAssetReader.Unity {
     private static List<Vector2> ConvertQuadToCoveringOctagon(List<Vector2> quad) {
       if (quad.Count != 4) return quad;
 
-      const float chamfer = 0.24f;
       List<Vector2> oct = new List<Vector2>(8);
       for (int i = 0; i < 4; i++) {
         Vector2 a = quad[i];
         Vector2 b = quad[(i + 1) % 4];
-        oct.Add(Vector2.Lerp(a, b, chamfer));
-        oct.Add(Vector2.Lerp(a, b, 1f - chamfer));
+        oct.Add(Vector2.Lerp(a, b, OctagonChamfer));
+        oct.Add(Vector2.Lerp(a, b, 1f - OctagonChamfer));
       }
       return oct;
+    }
+
+    /// <summary>
+    /// Computes the world-space XZ convex polygon used by foundation generation (projecting the bearing-plane
+    /// quad, offsetting edges outward by <paramref name="margin"/>, and optionally chamfering to an octagon).
+    /// </summary>
+    public static bool TryBuildExpandedWorldPolygonXZ(
+      Transform ownerTransform,
+      PropLocalFootprint fp,
+      float margin,
+      PropFoundationShape shape,
+      out List<Vector2> worldPoly) {
+      worldPoly = null;
+      if (ownerTransform == null || !fp.IsValid) return false;
+
+      Matrix4x4 l2w = ownerTransform.localToWorldMatrix;
+      Vector3 c0 = l2w.MultiplyPoint3x4(new Vector3(fp.MinX, fp.BearingY, fp.MinZ));
+      Vector3 c1 = l2w.MultiplyPoint3x4(new Vector3(fp.MinX, fp.BearingY, fp.MaxZ));
+      Vector3 c2 = l2w.MultiplyPoint3x4(new Vector3(fp.MaxX, fp.BearingY, fp.MaxZ));
+      Vector3 c3 = l2w.MultiplyPoint3x4(new Vector3(fp.MaxX, fp.BearingY, fp.MinZ));
+
+      Vector3 planeNormal = Vector3.Cross(c1 - c0, c3 - c0);
+      if (planeNormal.sqrMagnitude < 1e-6f) return false;
+      if (Mathf.Abs(planeNormal.y) < 0.15f * planeNormal.magnitude) return false;
+
+      List<Vector2> baseQuad = new List<Vector2>(4) {
+        new Vector2(c0.x, c0.z),
+        new Vector2(c1.x, c1.z),
+        new Vector2(c2.x, c2.z),
+        new Vector2(c3.x, c3.z)
+      };
+
+      EnsureCounterClockwiseXZ(baseQuad);
+
+      float safeMargin = float.IsNaN(margin) || float.IsInfinity(margin) ? 0f : Mathf.Max(0f, margin);
+      List<Vector2> expanded = OffsetConvexPolygonOutward(baseQuad, safeMargin);
+      if (shape == PropFoundationShape.Octagon) {
+        expanded = ConvertQuadToCoveringOctagon(expanded);
+      }
+
+      if (expanded == null || expanded.Count < 3) return false;
+      worldPoly = expanded;
+      return true;
     }
 
     private static List<Vector2> SubdividePolygon(List<Vector2> poly, float maxLen) {

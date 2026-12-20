@@ -29,6 +29,7 @@ namespace MissionControl.ContractTypeBuilders {
     private JObject rotation;
     private JObject scale;
     private PropFoundationSpec foundation;
+    private bool clearTrees;
 
     public GameObject Parent { get; set; }
 
@@ -53,6 +54,7 @@ namespace MissionControl.ContractTypeBuilders {
       rotation = dropship.ContainsKey("Rotation") ? (JObject)dropship["Rotation"] : null;
       scale = dropship.ContainsKey("Scale") ? (JObject)dropship["Scale"] : null;
       foundation = PropFoundationManager.ParseFoundation(dropship);
+      clearTrees = PropTreeExclusionManager.ParseClearTrees(dropship);
 
       Parent = parent;
     }
@@ -88,6 +90,10 @@ namespace MissionControl.ContractTypeBuilders {
 
       if (foundation != null && foundation.IsActive) {
         PropFoundationManager.Register(dropshipGO, foundation, isCenterPivot: false);
+      }
+
+      if (clearTrees) {
+        PropTreeExclusionManager.Register(dropshipGO, isCenterPivot: false, foundation);
       }
     }
   }

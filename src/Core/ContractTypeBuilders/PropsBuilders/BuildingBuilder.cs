@@ -26,6 +26,7 @@ namespace MissionControl.ContractTypeBuilders {
     private JObject rotation;
     private JObject scale;
     private PropFoundationSpec foundation;
+    private bool clearTrees;
 
     public GameObject Parent { get; set; }
 
@@ -42,6 +43,7 @@ namespace MissionControl.ContractTypeBuilders {
       scale = building.ContainsKey("Scale") ? (JObject)building["Scale"] : null;
       tags = building.ContainsKey("Tags") ? building["Tags"].ToObject<List<string>>() : new List<string>();
       foundation = PropFoundationManager.ParseFoundation(building);
+      clearTrees = PropTreeExclusionManager.ParseClearTrees(building);
 
       string teamRaw = building.ContainsKey("Team") ? building["Team"].ToString() : null;
       teamGUID = teamRaw != null ? TeamUtils.GetTeamGuid(teamRaw) : TeamUtils.WORLD_TEAM_ID;
@@ -75,12 +77,17 @@ namespace MissionControl.ContractTypeBuilders {
 
       BuildingFactory.SyncAllDestructionParents(facilityGo);
 
+      PropModelDef modelDef = propBuildingDef.GetPropModelDef();
+      bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: false) == MeshPivotMode.Center;
+
       if (foundation != null && foundation.IsActive) {
-        PropModelDef modelDef = propBuildingDef.GetPropModelDef();
-        bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: false) == MeshPivotMode.Center;
         PropFoundationManager.Register(facilityGo, foundation, isCenterPivot, deferredFadeBuildingFactory: buildingFactory);
       } else {
         buildingFactory.AddToCameraFadeGroup();
+      }
+
+      if (clearTrees) {
+        PropTreeExclusionManager.Register(facilityGo, isCenterPivot, foundation);
       }
     }
   }

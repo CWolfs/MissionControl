@@ -79,6 +79,7 @@ namespace MissionControl.ContractTypeBuilders {
       EncounterDataManager.Instance.HandlePlotsAndMapMetadataUpdate();
 
       PropFoundationManager.Clear();
+      PropTreeExclusionManager.ClearExclusions();
       var sw = System.Diagnostics.Stopwatch.StartNew();
       if (hasPropGroups) {
         BuildPropGroups(); // This might need to go above the HandlePlotsAndMapMetadataUpdate() call
@@ -88,6 +89,7 @@ namespace MissionControl.ContractTypeBuilders {
 
       sw.Restart();
       PropFoundationManager.FinaliseAll();
+      PropTreeExclusionManager.FinaliseAll();
       sw.Stop();
       EncounterDataManager.Instance.RecordFoundationsMs(sw.Elapsed.TotalMilliseconds);
 

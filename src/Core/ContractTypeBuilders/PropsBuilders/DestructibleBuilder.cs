@@ -95,10 +95,16 @@ namespace MissionControl.ContractTypeBuilders {
               }
 
               PropFoundationSpec bldgFoundation = PropFoundationManager.ParseFoundation(prop);
-              if (bldgFoundation != null && bldgFoundation.IsActive) {
+              bool clearBldgTrees = PropTreeExclusionManager.ParseClearTrees(prop);
+              if ((bldgFoundation != null && bldgFoundation.IsActive) || clearBldgTrees) {
                 PropModelDef modelDef = propBuildingDef.GetPropModelDef();
                 bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: false) == MeshPivotMode.Center;
-                PropFoundationManager.Register(buildingContainerGO, bldgFoundation, isCenterPivot);
+                if (bldgFoundation != null && bldgFoundation.IsActive) {
+                  PropFoundationManager.Register(buildingContainerGO, bldgFoundation, isCenterPivot);
+                }
+                if (clearBldgTrees) {
+                  PropTreeExclusionManager.Register(buildingContainerGO, isCenterPivot, bldgFoundation);
+                }
               }
 
               break;
@@ -138,10 +144,13 @@ namespace MissionControl.ContractTypeBuilders {
               DestructibleFactory.UpdateLargePieceCollapse(destructibleGO, propDestructibleDef);
 
               PropFoundationSpec flimsyFoundation = PropFoundationManager.ParseFoundation(prop);
-              if (flimsyFoundation != null && flimsyFoundation.IsActive) {
+              bool clearFlimsyTrees = PropTreeExclusionManager.ParseClearTrees(prop);
+              if ((flimsyFoundation != null && flimsyFoundation.IsActive) || clearFlimsyTrees) {
                 PropModelDef modelDef = propDestructibleDef.GetPropModelDef();
                 bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: true) == MeshPivotMode.Center;
-                if (PropFoundationMesh.TryMeasureLocalFootprint(destructibleGO, isCenterPivot, out PropLocalFootprint fp)) {
+                bool hasFp = PropFoundationMesh.TryMeasureLocalFootprint(destructibleGO, isCenterPivot, out PropLocalFootprint fp);
+
+                if (flimsyFoundation != null && flimsyFoundation.IsActive && hasFp) {
                   // Sibling anchor stays on the ground even when the flimsy is crushed/hidden
                   GameObject anchorGO = new GameObject($"FoundationAnchor_{destructibleName}");
                   anchorGO.transform.SetParent(destructibleGroupGO.transform, false);
@@ -150,6 +159,10 @@ namespace MissionControl.ContractTypeBuilders {
                   anchorGO.transform.localScale = destructibleGO.transform.localScale;
                   anchorGO.layer = destructibleGO.layer;
                   PropFoundationManager.Register(anchorGO, flimsyFoundation, isCenterPivot, presetFootprint: fp);
+                }
+
+                if (clearFlimsyTrees) {
+                  PropTreeExclusionManager.Register(destructibleGO, isCenterPivot, flimsyFoundation, presetFootprint: hasFp ? (PropLocalFootprint?)fp : null);
                 }
               }
 

@@ -23,6 +23,7 @@ namespace MissionControl.ContractTypeBuilders {
     private JObject rotation;
     private JObject scale;
     private PropFoundationSpec foundation;
+    private bool clearTrees;
 
     public GameObject Parent { get; set; }
 
@@ -38,6 +39,7 @@ namespace MissionControl.ContractTypeBuilders {
       scale = structure.ContainsKey("Scale") ? (JObject)structure["Scale"] : null;
       tags = structure.ContainsKey("Tags") ? structure["Tags"].ToObject<List<string>>() : new List<string>();
       foundation = PropFoundationManager.ParseFoundation(structure);
+      clearTrees = PropTreeExclusionManager.ParseClearTrees(structure);
 
       string teamRaw = structure.ContainsKey("Team") ? structure["Team"].ToString() : null;
       teamGUID = teamRaw != null ? TeamUtils.GetTeamGuid(teamRaw) : TeamUtils.WORLD_TEAM_ID;
@@ -69,10 +71,15 @@ namespace MissionControl.ContractTypeBuilders {
         SetScale(structureGo, this.scale);
       }
 
+      PropModelDef modelDef = propStructureDef.GetPropModelDef();
+      bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: false) == MeshPivotMode.Center;
+
       if (foundation != null && foundation.IsActive) {
-        PropModelDef modelDef = propStructureDef.GetPropModelDef();
-        bool isCenterPivot = modelDef != null && modelDef.GetEffectivePivotMode(isFlimsyBase: false) == MeshPivotMode.Center;
         PropFoundationManager.Register(structureGo, foundation, isCenterPivot);
+      }
+
+      if (clearTrees) {
+        PropTreeExclusionManager.Register(structureGo, isCenterPivot, foundation);
       }
     }
   }

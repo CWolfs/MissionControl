@@ -241,6 +241,8 @@ namespace MissionControl {
       CurrentContract = UnityGameInstance.BattleTechGame.Combat.ActiveContract;
       MetadataDatabase mdd = MetadataDatabase.Instance;
 
+      EncounterFactories.PropFoundationManager.Clear();
+      EncounterFactories.PropTreeExclusionManager.ClearExclusions();
       EncounterDataManager.Instance.Reset();
 
       EncounterLayerMDD = mdd.SelectEncounterLayerByGuid(CurrentContract.encounterObjectGuid);
@@ -826,6 +828,8 @@ namespace MissionControl {
       AssetBundleLoader.UnloadPropBundles();
       BTAssetReader.Unity.GameAssetProvider.Instance.UnloadAll();
       BTAssetReader.Unity.CustomModelProvider.Instance.ClearAll();
+      EncounterFactories.PropFoundationManager.Clear();
+      EncounterFactories.PropTreeExclusionManager.ResetForNewScene();
       EncounterDataManager.Instance.Reset();
       CustomBuildingGuids.Clear();
       customBuildingGuidSet.Clear();
