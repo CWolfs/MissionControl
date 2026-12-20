@@ -987,6 +987,7 @@ internal static class CustomEncounterRulesSuite {
     var baseChunks = new Dictionary<string, (string Guid, bool Cbc, string StartStatus)>(StringComparer.Ordinal);
     var baseRegions = new Dictionary<string, RegionFixture>(StringComparer.Ordinal);
     var baseSpawners = new Dictionary<string, SpawnerFixture>(StringComparer.Ordinal);
+    var childNameByGuid = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
     foreach (JsonElement ch in commonDoc.RootElement.GetProperty("Chunks").EnumerateArray()) {
       string cName = ch.GetProperty("Name").GetString()!;
@@ -999,6 +1000,8 @@ internal static class CustomEncounterRulesSuite {
       foreach (JsonElement child in childrenEl.EnumerateArray()) {
         string type = child.TryGetProperty("Type", out var tEl) ? (tEl.GetString() ?? "") : "";
         string name = child.GetProperty("Name").GetString()!;
+        string childGuid = child.TryGetProperty("Guid", out var cgEl) ? (cgEl.GetString() ?? "") : "";
+        if (!string.IsNullOrEmpty(childGuid)) childNameByGuid[childGuid] = name;
         if (type == "Region" && child.TryGetProperty("Radius", out var rEl)) {
           baseRegions[name] = new RegionFixture {
             Name = name,
@@ -1059,9 +1062,17 @@ internal static class CustomEncounterRulesSuite {
 
       foreach (JsonElement ov in mapDoc.RootElement.GetProperty("Overrides").EnumerateArray()) {
         string path = ov.GetProperty("Path").GetString() ?? "";
-        var matches = Regex.Matches(path, @"@\.Name == '([^']+)'");
-        if (matches.Count == 0) continue;
-        string targetName = matches[^1].Groups[1].Value;
+        string targetName = null;
+        var nameMatches = Regex.Matches(path, @"@\.Name == '([^']+)'");
+        if (nameMatches.Count > 0) {
+          targetName = nameMatches[^1].Groups[1].Value;
+        } else {
+          var guidMatches = Regex.Matches(path, @"@\.Guid == '([^']+)'");
+          if (guidMatches.Count > 0 && childNameByGuid.TryGetValue(guidMatches[^1].Groups[1].Value, out string resolved)) {
+            targetName = resolved;
+          }
+        }
+        if (string.IsNullOrEmpty(targetName)) continue;
         JsonElement val = ov.GetProperty("Value");
 
         if (targetName == "EncounterBoundaryRect") {

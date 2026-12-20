@@ -44,20 +44,20 @@
             "Position": {
               "Type": "World",
               "Value": {
-                "x": 213.6,
-                "y": 172.039,
-                "z": -763.5
+                "x": 294.2,
+                "y": 182.601,
+                "z": -844.1
               }
             },
             "Rotation": {
               "Type": "World",
               "Value": {
-                "x": 0,
-                "y": 0,
-                "z": 0
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
               }
             },
-            "SnapToFloorHint": true,
+            "SnapToFloorHint": false,
             "Tags": [],
             "IsLockedHint": false,
             "Props": [
@@ -70,20 +70,20 @@
                 "Position": {
                   "Type": "Local",
                   "Value": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
                   }
                 },
                 "Rotation": {
                   "Type": "Local",
                   "Value": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
+                    "x": 0.0,
+                    "y": 270.0,
+                    "z": 0.0
                   }
                 },
-                "SnapToFloorHint": true,
+                "SnapToFloorHint": false,
                 "Team": "Target",
                 "Tags": [
                   "htl_staging_leopard_a"
@@ -99,20 +99,20 @@
             "Position": {
               "Type": "World",
               "Value": {
-                "x": 221.6,
-                "y": 173.182,
-                "z": -801.3
+                "x": -31.7,
+                "y": 142.58,
+                "z": -724.5
               }
             },
             "Rotation": {
               "Type": "World",
               "Value": {
-                "x": 0,
-                "y": 0,
-                "z": 0
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
               }
             },
-            "SnapToFloorHint": true,
+            "SnapToFloorHint": false,
             "Tags": [],
             "IsLockedHint": false,
             "Props": [
@@ -125,20 +125,20 @@
                 "Position": {
                   "Type": "Local",
                   "Value": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
                   }
                 },
                 "Rotation": {
                   "Type": "Local",
                   "Value": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
+                    "x": 0.0,
+                    "y": 330.0,
+                    "z": 0.0
                   }
                 },
-                "SnapToFloorHint": true,
+                "SnapToFloorHint": false,
                 "Team": "Target",
                 "Tags": [
                   "htl_staging_leopard_b"
@@ -151,7 +151,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_PlayerLance')].Children[?(@.Name == 'Spawner_PlayerLance')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '76b654a6-4f2c-4a6f-86e6-d4cf868335fe')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -197,7 +197,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Region_Staging')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '94c5c554-6304-5f90-a66b-431889fd1184')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -211,7 +211,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Dialogue_Staging_Breached')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '72670334-13f0-5848-a491-b69742b7d6a2')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -225,7 +225,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Dialogue_Line_Breaking')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '70cae177-2df0-598e-9d21-2b8e3fef7d30')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -239,7 +239,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Route_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '12719a0f-0476-55ec-a959-13b20ca6a3d5')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -288,7 +288,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Route_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '8508e617-7b8f-5c0e-b9cd-355ffc5eecf6')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -337,7 +337,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Route_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '92eaaa0a-16b0-5bfd-844c-51d305604da5')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -386,7 +386,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Route_Split')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '83123a1c-7859-546c-aa70-f319fb95f159')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -430,7 +430,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave1_A')].Children[?(@.Name == 'Spawner_Enemy_Wave1_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'a57f9233-110a-5e6f-adc9-80b85c93c281')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -497,7 +497,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave1_B')].Children[?(@.Name == 'Spawner_Enemy_Wave1_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'fb02fc1a-23a8-551d-89d9-eb9ab835fc2e')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -564,7 +564,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave1_C')].Children[?(@.Name == 'Spawner_Enemy_Wave1_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '84dea612-fe5b-5d2e-bbb5-9fab7743405c')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -631,7 +631,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave2_A')].Children[?(@.Name == 'Spawner_Enemy_Wave2_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '3a0fcfad-9514-5af5-a386-1a10315f62ff')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -698,7 +698,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave2_B')].Children[?(@.Name == 'Spawner_Enemy_Wave2_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '3f91ef68-48a9-5eea-92e2-7bb79d888ca6')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -765,7 +765,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave2_C')].Children[?(@.Name == 'Spawner_Enemy_Wave2_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'd24761ef-12a8-5728-b54d-55c7fa7f6d3c')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -832,7 +832,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave3_A')].Children[?(@.Name == 'Spawner_Enemy_Wave3_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '77a85231-2052-53ee-ba0e-2100788a07e7')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -899,7 +899,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave3_B')].Children[?(@.Name == 'Spawner_Enemy_Wave3_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'f3219e08-3769-5773-a027-e2e647300c68')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -966,7 +966,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave3_C')].Children[?(@.Name == 'Spawner_Enemy_Wave3_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'a6efaec6-8135-59fc-8927-cd9d1eb99bdd')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -1033,7 +1033,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Split_Column')].Children[?(@.Name == 'Spawner_Enemy_Split_Column')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '364117c7-3bb8-56af-97e1-e5d6e9291f1b')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -1100,7 +1100,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Split_Column')].Children[?(@.Name == 'Dialogue_Split_Column')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'efbda57b-2aba-5da0-b72f-80d6fcebd376')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -1114,7 +1114,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Friendly_Turrets')].Children[?(@.Name == 'Spawner_Friendly_Turrets')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '0ca36074-02b8-596a-99ed-66bfd39e8cc5')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -1171,7 +1171,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Ally_Reinforcements')].Children[?(@.Name == 'Spawner_Ally_Reinforcements')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'cc8ea209-9fa2-5f2a-8081-87a4b330c22e')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -1238,7 +1238,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Ally_Reinforcements')].Children[?(@.Name == 'Dialogue_Ally_Reinforcements')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '948ad174-01ab-5e11-a2eb-9b89bd2a366f')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -1252,7 +1252,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Extraction')].Children[?(@.Name == 'Region_Extraction')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '5962e622-6c73-545a-9525-9da4334e12d8')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -1266,7 +1266,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Extraction')].Children[?(@.Name == 'Dialogue_Extraction')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '890c238b-6ab9-535b-aec8-d5d23e8ec216')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -1280,77 +1280,63 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Steal_Leopard_A')].Children[?(@.Name == 'Region_Steal_Leopard_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '52b49279-2f74-5f8e-9cbc-0b445f3a51c0')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
             "x": 213.6,
-            "y": 172.039,
+            "y": 172.0,
             "z": -763.5
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Steal_Leopard_A')].Children[?(@.Name == 'Dialogue_Steal_Leopard_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '7e347b25-3645-54fe-a632-15efea72243a')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
           "Type": "World",
           "Value": {
-            "x": -22.4,
-            "y": 133.617,
-            "z": -791.5
+            "x": 213.6,
+            "y": 172.0,
+            "z": -763.5
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Steal_Leopard_B')].Children[?(@.Name == 'Region_Steal_Leopard_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'f97cad5b-18e2-5c29-8f9f-78e7c1be5225')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 221.6,
-            "y": 173.182,
-            "z": -801.3
+            "x": -96.0,
+            "y": 134.0,
+            "z": -790.0
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Steal_Leopard_B')].Children[?(@.Name == 'Dialogue_Steal_Leopard_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'd58befce-4eb9-5ed7-9dc4-3941735bbae6')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
           "Type": "World",
           "Value": {
-            "x": 281.6,
-            "y": 173.443,
-            "z": -837.3
+            "x": -96.0,
+            "y": 134.0,
+            "z": -790.0
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_DefaultDialogue')].Children[?(@.Name == 'Dialogue_MissionStart')]",
-      "Action": "ObjectMerge",
-      "Value": {
-        "PositionHint": {
-          "Type": "World",
-          "Value": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          }
-        }
-      }
-    },
-    {
-      "Path": "Chunks[?(@.Name == 'Chunk_DefaultDialogue')].Children[?(@.Name == 'Dialogue_MissionSuccess')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '73df8d9c-a274-48fd-98c9-2bd0d7860e83')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -1364,7 +1350,21 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_DefaultDialogue')].Children[?(@.Name == 'Dialogue_MissionFailure')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '4011a4c3-cba2-4d22-b2b3-3b19a3297ab9')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == 'd3d33d95-9ed7-4686-b9eb-954ebe51cc02')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -1394,7 +1394,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Main_Force')].Children[?(@.Name == 'Spawner_Enemy_MainForce_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '5532abb0-6ef5-5f46-a706-3bfe69bdabf1')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -1440,7 +1440,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Main_Force')].Children[?(@.Name == 'Spawner_Enemy_MainForce_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '6e2a33ef-f25a-555c-983d-648c2efc7202')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
@@ -1486,7 +1486,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Main_Force')].Children[?(@.Name == 'Spawner_Enemy_MainForce_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '5d927f48-af7f-5db7-9ee5-1df221d6a9f8')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {

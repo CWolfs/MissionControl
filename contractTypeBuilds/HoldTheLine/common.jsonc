@@ -226,7 +226,8 @@
           "CountMode": "AllMatchingUnits",
           "RequireEncounterStatKey": "htl_wave2_arrived",
           "RequireEncounterStatValue": 1,
-          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed",
+          "RegionGuid": ""
         }
       ]
     },
@@ -255,7 +256,8 @@
           "CountMode": "AllMatchingUnits",
           "RequireEncounterStatKey": "htl_wave3_arrived",
           "RequireEncounterStatValue": 1,
-          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed"
+          "ProgressFormat": "[killedUnitsSoFar]/[numberOfUnitsToKill] destroyed",
+          "RegionGuid": ""
         }
       ]
     },
@@ -452,6 +454,13 @@
       "Description": "Wave 2 from start point A, following Route_A. Picked at random.",
       "Guid": "a2ebbee6-0fe1-58d0-ae5c-e4f112c40f87",
       "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a",
+          "IsInterrupt": true
+        }
+      ],
       "Children": [
         {
           "Name": "Dialogue_Wave2_Incoming_A",
@@ -498,13 +507,6 @@
             }
           ]
         }
-      ],
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "77ce63a4-564d-5bb8-bc59-4e5f5028211a",
-          "IsInterrupt": true
-        }
       ]
     },
     {
@@ -514,6 +516,13 @@
       "Description": "Wave 2 from start point B, following Route_B. Picked at random.",
       "Guid": "f5260b80-4c97-5ecb-9329-03480b2ad6fa",
       "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "d06d371a-02df-53a8-b7c6-5f9b7501ea3b",
+          "IsInterrupt": true
+        }
+      ],
       "Children": [
         {
           "Name": "Dialogue_Wave2_Incoming_B",
@@ -560,13 +569,6 @@
             }
           ]
         }
-      ],
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "d06d371a-02df-53a8-b7c6-5f9b7501ea3b",
-          "IsInterrupt": true
-        }
       ]
     },
     {
@@ -576,6 +578,13 @@
       "Description": "Wave 2 from start point C, following Route_C. Picked at random.",
       "Guid": "6f5ea0f4-36fd-5b8f-b4b6-3d45c11d6d68",
       "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "65615697-d3b6-5516-87f1-04795f76c611",
+          "IsInterrupt": true
+        }
+      ],
       "Children": [
         {
           "Name": "Dialogue_Wave2_Incoming_C",
@@ -622,13 +631,6 @@
             }
           ]
         }
-      ],
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "65615697-d3b6-5516-87f1-04795f76c611",
-          "IsInterrupt": true
-        }
       ]
     },
     {
@@ -647,6 +649,13 @@
       "Description": "Wave 3 from start point A, following Route_A. Picked at random.",
       "Guid": "ec2876c7-5122-554b-9ca9-1614706cd055",
       "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc",
+          "IsInterrupt": true
+        }
+      ],
       "Children": [
         {
           "Name": "Dialogue_Wave3_Incoming_A",
@@ -693,13 +702,6 @@
             }
           ]
         }
-      ],
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "95b1c00d-7210-5ebd-9df0-f6ef5beb63bc",
-          "IsInterrupt": true
-        }
       ]
     },
     {
@@ -709,6 +711,13 @@
       "Description": "Wave 3 from start point B, following Route_B. Picked at random.",
       "Guid": "dc2f906d-1d87-5184-a485-946256387e55",
       "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "4a1ccc72-534e-56e7-8ce0-f8110b32d362",
+          "IsInterrupt": true
+        }
+      ],
       "Children": [
         {
           "Name": "Dialogue_Wave3_Incoming_B",
@@ -755,13 +764,6 @@
             }
           ]
         }
-      ],
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "4a1ccc72-534e-56e7-8ce0-f8110b32d362",
-          "IsInterrupt": true
-        }
       ]
     },
     {
@@ -771,6 +773,13 @@
       "Description": "Wave 3 from start point C, following Route_C. Picked at random.",
       "Guid": "454aeb25-3e02-5ff2-a8af-fe5008730727",
       "StartingStatus": "Inactive",
+      "OnActiveExecute": [
+        {
+          "Type": "Dialogue",
+          "EncounterGuid": "11c6bf4e-d6b9-5a8c-a3c2-27b938028330",
+          "IsInterrupt": true
+        }
+      ],
       "Children": [
         {
           "Name": "Dialogue_Wave3_Incoming_C",
@@ -816,13 +825,6 @@
               "BehaviourTree": "BreakthroughAITree"
             }
           ]
-        }
-      ],
-      "OnActiveExecute": [
-        {
-          "Type": "Dialogue",
-          "EncounterGuid": "11c6bf4e-d6b9-5a8c-a3c2-27b938028330",
-          "IsInterrupt": true
         }
       ]
     },
@@ -946,7 +948,8 @@
           "Title": "Enemy artillery ranging in",
           "Priority": -5,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false
+          "IsPrimaryObjective": false,
+          "RegionGuid": ""
         }
       ]
     },
@@ -990,7 +993,8 @@
           "Title": "Allied artillery bracketing column",
           "Priority": -5,
           "DisplayToUser": true,
-          "IsPrimaryObjective": false
+          "IsPrimaryObjective": false,
+          "RegionGuid": ""
         }
       ]
     },
@@ -1473,6 +1477,7 @@
       "Description": "Picks the start point for the first wave and brings in the split column once the mission-start briefing finishes.",
       "TriggerOn": "OnDialogueComplete",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1527,6 +1532,7 @@
       "Description": "Times the later waves and the ally drop. SetStatus is ignored for chunks the contract disables.",
       "TriggerOn": "OnEncounterIntroComplete",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1540,6 +1546,11 @@
           "Type": "Delay",
           "Description": "",
           "Rounds": 3,
+          "SkipIf": {
+            "Type": "WatchFromContractStart",
+            "Execution": "ImmediateOnSuccess",
+            "Triggers": []
+          },
           "Results": [
             {
               "Name": "",
@@ -1565,6 +1576,11 @@
           "Type": "Delay",
           "Description": "",
           "Rounds": 4,
+          "SkipIf": {
+            "Type": "WatchFromContractStart",
+            "Execution": "ImmediateOnSuccess",
+            "Triggers": []
+          },
           "Results": [
             {
               "Name": "",
@@ -1580,6 +1596,11 @@
           "Type": "Delay",
           "Description": "",
           "Rounds": 6,
+          "SkipIf": {
+            "Type": "WatchFromContractStart",
+            "Execution": "ImmediateOnSuccess",
+            "Triggers": []
+          },
           "Results": [
             {
               "Name": "",
@@ -1607,6 +1628,7 @@
       "Description": "If Wave 2 is disabled by the contract (e.g. Kill Zone), mark htl_wave2_arrived immediately when its chunk finishes on start so AllMatchingUnits objectives do not wait for Round 3.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1634,6 +1656,7 @@
       "Description": "If Wave 3 is disabled by the contract, mark htl_wave3_arrived immediately when its chunk finishes on start so AllMatchingUnits objectives do not wait for Round 6.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1661,6 +1684,7 @@
       "Description": "Records that wave 1 started on lane A so wave 2 picks a different approach.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1688,6 +1712,7 @@
       "Description": "Records that wave 1 started on lane B so wave 2 picks a different approach.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1715,6 +1740,7 @@
       "Description": "Records that wave 1 started on lane C so wave 2 picks a different approach.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1742,6 +1768,7 @@
       "Description": "Picks wave 2 start from B or C when wave 1 used A.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1779,6 +1806,7 @@
       "Description": "Picks wave 2 start from A or C when wave 1 used B.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1816,6 +1844,7 @@
       "Description": "Picks wave 2 start from A or B when wave 1 used C.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1853,6 +1882,7 @@
       "Description": "Fallback if wave 1 lane stat was not recorded.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1891,6 +1921,7 @@
       "Description": "Picks the start point for wave 3.",
       "TriggerOn": "OnEncounterStateChanged",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1952,6 +1983,7 @@
       "Description": "First column unit on the staging ground. Loses the bonus objective and warns the player.",
       "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -1995,6 +2027,7 @@
       "Description": "One breach short of failing the delay objective.",
       "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2041,6 +2074,7 @@
       "Description": "3 column units reached the staging ground while the delay timer was running. The line is broken.",
       "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2087,6 +2121,7 @@
       "Description": "One breach short of failing the delay objective.",
       "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2133,6 +2168,7 @@
       "Description": "4 column units reached the staging ground while the delay timer was running. The line is broken.",
       "TriggerOn": "OnRegionEntered",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2214,6 +2250,7 @@
       "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
       "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2245,6 +2282,7 @@
       "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
       "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2276,6 +2314,7 @@
       "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
       "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2307,6 +2346,7 @@
       "Description": "Primary objective done with the staging ground still clear. Bonus objective succeeds.",
       "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2338,6 +2378,7 @@
       "Description": "Primary objective done. Activates whichever ending the contract enabled (a random pad for the Leopard).",
       "TriggerOn": "OnObjectiveSucceeded",
       "SucceedOn": "Any",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2385,6 +2426,11 @@
           "Type": "Delay",
           "Description": "Bulk forces arrive 4 rounds after Hold succeeds, forcing the player to extract.",
           "Rounds": 4,
+          "SkipIf": {
+            "Type": "WatchFromContractStart",
+            "Execution": "ImmediateOnSuccess",
+            "Triggers": []
+          },
           "Results": [
             {
               "Name": "Activate Main Force",
@@ -2402,6 +2448,7 @@
       "Description": "Auto-completes short Delay early if all vanguard column units are wiped after Wave 2 has arrived.",
       "TriggerOn": "OnRoundEnd",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2446,6 +2493,7 @@
       "Description": "Auto-completes long Delay early if all vanguard column units are wiped after Wave 3 has arrived.",
       "TriggerOn": "OnRoundEnd",
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2489,8 +2537,8 @@
       "Name": "Trigger_Enemy_Artillery_Init",
       "Description": "Initialises enemy artillery cycle stats when Chunk_Optional_Enemy_Artillery is enabled by the contract.",
       "TriggerOn": "OnEncounterIntroComplete",
-      "TriggerOnlyOnce": true,
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2527,8 +2575,8 @@
       "Name": "Trigger_Enemy_Artillery_Fire",
       "Description": "Fires the telegraphed OpFor artillery barrage onto Region_Enemy_Artillery_1 and hides the danger zone until the next cycle. Must stay before Trigger_Enemy_Artillery_Arm.",
       "TriggerOn": "OnRoundBegin",
-      "TriggerOnlyOnce": false,
       "SucceedOn": "All",
+      "TriggerOnlyOnce": false,
       "Conditionals": [
         {
           "Name": "",
@@ -2595,8 +2643,8 @@
       "Name": "Trigger_Enemy_Artillery_Arm",
       "Description": "Moves Region_Enemy_Artillery_1 onto a random living player unit and reveals the red danger zone for 1 round before impact.",
       "TriggerOn": "OnRoundBegin",
-      "TriggerOnlyOnce": false,
       "SucceedOn": "All",
+      "TriggerOnlyOnce": false,
       "Conditionals": [
         {
           "Name": "",
@@ -2681,8 +2729,8 @@
       "Name": "Trigger_Enemy_Artillery_Reload",
       "Description": "Advances enemy artillery reload counter at the end of unarmed rounds.",
       "TriggerOn": "OnRoundEnd",
-      "TriggerOnlyOnce": false,
       "SucceedOn": "All",
+      "TriggerOnlyOnce": false,
       "Conditionals": [
         {
           "Name": "",
@@ -2719,8 +2767,8 @@
       "Name": "Trigger_Friendly_Artillery_Init",
       "Description": "Initialises friendly artillery cycle stats when Chunk_Optional_Friendly_Artillery is enabled by the contract.",
       "TriggerOn": "OnEncounterIntroComplete",
-      "TriggerOnlyOnce": true,
       "SucceedOn": "All",
+      "TriggerOnlyOnce": true,
       "Conditionals": [
         {
           "Name": "",
@@ -2757,8 +2805,8 @@
       "Name": "Trigger_Friendly_Artillery_Fire",
       "Description": "Fires the telegraphed employer artillery barrage onto Region_Kill_Zone and hides the danger zone until the next cycle. Must stay before Trigger_Friendly_Artillery_Arm.",
       "TriggerOn": "OnRoundBegin",
-      "TriggerOnlyOnce": false,
       "SucceedOn": "All",
+      "TriggerOnlyOnce": false,
       "Conditionals": [
         {
           "Name": "",
@@ -2825,8 +2873,8 @@
       "Name": "Trigger_Friendly_Artillery_Arm",
       "Description": "Moves Region_Kill_Zone onto a random living column unit and reveals the red danger zone for 1 round before impact.",
       "TriggerOn": "OnRoundBegin",
-      "TriggerOnlyOnce": false,
       "SucceedOn": "All",
+      "TriggerOnlyOnce": false,
       "Conditionals": [
         {
           "Name": "",
@@ -2914,8 +2962,8 @@
       "Name": "Trigger_Friendly_Artillery_Reload",
       "Description": "Advances friendly artillery reload counter at the end of unarmed rounds.",
       "TriggerOn": "OnRoundEnd",
-      "TriggerOnlyOnce": false,
       "SucceedOn": "All",
+      "TriggerOnlyOnce": false,
       "Conditionals": [
         {
           "Name": "",

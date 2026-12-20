@@ -34,21 +34,20 @@
             "Position": {
               "Type": "World",
               "Value": {
-                "x": -640,
-                "y": 310.706,
-                "z": -282
+                "x": -604.0,
+                "y": 245.702,
+                "z": 80.0
               }
             },
             "Rotation": {
               "Type": "World",
               "Value": {
-                "x": 0,
-                "y": 0,
-                "z": 0
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
               }
             },
-            "SnapToFloorHint": true,
-            "Tags": [],
+            "SnapToFloorHint": false,
             "IsLockedHint": false,
             "Props": [
               {
@@ -60,27 +59,28 @@
                 "Position": {
                   "Type": "Local",
                   "Value": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
                   }
                 },
                 "Rotation": {
                   "Type": "Local",
                   "Value": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
+                    "x": 0.0,
+                    "y": 150.0,
+                    "z": 0.0
                   }
                 },
-                "SnapToFloorHint": true,
+                "SnapToFloorHint": false,
                 "Team": "Target",
                 "Tags": [
                   "htl_staging_leopard_a"
                 ],
                 "StartingState": "Landed"
               }
-            ]
+            ],
+            "Tags": []
           },
           {
             "Name": "HoldTheLine_Staging_Leopard_B",
@@ -89,21 +89,20 @@
             "Position": {
               "Type": "World",
               "Value": {
-                "x": -212,
-                "y": 254.966,
-                "z": -32
+                "x": -184.0,
+                "y": 228.191,
+                "z": -340.0
               }
             },
             "Rotation": {
               "Type": "World",
               "Value": {
-                "x": 0,
-                "y": 0,
-                "z": 0
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
               }
             },
-            "SnapToFloorHint": true,
-            "Tags": [],
+            "SnapToFloorHint": false,
             "IsLockedHint": false,
             "Props": [
               {
@@ -115,41 +114,42 @@
                 "Position": {
                   "Type": "Local",
                   "Value": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
+                    "x": 2.899,
+                    "y": 0.0,
+                    "z": -20.325
                   }
                 },
                 "Rotation": {
                   "Type": "Local",
                   "Value": {
-                    "x": 0,
-                    "y": 0,
-                    "z": 0
+                    "x": 0.0,
+                    "y": 240.0,
+                    "z": 0.0
                   }
                 },
-                "SnapToFloorHint": true,
+                "SnapToFloorHint": false,
                 "Team": "Target",
                 "Tags": [
                   "htl_staging_leopard_b"
                 ],
                 "StartingState": "Landed"
               }
-            ]
+            ],
+            "Tags": []
           }
         ]
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_PlayerLance')].Children[?(@.Name == 'Spawner_PlayerLance')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '76b654a6-4f2c-4a6f-86e6-d4cf868335fe')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
             "x": -204.0,
-            "y": 225.2,
-            "z": -145.5
+            "y": 225.202,
+            "z": -145.492
           }
         },
         "Rotation": {
@@ -162,46 +162,67 @@
         },
         "SpawnPointPositions": {
           "ec9d2280-ca9a-4d90-8a20-963d8a4c0a39": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "5df48a48-1840-49b0-84e9-126847053afa": {
             "x": 41.569,
-            "y": 0,
-            "z": 0
+            "y": 0.0,
+            "z": 0.0
           },
           "a55fc76c-c955-4b61-bb64-2608c9beb9f5": {
             "x": 83.138,
-            "y": 0,
-            "z": 0
+            "y": 0.0,
+            "z": 0.0
           },
           "0f10a383-7325-4726-b2c4-a0ef416e4b27": {
             "x": 41.569,
-            "y": 0,
-            "z": -48
+            "y": 0.0,
+            "z": -48.0
           }
         },
-        "SpawnPointRotations": {},
+        "SpawnPointRotations": {
+          "ec9d2280-ca9a-4d90-8a20-963d8a4c0a39": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "5df48a48-1840-49b0-84e9-126847053afa": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "a55fc76c-c955-4b61-bb64-2608c9beb9f5": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "0f10a383-7325-4726-b2c4-a0ef416e4b27": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        },
         "MountOn": {}
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Region_Staging')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '94c5c554-6304-5f90-a66b-431889fd1184')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -560,
-            "y": 313.794,
-            "z": -240
+            "x": -564.0,
+            "y": 314.493,
+            "z": -228.631
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Dialogue_Staging_Breached')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '72670334-13f0-5848-a491-b69742b7d6a2')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -215,7 +236,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Dialogue_Line_Breaking')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '70cae177-2df0-598e-9d21-2b8e3fef7d30')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -229,204 +250,218 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Route_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '12719a0f-0476-55ec-a959-13b20ca6a3d5')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -720,
-            "y": 269.384,
+            "x": -720.0,
+            "y": 0.0,
             "z": 748.246
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           }
         },
         "RoutePointPositions": {
           "1cc02533-76fd-5638-9349-1c2786a8c7c3": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "dab7e958-8d4b-5257-912c-24a5193ca125": {
-            "x": 72,
-            "y": 0,
+            "x": 72.0,
+            "y": 0.0,
             "z": -166.277
           },
           "ec21b656-d687-5eff-8000-dd355d81e481": {
-            "x": -228,
-            "y": 0,
+            "x": -228.0,
+            "y": 0.0,
             "z": -685.892
           },
           "0abe1e21-b820-5877-9672-41657eaf4768": {
-            "x": -132,
-            "y": 0,
+            "x": -132.0,
+            "y": 0.0,
             "z": -810.6
           },
           "b30624d2-7107-5e52-8067-f2a9652cfed8": {
-            "x": 156,
-            "y": 0,
+            "x": 156.0,
+            "y": 0.0,
             "z": -976.877
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Route_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '8508e617-7b8f-5c0e-b9cd-355ffc5eecf6')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -36,
-            "y": 260.736,
+            "x": -36.0,
+            "y": 0.0,
             "z": 852.169
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           }
         },
         "RoutePointPositions": {
           "c5e6fecf-d44b-552f-a305-e35bdaaf9065": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "af501bc3-4fff-5ca4-8fae-56ba3f77e2b1": {
-            "x": -384,
-            "y": 0,
+            "x": -384.0,
+            "y": 0.0,
             "z": -748.246
           },
           "0fa58934-90c1-58f2-897c-f7f93493eea2": {
-            "x": -228,
-            "y": 0,
+            "x": -228.0,
+            "y": 0.0,
             "z": -1184.723
           },
           "169efc18-db12-53cb-afbc-853cafb4e93a": {
-            "x": -348,
-            "y": 0,
+            "x": -348.0,
+            "y": 0.0,
             "z": -1101.584
           },
           "494bb895-3a4d-5240-bf36-8cd2e0d0bd8f": {
-            "x": -528,
-            "y": 0,
+            "x": -528.0,
+            "y": 0.0,
             "z": -1080.8
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Route_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '92eaaa0a-16b0-5bfd-844c-51d305604da5')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 504,
-            "y": 249.891,
+            "x": 504.0,
+            "y": 0.0,
             "z": 831.384
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           }
         },
         "RoutePointPositions": {
           "1f4e8760-2523-5398-9426-d1dec7904086": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "2eeaf5ea-df55-5d04-a392-9bfc88581cbc": {
-            "x": -564,
-            "y": 0,
+            "x": -564.0,
+            "y": 0.0,
             "z": -478.046
           },
           "87f6c649-9c74-538f-9603-4bb7a1b53964": {
-            "x": -564,
-            "y": 0,
+            "x": -564.0,
+            "y": 0.0,
             "z": -976.877
           },
           "78b81da4-6828-5627-ad6e-4cb990672c7b": {
-            "x": -660,
-            "y": 0,
+            "x": -660.0,
+            "y": 0.0,
             "z": -1143.153
           },
           "aab13399-1801-5dfb-bd8a-c8dbb477e79a": {
-            "x": -1068,
-            "y": 0,
+            "x": -1068.0,
+            "y": 0.0,
             "z": -1060.015
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Staging_Ground')].Children[?(@.Name == 'Route_Split')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '83123a1c-7859-546c-aa70-f319fb95f159')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -816,
-            "y": 232.889,
+            "x": -816.0,
+            "y": 0.0,
             "z": 249.415
           }
         },
         "Rotation": {
           "Type": "World",
           "Value": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           }
         },
         "RoutePointPositions": {
           "802f0a0d-61d5-5e65-8b83-0b6e696b67df": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "b98f5898-821e-5705-a4c9-835f2398630d": {
-            "x": -96,
-            "y": 0,
+            "x": -96.0,
+            "y": 0.0,
             "z": 166.277
           },
           "ce9b8af8-01d0-5ec7-ab07-f1755a08331f": {
-            "x": -132,
-            "y": 0,
+            "x": -132.0,
+            "y": 0.0,
             "z": -228.631
           },
           "fc7b0e4d-502f-5986-b3d3-f892ace8b1f2": {
-            "x": 252,
-            "y": 0,
+            "x": 252.0,
+            "y": 0.0,
             "z": -478.046
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave1_A')].Children[?(@.Name == 'Spawner_Enemy_Wave1_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '1a4c6e80-7b2d-5e1f-9a3b-111111111101')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == 'a57f9233-110a-5e6f-adc9-80b85c93c281')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -720,
+            "x": -720.0,
             "y": 269.384,
             "z": 748.246
           }
@@ -441,23 +476,23 @@
         },
         "SpawnPointPositions": {
           "fbede48b-2657-50f8-907c-095b4ac5f42d": {
-            "x": -24,
-            "y": 0,
-            "z": 0
+            "x": -24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "4c63e09a-6bb1-5dd3-9514-a16921890bdd": {
-            "x": 24,
-            "y": 0,
-            "z": 0
+            "x": 24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "4d00dc1d-1d4b-5fbd-a663-c2d185d007c4": {
-            "x": -24,
-            "y": 0,
+            "x": -24.0,
+            "y": 0.0,
             "z": -41.569
           },
           "415b0450-5bd1-5fb9-90fe-01e57d066762": {
-            "x": 24,
-            "y": 0,
+            "x": 24.0,
+            "y": 0.0,
             "z": -41.569
           }
         },
@@ -487,13 +522,27 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave1_B')].Children[?(@.Name == 'Spawner_Enemy_Wave1_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '1a4c6e80-7b2d-5e1f-9a3b-111111111102')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == 'fb02fc1a-23a8-551d-89d9-eb9ab835fc2e')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -36,
+            "x": -36.0,
             "y": 260.736,
             "z": 852.169
           }
@@ -508,23 +557,23 @@
         },
         "SpawnPointPositions": {
           "ed1dc9f5-9cc3-5fe4-8552-2e2a60ba3c6e": {
-            "x": -24,
-            "y": 0,
-            "z": 0
+            "x": -24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "3ddab2ae-8f33-5b84-bce5-76d3c5875491": {
-            "x": 24,
-            "y": 0,
-            "z": 0
+            "x": 24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "0d05a0db-d9c9-597a-bb99-1d928d6a6b92": {
-            "x": -24,
-            "y": 0,
+            "x": -24.0,
+            "y": 0.0,
             "z": -41.569
           },
           "0caae6c7-4c14-527f-949b-cef056261995": {
-            "x": 24,
-            "y": 0,
+            "x": 24.0,
+            "y": 0.0,
             "z": -41.569
           }
         },
@@ -554,13 +603,27 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave1_C')].Children[?(@.Name == 'Spawner_Enemy_Wave1_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '1a4c6e80-7b2d-5e1f-9a3b-111111111103')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == '84dea612-fe5b-5d2e-bbb5-9fab7743405c')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 504,
+            "x": 504.0,
             "y": 249.891,
             "z": 831.384
           }
@@ -576,22 +639,22 @@
         "SpawnPointPositions": {
           "8d423370-2a0d-5a7f-9d81-9b2aafdb674d": {
             "x": -22.553,
-            "y": 0,
+            "y": 0.0,
             "z": -8.208
           },
           "7f012e16-2ae3-5e6d-addb-552be46b5a44": {
             "x": 40.938,
-            "y": 0,
+            "y": 0.0,
             "z": -7.218
           },
           "516eee3d-f993-5570-9654-c62767597065": {
             "x": -26.72,
-            "y": 0,
+            "y": 0.0,
             "z": -31.844
           },
           "2296d153-5db2-59e8-892b-a91ad6c33cf1": {
             "x": 14.218,
-            "y": 0,
+            "y": 0.0,
             "z": -39.062
           }
         },
@@ -621,13 +684,27 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave2_A')].Children[?(@.Name == 'Spawner_Enemy_Wave2_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '77ce63a4-564d-5bb8-bc59-4e5f5028211a')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == '3a0fcfad-9514-5af5-a386-1a10315f62ff')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -720,
+            "x": -720.0,
             "y": 269.384,
             "z": 748.246
           }
@@ -642,23 +719,23 @@
         },
         "SpawnPointPositions": {
           "b844658b-be05-5ea2-be35-1cf8bcdceae3": {
-            "x": -24,
-            "y": 0,
-            "z": 0
+            "x": -24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "423f1bad-b911-59c5-ad80-28cb2a3ac6a9": {
-            "x": 24,
-            "y": 0,
-            "z": 0
+            "x": 24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "55cfb9ff-6ee2-5d49-9d28-0311bbf417c7": {
-            "x": -24,
-            "y": 0,
+            "x": -24.0,
+            "y": 0.0,
             "z": -41.569
           },
           "d3abc95e-b198-5ebb-80d3-aea9104cf6d2": {
-            "x": 24,
-            "y": 0,
+            "x": 24.0,
+            "y": 0.0,
             "z": -41.569
           }
         },
@@ -688,13 +765,27 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave2_B')].Children[?(@.Name == 'Spawner_Enemy_Wave2_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'd06d371a-02df-53a8-b7c6-5f9b7501ea3b')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == '3f91ef68-48a9-5eea-92e2-7bb79d888ca6')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -36,
+            "x": -36.0,
             "y": 260.736,
             "z": 852.169
           }
@@ -709,23 +800,23 @@
         },
         "SpawnPointPositions": {
           "bfcf639a-faf1-54a8-88ca-2d33350400d2": {
-            "x": -24,
-            "y": 0,
-            "z": 0
+            "x": -24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "f4266786-ecde-5a4a-8716-9d87076e6e88": {
-            "x": 24,
-            "y": 0,
-            "z": 0
+            "x": 24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "6b7c6678-568b-5e5e-a567-c4a0cf8483aa": {
-            "x": -24,
-            "y": 0,
+            "x": -24.0,
+            "y": 0.0,
             "z": -41.569
           },
           "6cc8aba5-0d81-5781-b1ef-36f470435ce3": {
-            "x": 24,
-            "y": 0,
+            "x": 24.0,
+            "y": 0.0,
             "z": -41.569
           }
         },
@@ -755,13 +846,27 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave2_C')].Children[?(@.Name == 'Spawner_Enemy_Wave2_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '65615697-d3b6-5516-87f1-04795f76c611')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == 'd24761ef-12a8-5728-b54d-55c7fa7f6d3c')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 504,
+            "x": 504.0,
             "y": 249.891,
             "z": 831.384
           }
@@ -777,22 +882,22 @@
         "SpawnPointPositions": {
           "7a26549c-3517-5983-817b-7738c17db13d": {
             "x": -22.553,
-            "y": 0,
+            "y": 0.0,
             "z": -8.208
           },
           "f0632d37-95fc-50dd-9044-13a5b5eef835": {
             "x": 40.938,
-            "y": 0,
+            "y": 0.0,
             "z": -7.218
           },
           "f225b574-8242-5894-81ad-b3a4f8f51c46": {
             "x": -26.72,
-            "y": 0,
+            "y": 0.0,
             "z": -31.844
           },
           "71fb4eb7-7d35-5879-8ee4-96f3b76d4cfc": {
             "x": 14.218,
-            "y": 0,
+            "y": 0.0,
             "z": -39.062
           }
         },
@@ -822,13 +927,27 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave3_A')].Children[?(@.Name == 'Spawner_Enemy_Wave3_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '95b1c00d-7210-5ebd-9df0-f6ef5beb63bc')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == '77a85231-2052-53ee-ba0e-2100788a07e7')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -720,
+            "x": -720.0,
             "y": 269.384,
             "z": 748.246
           }
@@ -843,23 +962,23 @@
         },
         "SpawnPointPositions": {
           "9913e422-0a8a-5d97-9100-03aab794595e": {
-            "x": -24,
-            "y": 0,
-            "z": 0
+            "x": -24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "5a93fca2-03e3-5d78-a1cc-551296a14d08": {
-            "x": 24,
-            "y": 0,
-            "z": 0
+            "x": 24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "95f48d7e-e6b0-5b26-9f9b-4115f6010e35": {
-            "x": -24,
-            "y": 0,
+            "x": -24.0,
+            "y": 0.0,
             "z": -41.569
           },
           "2005ecab-5982-5b51-9707-08e96be92ec6": {
-            "x": 24,
-            "y": 0,
+            "x": 24.0,
+            "y": 0.0,
             "z": -41.569
           }
         },
@@ -889,13 +1008,27 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave3_B')].Children[?(@.Name == 'Spawner_Enemy_Wave3_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '4a1ccc72-534e-56e7-8ce0-f8110b32d362')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == 'f3219e08-3769-5773-a027-e2e647300c68')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -36,
+            "x": -36.0,
             "y": 260.736,
             "z": 852.169
           }
@@ -910,23 +1043,23 @@
         },
         "SpawnPointPositions": {
           "c06c1fb8-f0e8-50d8-974f-5fae0022022a": {
-            "x": -24,
-            "y": 0,
-            "z": 0
+            "x": -24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "72d7e2ad-1dd5-51bd-a4e8-7ffba352876a": {
-            "x": 24,
-            "y": 0,
-            "z": 0
+            "x": 24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "dff1f18b-d96c-5281-adfa-cc051ca2c106": {
-            "x": -24,
-            "y": 0,
+            "x": -24.0,
+            "y": 0.0,
             "z": -41.569
           },
           "569de7b7-03d8-5d80-9b1d-c83209c9cac3": {
-            "x": 24,
-            "y": 0,
+            "x": 24.0,
+            "y": 0.0,
             "z": -41.569
           }
         },
@@ -956,13 +1089,27 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Wave3_C')].Children[?(@.Name == 'Spawner_Enemy_Wave3_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '11c6bf4e-d6b9-5a8c-a3c2-27b938028330')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == 'a6efaec6-8135-59fc-8927-cd9d1eb99bdd')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 504,
+            "x": 504.0,
             "y": 249.891,
             "z": 831.384
           }
@@ -978,22 +1125,22 @@
         "SpawnPointPositions": {
           "f5c493c1-3d1f-54f4-b006-f3c3aea7aaf9": {
             "x": -22.553,
-            "y": 0,
+            "y": 0.0,
             "z": -8.208
           },
           "09938fc7-814e-5872-801a-4bf5478c1e30": {
             "x": 40.938,
-            "y": 0,
+            "y": 0.0,
             "z": -7.218
           },
           "8e7fed6f-67dc-5fb2-9916-4d6140a3b64d": {
             "x": -26.72,
-            "y": 0,
+            "y": 0.0,
             "z": -31.844
           },
           "ca3bd766-8a10-57b1-9e52-f486e2f04bff": {
             "x": 14.218,
-            "y": 0,
+            "y": 0.0,
             "z": -39.062
           }
         },
@@ -1023,13 +1170,13 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Split_Column')].Children[?(@.Name == 'Spawner_Enemy_Split_Column')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '364117c7-3bb8-56af-97e1-e5d6e9291f1b')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -816,
+            "x": -816.0,
             "y": 232.889,
             "z": 249.415
           }
@@ -1045,22 +1192,22 @@
         "SpawnPointPositions": {
           "13ed342e-44be-5e29-8f50-63e14b41d753": {
             "x": -16.971,
-            "y": 0,
+            "y": 0.0,
             "z": 16.971
           },
           "ff09afe7-c4aa-5de7-b196-512b98224ade": {
             "x": 16.971,
-            "y": 0,
+            "y": 0.0,
             "z": -16.971
           },
           "a6bb85fe-c88f-5fc1-9c19-3c2d6255a443": {
             "x": -12.423,
-            "y": 0,
+            "y": 0.0,
             "z": -46.364
           },
           "befea042-e957-5cfb-9896-b28542584763": {
             "x": 33.941,
-            "y": 0,
+            "y": 0.0,
             "z": -33.941
           }
         },
@@ -1090,7 +1237,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Split_Column')].Children[?(@.Name == 'Dialogue_Split_Column')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'efbda57b-2aba-5da0-b72f-80d6fcebd376')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -1104,14 +1251,14 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Friendly_Turrets')].Children[?(@.Name == 'Spawner_Friendly_Turrets')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '0ca36074-02b8-596a-99ed-66bfd39e8cc5')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 88,
-            "y": 244.827,
+            "x": 84.0,
+            "y": 244.844,
             "z": 644.323
           }
         },
@@ -1125,18 +1272,18 @@
         },
         "SpawnPointPositions": {
           "f6316c96-0339-5be5-ab51-cb7cf7567b6f": {
-            "x": 66,
-            "y": 13.991999626159668,
+            "x": 66.0,
+            "y": 13.992,
             "z": 76.677
           },
           "d5e40ff3-9dd5-55dd-a676-32fbc9478359": {
-            "x": 278,
-            "y": 5.104000091552734,
+            "x": 278.0,
+            "y": 5.104,
             "z": 153.677
           },
           "5b0d97cd-dcf3-5127-b553-77aed5709bde": {
-            "x": -106,
-            "y": 40.42599868774414,
+            "x": -106.0,
+            "y": 40.426,
             "z": -129.012
           }
         },
@@ -1161,13 +1308,41 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Ally_Reinforcements')].Children[?(@.Name == 'Spawner_Ally_Reinforcements')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'e15b1638-4b88-5bad-afe9-2078f45427c4')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 528,
+            "x": 0.0,
+            "y": 219.087,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == '8ddef7db-81c9-5069-8038-a83f53911240')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "Position": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 219.087,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == 'cc8ea209-9fa2-5f2a-8081-87a4b330c22e')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "Position": {
+          "Type": "World",
+          "Value": {
+            "x": 528.0,
             "y": 217.773,
             "z": 457.261
           }
@@ -1183,23 +1358,23 @@
         "SpawnPointPositions": {
           "ccaf0350-1c12-56c0-befb-e75b693601d4": {
             "x": -20.785,
-            "y": 0,
-            "z": -12
+            "y": 0.0,
+            "z": -12.0
           },
           "f239ee53-34e4-59a9-b782-1bb3810edbbf": {
             "x": 20.785,
-            "y": 0,
-            "z": -12
+            "y": 0.0,
+            "z": -12.0
           },
           "c2c3875b-d824-573e-a634-9b18c362cb54": {
             "x": -20.785,
-            "y": 0,
-            "z": -36
+            "y": 0.0,
+            "z": -36.0
           },
           "80e67c34-bf6c-54ca-b8ca-9ead73605a3e": {
             "x": 20.785,
-            "y": 0,
-            "z": -60
+            "y": 0.0,
+            "z": -60.0
           }
         },
         "SpawnPointRotations": {
@@ -1228,7 +1403,7 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Ally_Reinforcements')].Children[?(@.Name == 'Dialogue_Ally_Reinforcements')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '948ad174-01ab-5e11-a2eb-9b89bd2a366f')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -1242,21 +1417,21 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Extraction')].Children[?(@.Name == 'Region_Extraction')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '5962e622-6c73-545a-9525-9da4334e12d8')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 640,
+            "x": 648.0,
             "y": 222.639,
-            "z": 407.692
+            "z": 415.692
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Extraction')].Children[?(@.Name == 'Dialogue_Extraction')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '890c238b-6ab9-535b-aec8-d5d23e8ec216')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
@@ -1270,99 +1445,99 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Steal_Leopard_A')].Children[?(@.Name == 'Region_Steal_Leopard_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '52b49279-2f74-5f8e-9cbc-0b445f3a51c0')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -640,
-            "y": 310.706,
-            "z": -282
+            "x": -504.0,
+            "y": 269.056,
+            "z": 83.138
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Steal_Leopard_A')].Children[?(@.Name == 'Dialogue_Steal_Leopard_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '7e347b25-3645-54fe-a632-15efea72243a')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
           "Type": "World",
           "Value": {
-            "x": -588.0,
-            "y": 312.133,
+            "x": -504.0,
+            "y": 241.0,
+            "z": 83.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == 'f97cad5b-18e2-5c29-8f9f-78e7c1be5225')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "Position": {
+          "Type": "World",
+          "Value": {
+            "x": -108.0,
+            "y": 212.376,
+            "z": -270.2
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == 'd58befce-4eb9-5ed7-9dc4-3941735bbae6')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": -108.0,
+            "y": 218.0,
             "z": -270.0
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Steal_Leopard_B')].Children[?(@.Name == 'Region_Steal_Leopard_B')]",
-      "Action": "ObjectMerge",
-      "Value": {
-        "Position": {
-          "Type": "World",
-          "Value": {
-            "x": -212,
-            "y": 254.966,
-            "z": -32
-          }
-        }
-      }
-    },
-    {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Steal_Leopard_B')].Children[?(@.Name == 'Dialogue_Steal_Leopard_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '73df8d9c-a274-48fd-98c9-2bd0d7860e83')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
           "Type": "World",
           "Value": {
-            "x": -480.0,
-            "y": 310.707,
-            "z": -320.0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_DefaultDialogue')].Children[?(@.Name == 'Dialogue_MissionStart')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '4011a4c3-cba2-4d22-b2b3-3b19a3297ab9')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
           "Type": "World",
           "Value": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           }
         }
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_DefaultDialogue')].Children[?(@.Name == 'Dialogue_MissionSuccess')]",
+      "Path": "Chunks[*].Children[?(@.Guid == 'd3d33d95-9ed7-4686-b9eb-954ebe51cc02')]",
       "Action": "ObjectMerge",
       "Value": {
         "PositionHint": {
           "Type": "World",
           "Value": {
-            "x": 0,
-            "y": 0,
-            "z": 0
-          }
-        }
-      }
-    },
-    {
-      "Path": "Chunks[?(@.Name == 'Chunk_DefaultDialogue')].Children[?(@.Name == 'Dialogue_MissionFailure')]",
-      "Action": "ObjectMerge",
-      "Value": {
-        "PositionHint": {
-          "Type": "World",
-          "Value": {
-            "x": 0,
-            "y": 0,
-            "z": 0
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
           }
         }
       }
@@ -1374,9 +1549,9 @@
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -48,
-            "y": 258.502,
-            "z": 280
+            "x": -48.0,
+            "y": 261.344,
+            "z": 290.985
           }
         },
         "Width": 1836,
@@ -1384,13 +1559,27 @@
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Main_Force')].Children[?(@.Name == 'Spawner_Enemy_MainForce_A')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '126b607b-7c18-591e-859f-415a683d715c')]",
+      "Action": "ObjectMerge",
+      "Value": {
+        "PositionHint": {
+          "Type": "World",
+          "Value": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        }
+      }
+    },
+    {
+      "Path": "Chunks[*].Children[?(@.Guid == '5532abb0-6ef5-5f46-a706-3bfe69bdabf1')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -720,
+            "x": -720.0,
             "y": 269.384,
             "z": 748.246
           }
@@ -1405,38 +1594,59 @@
         },
         "SpawnPointPositions": {
           "e24f3e83-cecc-5bff-b829-f2e9da473326": {
-            "x": -24,
-            "y": 0,
-            "z": 0
+            "x": -24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "17cadf8b-1102-5886-89d0-02fc4e1dcbdf": {
-            "x": 24,
-            "y": 0,
-            "z": 0
+            "x": 24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "5cbe448a-2fe6-5ba6-a78a-67beb2a93b52": {
-            "x": -24,
-            "y": 0,
+            "x": -24.0,
+            "y": 0.0,
             "z": -41.569
           },
           "9e56d1ac-389f-5863-9c05-0108d9b410d1": {
-            "x": 24,
-            "y": 0,
+            "x": 24.0,
+            "y": 0.0,
             "z": -41.569
           }
         },
-        "SpawnPointRotations": {},
+        "SpawnPointRotations": {
+          "e24f3e83-cecc-5bff-b829-f2e9da473326": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "17cadf8b-1102-5886-89d0-02fc4e1dcbdf": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "5cbe448a-2fe6-5ba6-a78a-67beb2a93b52": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "9e56d1ac-389f-5863-9c05-0108d9b410d1": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        },
         "MountOn": {}
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Main_Force')].Children[?(@.Name == 'Spawner_Enemy_MainForce_B')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '6e2a33ef-f25a-555c-983d-648c2efc7202')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": -36,
+            "x": -36.0,
             "y": 260.736,
             "z": 852.169
           }
@@ -1451,38 +1661,59 @@
         },
         "SpawnPointPositions": {
           "03274caa-447f-568e-bc53-ab712963a23e": {
-            "x": -24,
-            "y": 0,
-            "z": 0
+            "x": -24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "2d1f2e80-26a7-5ccd-8d04-5ef7c135c313": {
-            "x": 24,
-            "y": 0,
-            "z": 0
+            "x": 24.0,
+            "y": 0.0,
+            "z": 0.0
           },
           "f438c618-540b-5afa-b0bc-e0660b37dcac": {
-            "x": -24,
-            "y": 0,
+            "x": -24.0,
+            "y": 0.0,
             "z": -41.569
           },
           "ec3442dc-c924-5882-822f-12186f47660f": {
-            "x": 24,
-            "y": 0,
+            "x": 24.0,
+            "y": 0.0,
             "z": -41.569
           }
         },
-        "SpawnPointRotations": {},
+        "SpawnPointRotations": {
+          "03274caa-447f-568e-bc53-ab712963a23e": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "2d1f2e80-26a7-5ccd-8d04-5ef7c135c313": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "f438c618-540b-5afa-b0bc-e0660b37dcac": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "ec3442dc-c924-5882-822f-12186f47660f": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        },
         "MountOn": {}
       }
     },
     {
-      "Path": "Chunks[?(@.Name == 'Chunk_Optional_Main_Force')].Children[?(@.Name == 'Spawner_Enemy_MainForce_C')]",
+      "Path": "Chunks[*].Children[?(@.Guid == '5d927f48-af7f-5db7-9ee5-1df221d6a9f8')]",
       "Action": "ObjectMerge",
       "Value": {
         "Position": {
           "Type": "World",
           "Value": {
-            "x": 504,
+            "x": 504.0,
             "y": 249.891,
             "z": 831.384
           }
@@ -1498,26 +1729,47 @@
         "SpawnPointPositions": {
           "8ea210fc-7a69-50e9-b85d-0731367e3c47": {
             "x": -22.553,
-            "y": 0,
+            "y": 0.0,
             "z": -8.208
           },
           "ad335159-8c7e-5464-88b0-30e8b9dc6c18": {
             "x": 40.938,
-            "y": 0,
+            "y": 0.0,
             "z": -7.218
           },
           "28673900-1d9f-581a-b0f7-bc5481757fd8": {
             "x": -26.72,
-            "y": 0,
+            "y": 0.0,
             "z": -31.844
           },
           "540ebec4-2e57-5122-ac2d-62ad9525eb7b": {
             "x": 14.218,
-            "y": 0,
+            "y": 0.0,
             "z": -39.062
           }
         },
-        "SpawnPointRotations": {},
+        "SpawnPointRotations": {
+          "8ea210fc-7a69-50e9-b85d-0731367e3c47": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "ad335159-8c7e-5464-88b0-30e8b9dc6c18": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "28673900-1d9f-581a-b0f7-bc5481757fd8": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "540ebec4-2e57-5122-ac2d-62ad9525eb7b": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        },
         "MountOn": {}
       }
     }

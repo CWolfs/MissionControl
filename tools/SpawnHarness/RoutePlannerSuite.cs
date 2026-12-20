@@ -129,7 +129,7 @@ internal static class RoutePlannerSuite {
       string commonPath = Path.Combine(ctDir, "common.jsonc");
       if (!File.Exists(commonPath)) continue;
 
-      List<RouteDef> routeDefs = LoadRouteDefs(commonPath);
+      List<RouteDef> routeDefs = LoadRouteDefs(commonPath, out Dictionary<string, string> nodeNameByGuid);
       if (routeDefs.Count == 0) continue;
 
       Console.WriteLine($"=== {ctName} ({routeDefs.Count} route definitions) ===");
@@ -145,7 +145,7 @@ internal static class RoutePlannerSuite {
           continue;
         }
 
-        List<MapRouteInstance> instances = LoadMapRouteInstances(mapFile, routeDefs);
+        List<MapRouteInstance> instances = LoadMapRouteInstances(mapFile, routeDefs, nodeNameByGuid);
         if (instances.Count == 0) continue;
 
         string mapId = instances[0].MapId;
@@ -155,7 +155,7 @@ internal static class RoutePlannerSuite {
         }
 
         EncounterBoundary boundary = new(new List<RectF> { instances[0].Boundary });
-        MapAnchors anchors = LoadMapAnchors(mapFile);
+        MapAnchors anchors = LoadMapAnchors(mapFile, nodeNameByGuid);
         var plannedUpdates = new Dictionary<string, (Vec3 newRoot, List<Vec3> newPoints)>(StringComparer.Ordinal);
         var finalPolylinesByRoute = new Dictionary<string, List<Vec3>>(StringComparer.Ordinal);
 
@@ -278,7 +278,7 @@ internal static class RoutePlannerSuite {
         }
 
         if (applyFixes && plannedUpdates.Count > 0) {
-          ApplyUpdatesToMapFile(mapFile, instances, plannedUpdates);
+          ApplyUpdatesToMapFile(mapFile, instances, plannedUpdates, nodeNameByGuid);
         }
 
         totalInterceptWarnings += AuditMapInterceptFairness(mapFileName, mapData, hexGrid, boundary, instances, anchors, finalPolylinesByRoute);
@@ -1256,16 +1256,22 @@ internal static class RoutePlannerSuite {
     });
   }
 
-  private static List<RouteDef> LoadRouteDefs(string commonPath) {
+  private static List<RouteDef> LoadRouteDefs(string commonPath, out Dictionary<string, string> nodeNameByGuid) {
     using JsonDocument doc = ParseJsonc(commonPath);
     var routes = new List<RouteDef>();
     var vehicleRouteGuids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    nodeNameByGuid = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    var guidMap = nodeNameByGuid;
 
     void Scan(JsonElement arr, string chunkName) {
       foreach (JsonElement node in arr.EnumerateArray()) {
         string type = node.TryGetProperty("Type", out var tEl) ? (tEl.GetString() ?? "") : "";
         string subType = node.TryGetProperty("SubType", out var stEl) ? (stEl.GetString() ?? "") : "";
         string name = node.TryGetProperty("Name", out var nEl) ? (nEl.GetString() ?? "") : "";
+        string guid = node.TryGetProperty("Guid", out var gNodeEl) ? (gNodeEl.GetString() ?? "") : "";
+        if (!string.IsNullOrEmpty(guid) && !string.IsNullOrEmpty(name)) {
+          guidMap[guid] = name;
+        }
 
         if (type == "Navigation" && subType == "Route") {
           var rd = new RouteDef {
@@ -1308,7 +1314,18 @@ internal static class RoutePlannerSuite {
     return routes;
   }
 
-  private static List<MapRouteInstance> LoadMapRouteInstances(string mapFile, List<RouteDef> routeDefs) {
+  private static string ResolveTargetNameFromPath(string path, Dictionary<string, string> nodeNameByGuid) {
+    MatchCollection nameMatches = Regex.Matches(path, @"@\.Name == '([^']+)'");
+    if (nameMatches.Count > 0) return nameMatches[^1].Groups[1].Value;
+    MatchCollection guidMatches = Regex.Matches(path, @"@\.Guid == '([^']+)'");
+    if (guidMatches.Count > 0 && nodeNameByGuid != null
+      && nodeNameByGuid.TryGetValue(guidMatches[^1].Groups[1].Value, out string resolved)) {
+      return resolved;
+    }
+    return null;
+  }
+
+  private static List<MapRouteInstance> LoadMapRouteInstances(string mapFile, List<RouteDef> routeDefs, Dictionary<string, string> nodeNameByGuid) {
     using JsonDocument doc = ParseJsonc(mapFile);
     string layerId = doc.RootElement.GetProperty("EncounterLayerId").GetString() ?? "";
     string mapId = layerId.Split('.')[0];
@@ -1333,10 +1350,8 @@ internal static class RoutePlannerSuite {
       string path = ov.TryGetProperty("Path", out var pEl) ? (pEl.GetString() ?? "") : "";
       if (!ov.TryGetProperty("Value", out var val) || !val.TryGetProperty("RoutePointPositions", out var rpp)) continue;
 
-      Match m = Regex.Match(path, @"Children\[\?\(@\.Name == '([^']+)'\)\]");
-      if (!m.Success) continue;
-      string routeName = m.Groups[1].Value;
-      if (!routeByName.TryGetValue(routeName, out RouteDef def)) continue;
+      string routeName = ResolveTargetNameFromPath(path, nodeNameByGuid);
+      if (string.IsNullOrEmpty(routeName) || !routeByName.TryGetValue(routeName, out RouteDef def)) continue;
 
       Vec3 rootPos = ReadVec3(val, "Position");
       bool usesWorldObj = false;
@@ -1392,7 +1407,8 @@ internal static class RoutePlannerSuite {
   private static void ApplyUpdatesToMapFile(
     string mapFile,
     List<MapRouteInstance> instances,
-    Dictionary<string, (Vec3 newRoot, List<Vec3> newPoints)> updates
+    Dictionary<string, (Vec3 newRoot, List<Vec3> newPoints)> updates,
+    Dictionary<string, string> nodeNameByGuid
   ) {
     string raw = File.ReadAllText(mapFile);
     string eol = raw.Contains("\r\n") ? "\r\n" : "\n";
@@ -1408,9 +1424,8 @@ internal static class RoutePlannerSuite {
     foreach (JsonNode ovNode in overrides) {
       if (ovNode is not JsonObject ovObj) continue;
       string path = ovObj["Path"]?.GetValue<string>() ?? "";
-      Match m = Regex.Match(path, @"Children\[\?\(@\.Name == '([^']+)'\)\]");
-      if (!m.Success) continue;
-      string routeName = m.Groups[1].Value;
+      string routeName = ResolveTargetNameFromPath(path, nodeNameByGuid);
+      if (string.IsNullOrEmpty(routeName)) continue;
       if (!updates.TryGetValue(routeName, out var upd)) continue;
       if (!instByName.TryGetValue(routeName, out var inst)) continue;
 
@@ -1459,7 +1474,7 @@ internal static class RoutePlannerSuite {
     File.Move(tempFile, mapFile, overwrite: true);
   }
 
-  private static MapAnchors LoadMapAnchors(string mapFile) {
+  private static MapAnchors LoadMapAnchors(string mapFile, Dictionary<string, string> nodeNameByGuid) {
     var anchors = new MapAnchors();
     using JsonDocument doc = ParseJsonc(mapFile);
     if (!doc.RootElement.TryGetProperty("Overrides", out var overridesEl)) return anchors;
@@ -1468,9 +1483,8 @@ internal static class RoutePlannerSuite {
       string path = ov.TryGetProperty("Path", out var pEl) ? (pEl.GetString() ?? "") : "";
       if (!ov.TryGetProperty("Value", out var val) || val.ValueKind != JsonValueKind.Object) continue;
       if (!val.TryGetProperty("Position", out _)) continue;
-      MatchCollection matches = Regex.Matches(path, @"Children\[\?\(@\.Name == '([^']+)'\)\]");
-      if (matches.Count == 0) continue;
-      string name = matches[^1].Groups[1].Value;
+      string name = ResolveTargetNameFromPath(path, nodeNameByGuid);
+      if (string.IsNullOrEmpty(name)) continue;
       Vec3 pos = ReadVec3(val, "Position");
 
       if (name == "Spawner_PlayerLance") anchors.PlayerSpawn = pos;
